@@ -38,7 +38,10 @@ export function Hero() {
   const router = useRouter()
   const [location, setLocation] = React.useState("Mumbai")
   const [service, setService] = React.useState("Ganesh Puja")
-  const [minDate] = React.useState<string>(() => (typeof window === "undefined" ? "" : new Date().toISOString().split("T")[0]))
+  const [date, setDate] = React.useState("")
+  const [minDate] = React.useState<string>(() =>
+    typeof window === "undefined" ? "" : new Date().toISOString().split("T")[0]
+  )
 
   const handleLocationChange = (value: string | null) => {
     if (value) setLocation(value)
@@ -46,6 +49,14 @@ export function Hero() {
 
   const handleServiceChange = (value: string | null) => {
     if (value) setService(value)
+  }
+
+  const handleBook = () => {
+    const params = new URLSearchParams()
+    if (location) params.set("city", location)
+    if (service) params.set("service", service)
+    if (date) params.set("date", date)
+    router.push(`/booking?${params.toString()}`)
   }
 
   return (
@@ -96,20 +107,20 @@ export function Hero() {
 
           {/* Search Form */}
           <motion.div
-            className="max-w-4xl mx-auto"
+            className="max-w-5xl mx-auto"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.6 }}
           >
             <div className="glass-strong rounded-2xl p-4 sm:p-6 shadow-soft">
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-end">
                 {/* Location */}
-                <div className="sm:col-span-4">
-                  <label htmlFor="location" className="block text-xs font-medium text-muted-foreground mb-2">
+                <div className="lg:col-span-3">
+                  <label htmlFor="location" className="block text-xs font-medium text-muted-foreground mb-2 text-left">
                     <MapPin className="inline size-3 mr-1" /> Location
                   </label>
                   <Select value={location} onValueChange={handleLocationChange}>
-                    <SelectTrigger className="h-12 glass border-border focus:border-primary/50 focus:ring-2 focus:ring-primary/20">
+                    <SelectTrigger className="h-12 glass border-border focus:border-primary/50 focus:ring-2 focus:ring-primary/20 w-full">
                       <SelectValue placeholder="Select city" />
                     </SelectTrigger>
                     <SelectContent className="glass-strong border-border">
@@ -123,12 +134,12 @@ export function Hero() {
                 </div>
 
                 {/* Service */}
-                <div className="sm:col-span-4">
-                  <label htmlFor="service" className="block text-xs font-medium text-muted-foreground mb-2">
+                <div className="lg:col-span-3">
+                  <label htmlFor="service" className="block text-xs font-medium text-muted-foreground mb-2 text-left">
                     <Sparkles className="inline size-3 mr-1" /> Service
                   </label>
                   <Select value={service} onValueChange={handleServiceChange}>
-                    <SelectTrigger className="h-12 glass border-border focus:border-primary/50 focus:ring-2 focus:ring-primary/20">
+                    <SelectTrigger className="h-12 glass border-border focus:border-primary/50 focus:ring-2 focus:ring-primary/20 w-full">
                       <SelectValue placeholder="Select service" />
                     </SelectTrigger>
                     <SelectContent className="glass-strong border-border max-h-80">
@@ -141,28 +152,31 @@ export function Hero() {
                   </Select>
                 </div>
 
-                {/* Date - placeholder for Muhurtha picker */}
-                <div className="sm:col-span-3">
-                  <label className="block text-xs font-medium text-muted-foreground mb-2">
+                {/* Date - use native date (browser shows locale format) */}
+                <div className="lg:col-span-3">
+                  <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
                     <Clock className="inline size-3 mr-1" /> Preferred Date
                   </label>
                   <Input
                     type="date"
-                    className="h-12 glass border-border focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
-                    placeholder="Select date"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className="h-12 glass border-border focus:border-primary/50 focus:ring-2 focus:ring-primary/20 w-full"
                     min={minDate}
+                    lang="en-IN"
                     suppressHydrationWarning
                   />
+                  <p className="text-[10px] text-muted-foreground mt-1 text-left">Format: as per your browser (India: DD/MM/YYYY)</p>
                 </div>
 
-                {/* CTA Button */}
-                <div className="sm:col-span-1 flex items-end">
+                {/* CTA Button - full width on mobile, proper span on desktop */}
+                <div className="lg:col-span-3">
                   <Button
-                    size="xl"
-                    className="w-full h-12 shadow-sm"
-                    onClick={() => router.push("/booking")}
+                    size="lg"
+                    className="w-full h-12 shadow-sm text-base font-semibold"
+                    onClick={handleBook}
                   >
-                    <Zap className="mr-2 size-5" />
+                    <Zap className="mr-2 size-5 shrink-0" />
                     Book Now
                   </Button>
                 </div>
@@ -192,9 +206,7 @@ export function Hero() {
         transition={{ duration: 2, repeat: Infinity }}
       >
         <span className="text-xs uppercase tracking-wider">Explore</span>
-        <motion.div
-          className="w-6 h-10 border-2 border-primary/30 rounded-full flex justify-center pt-2"
-        >
+        <motion.div className="w-6 h-10 border-2 border-primary/30 rounded-full flex justify-center pt-2">
           <motion.div
             className="w-1.5 h-1.5 rounded-full bg-primary"
             animate={{ y: [0, 20, 0], opacity: [1, 0.3, 1] }}

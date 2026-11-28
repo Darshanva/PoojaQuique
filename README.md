@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PujaQuick — Bug Fixes Package
 
-## Getting Started
+Replace the corresponding files in your project with the files in this folder.
 
-First, run the development server:
+## Files included
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+| File | What was fixed |
+|------|----------------|
+| `src/components/layout/Header.tsx` | Cart badge no longer hard-coded to `3`. Shows only when cart has items (reads `localStorage.pujaquick_cart`). |
+| `src/components/landing/Hero.tsx` | Book Now button layout fixed (no more cut-off text). Date field bound to state. Search params passed to `/booking`. Locale note for date format. |
+| `src/app/globals.css` | Brand colors updated to PRD: **Terracotta `#FF6B35`** (primary) + **Teal `#2A9D8F`** (secondary). |
+| `src/app/blog/page.tsx` | Blog is no longer empty — 6 sample articles with categories and read times. |
+| `src/app/pricing/page.tsx` | Expanded ceremony packages + Pujari subscription plans (Basic/Silver/Gold) as in PRD. |
+| `src/components/dashboard/Profile.tsx` | Uses real logged-in user from `AuthProvider` instead of hard-coded "John Doe". Stats show 0 when empty. |
+| `prisma/schema.prisma` | Full database schema (User, Pujari, Service, Booking, Payment, Review, Message) aligned with PRD. |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How to apply
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Download this `pujaquick-fixes` folder.
+2. Copy each file into the **same path** inside your repo root (e.g. overwrite `src/components/layout/Header.tsx`).
+3. For Prisma:
+   ```bash
+   # Add DATABASE_URL to .env
+   npx prisma generate
+   npx prisma db push
+   ```
+4. Commit and push to GitHub so Vercel redeploys:
+   ```bash
+   git add .
+   git commit -m "fix: cart badge, hero layout, PRD colors, blog, pricing, prisma schema, profile"
+   git push origin master
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Still recommended (next steps)
 
-## Learn More
+These need more work and were not fully implemented in this package:
 
-To learn more about Next.js, take a look at the following resources:
+- Wire Razorpay (keys + verify webhook)
+- Real OTP via Firebase / Twilio
+- Muhurtha / Panchang picker component
+- Working in-app chat and video call
+- Real geo filters on search
+- Admin fraud tools
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Demo auth (existing)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Your app already uses localStorage-based auth (`AuthProvider`).  
+Sign up once, then Sign In works without a backend.  
+OTP “login” creates a temporary session for the phone/email entered.

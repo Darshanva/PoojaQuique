@@ -1,0 +1,157 @@
+// PujaQuick Prisma Schema — based on Product Requirements Document
+// Run: npx prisma generate && npx prisma db push
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  PUJARI
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  FAILED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String?   @unique
+  phone         String?   @unique
+  role          Role      @default(CUSTOMER)
+  passwordHash  String?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  pujariProfile Pujari?
+  bookings      Booking[] @relation("CustomerBookings")
+  reviews       Review[]
+  messages      Message[]
+
+  @@index([phone])
+  @@index([email])
+}
+
+model Pujari {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shopName      String?
+  bio           String?
+  ratingAvg     Float    @default(0)
+  reviewCount   Int      @default(0)
+  trustScore    Float    @default(0)
+  isVerified    Boolean  @default(false)
+  experienceYrs Int     @default(0)
+  languages     String[] @default([])
+  specialities  String[] @default([])
+  city          String?
+  lat           Float?
+  lng           Float?
+  basePrice     Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  bookings      Booking[]
+  reviews       Review[]
+
+  @@index([isVerified, trustScore])
+  @@index([city])
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  durationMin Int      @default(90)
+  basePrice   Int
+  category    String?
+  popular     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  bookings    Booking[]
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  customerId    String
+  customer      User          @relation("CustomerBookings", fields: [customerId], references: [id])
+  pujariId      String?
+  pujari        Pujari?       @relation(fields: [pujariId], references: [id])
+  serviceId     String?
+  service       Service?      @relation(fields: [serviceId], references: [id])
+  scheduledTime DateTime?
+  status        BookingStatus @default(PENDING)
+  address       String?
+  lat           Float?
+  lng           Float?
+  fare          Decimal       @db.Decimal(10, 2)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  payment       Payment?
+  review        Review?
+
+  @@index([status])
+  @@index([customerId])
+  @@index([pujariId])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  bookingId         String        @unique
+  booking           Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  amount            Decimal       @db.Decimal(10, 2)
+  status            PaymentStatus @default(PENDING)
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  pujariId  String
+  pujari    Pujari   @relation(fields: [pujariId], references: [id])
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@index([pujariId])
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  bookingId  String?
+  senderId   String
+  sender     User     @relation(fields: [senderId], references: [id])
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([bookingId])
+}

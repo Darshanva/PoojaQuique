@@ -19,6 +19,7 @@ const navItems = [
 export function Header() {
   const [isScrolled, setIsScrolled] = React.useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+  const [cartCount, setCartCount] = React.useState(0)
   const { theme, setTheme } = useTheme()
   const { user, logout } = useAuth()
   const router = useRouter()
@@ -27,6 +28,21 @@ export function Header() {
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
     window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
+
+  // Read cart count from localStorage (0 when empty)
+  React.useEffect(() => {
+    try {
+      const raw = localStorage.getItem("pujaquick_cart")
+      if (raw) {
+        const items = JSON.parse(raw)
+        setCartCount(Array.isArray(items) ? items.length : 0)
+      } else {
+        setCartCount(0)
+      }
+    } catch {
+      setCartCount(0)
+    }
   }, [])
 
   const shell = cn(
@@ -82,12 +98,14 @@ export function Header() {
               {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
             </button>
 
-            <button className={cn(iconButton, "relative")} aria-label="Cart">
+            <Link href="/booking" className={cn(iconButton, "relative")} aria-label="Cart">
               <ShoppingCart className="size-5" />
-              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-premium text-white text-xs font-bold flex items-center justify-center">
-                3
-              </span>
-            </button>
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-premium text-white text-xs font-bold flex items-center justify-center">
+                  {cartCount > 9 ? "9+" : cartCount}
+                </span>
+              )}
+            </Link>
 
             {user ? (
               <div className="flex items-center gap-2 ml-2">
@@ -103,7 +121,15 @@ export function Header() {
                   Sign Out
                 </Button>
                 <Button size="sm" asChild>
-                  <Link href={user.role === "pujari" ? "/pujari-dashboard" : user.role === "admin" ? "/admin-dashboard" : "/customer-dashboard"}>
+                  <Link
+                    href={
+                      user.role === "pujari"
+                        ? "/pujari-dashboard"
+                        : user.role === "admin"
+                          ? "/admin-dashboard"
+                          : "/customer-dashboard"
+                    }
+                  >
                     Dashboard
                   </Link>
                 </Button>
@@ -163,11 +189,17 @@ export function Header() {
                   >
                     Sign Out
                   </Button>
-                  <Button
-                    className="w-full justify-center"
-                    asChild
-                  >
-                    <Link href={user.role === "pujari" ? "/pujari-dashboard" : user.role === "admin" ? "/admin-dashboard" : "/customer-dashboard"} onClick={() => setMobileMenuOpen(false)}>
+                  <Button className="w-full justify-center" asChild>
+                    <Link
+                      href={
+                        user.role === "pujari"
+                          ? "/pujari-dashboard"
+                          : user.role === "admin"
+                            ? "/admin-dashboard"
+                            : "/customer-dashboard"
+                      }
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
                       Dashboard
                     </Link>
                   </Button>
@@ -175,7 +207,9 @@ export function Header() {
               ) : (
                 <>
                   <Button variant="outline" className="w-full justify-center" asChild>
-                    <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>Sign In</Link>
+                    <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
+                      Sign In
+                    </Link>
                   </Button>
                   <Button className="w-full justify-center" asChild>
                     <Link href="/auth/signup" onClick={() => setMobileMenuOpen(false)}>

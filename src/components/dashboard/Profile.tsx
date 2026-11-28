@@ -1,10 +1,17 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { User, Phone, Mail, MapPin, Star, Heart } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { User, Phone, Mail, MapPin } from "lucide-react"
+import { useAuth } from "@/components/auth/AuthProvider"
 
 export function Profile() {
+  const { user } = useAuth()
+
+  const displayName = user?.name || "Guest"
+  const displayPhone = user?.phone || "Not set"
+  const displayEmail = user?.email || "Not set"
+  const initial = displayName.charAt(0).toUpperCase()
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -15,10 +22,10 @@ export function Profile() {
       <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-16 h-16 rounded-xl bg-primary flex items-center justify-center">
-            <span className="font-heading text-2xl font-bold text-white">PQ</span>
+            <span className="font-heading text-2xl font-bold text-white">{initial}</span>
           </div>
           <div>
-            <h3 className="font-heading text-xl font-bold">Welcome Back!</h3>
+            <h3 className="font-heading text-xl font-bold">Welcome Back{user ? `, ${displayName.split(" ")[0]}` : ""}!</h3>
             <p className="text-muted-foreground">Your personal spiritual gateway</p>
           </div>
         </div>
@@ -29,7 +36,7 @@ export function Profile() {
               <User className="size-5 text-primary" />
               <div>
                 <p className="font-medium text-foreground">Name</p>
-                <p className="text-sm text-muted-foreground">John Doe</p>
+                <p className="text-sm text-muted-foreground">{displayName}</p>
               </div>
             </div>
           </div>
@@ -38,7 +45,7 @@ export function Profile() {
               <Phone className="size-5 text-primary" />
               <div>
                 <p className="font-medium text-foreground">Phone</p>
-                <p className="text-sm text-muted-foreground">+91 98765 43210</p>
+                <p className="text-sm text-muted-foreground">{displayPhone}</p>
               </div>
             </div>
           </div>
@@ -47,7 +54,7 @@ export function Profile() {
               <Mail className="size-5 text-primary" />
               <div>
                 <p className="font-medium text-foreground">Email</p>
-                <p className="text-sm text-muted-foreground">john@example.com</p>
+                <p className="text-sm text-muted-foreground">{displayEmail}</p>
               </div>
             </div>
           </div>
@@ -63,19 +70,21 @@ export function Profile() {
         </div>
 
         <div className="mt-8 pt-6 border-t border-border">
-          <h4 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Quick Stats</h4>
+          <h4 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+            Quick Stats
+          </h4>
           <div className="grid grid-cols-3 gap-4">
             <div className="text-center">
-              <p className="font-heading text-2xl font-bold text-primary">500+</p>
+              <p className="font-heading text-2xl font-bold text-primary">0</p>
               <p className="text-sm text-muted-foreground">Ceremonies Booked</p>
             </div>
             <div className="text-center">
-              <p className="font-heading text-2xl font-bold text-primary">4.9</p>
+              <p className="font-heading text-2xl font-bold text-primary">—</p>
               <p className="text-sm text-muted-foreground">Rating</p>
             </div>
             <div className="text-center">
-              <p className="font-heading text-2xl font-bold text-primary">1L+</p>
-              <p className="text-sm text-muted-foreground">Families Served</p>
+              <p className="font-heading text-2xl font-bold text-primary">0</p>
+              <p className="text-sm text-muted-foreground">Reviews</p>
             </div>
           </div>
         </div>
