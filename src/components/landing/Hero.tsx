@@ -1,0 +1,230 @@
+"use client"
+
+import * as React from "react"
+import { useRouter } from "next/navigation"
+import { motion } from "framer-motion"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { MapPin, Sparkles, Zap, Shield, Users, Clock } from "lucide-react"
+
+const services = [
+  "Ganesh Puja",
+  "Lakshmi Puja",
+  "Satyanarayan Katha",
+  "Wedding Ceremony",
+  "Housewarming (Griha Pravesh)",
+  "Navagraha Shanti",
+  "Rudrabhishek",
+  "Mundan Ceremony",
+  "Namkaran Sanskar",
+  "Antyeshti (Last Rites)",
+]
+
+const cities = [
+  "Mumbai",
+  "Delhi",
+  "Bangalore",
+  "Hyderabad",
+  "Chennai",
+  "Kolkata",
+  "Pune",
+  "Ahmedabad",
+  "Jaipur",
+  "Lucknow",
+]
+
+export function Hero() {
+  const router = useRouter()
+  const [location, setLocation] = React.useState("Mumbai")
+  const [service, setService] = React.useState("Ganesh Puja")
+  const [minDate] = React.useState<string>(() => (typeof window === "undefined" ? "" : new Date().toISOString().split("T")[0]))
+
+  const handleLocationChange = (value: string | null) => {
+    if (value) setLocation(value)
+  }
+
+  const handleServiceChange = (value: string | null) => {
+    if (value) setService(value)
+  }
+
+  return (
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Subtle brand wash */}
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-secondary/5 blur-3xl pointer-events-none" />
+
+      <div className="relative z-10 w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+        <motion.div
+          className="text-center"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        >
+          {/* Badge */}
+          <motion.div
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/20 mb-8"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+          >
+            <motion.span
+              className="w-2 h-2 rounded-full bg-success"
+              animate={{ scale: [1, 1.3, 1] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+            />
+            <span className="text-sm font-medium text-primary">🔥 Blitz Mode: 3-Hour Instant Booking</span>
+            <span className="text-xs text-muted-foreground">Available in your area</span>
+          </motion.div>
+
+          {/* Main Headline */}
+          <h1 className="font-heading text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6">
+            <span className="text-foreground">Your Personal</span>{" "}
+            <span className="text-primary">Spiritual Gateway</span>
+          </h1>
+
+          {/* Subheadline */}
+          <motion.p
+            className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-10 leading-relaxed"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+          >
+            Instant, Verified, and Traditional. Book certified Pujaris for any ceremony
+            with AI-powered matching, real-time tracking, and transparent pricing.
+          </motion.p>
+
+          {/* Search Form */}
+          <motion.div
+            className="max-w-4xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+          >
+            <div className="glass-strong rounded-2xl p-4 sm:p-6 shadow-soft">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4">
+                {/* Location */}
+                <div className="sm:col-span-4">
+                  <label htmlFor="location" className="block text-xs font-medium text-muted-foreground mb-2">
+                    <MapPin className="inline size-3 mr-1" /> Location
+                  </label>
+                  <Select value={location} onValueChange={handleLocationChange}>
+                    <SelectTrigger className="h-12 glass border-border focus:border-primary/50 focus:ring-2 focus:ring-primary/20">
+                      <SelectValue placeholder="Select city" />
+                    </SelectTrigger>
+                    <SelectContent className="glass-strong border-border">
+                      {cities.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Service */}
+                <div className="sm:col-span-4">
+                  <label htmlFor="service" className="block text-xs font-medium text-muted-foreground mb-2">
+                    <Sparkles className="inline size-3 mr-1" /> Service
+                  </label>
+                  <Select value={service} onValueChange={handleServiceChange}>
+                    <SelectTrigger className="h-12 glass border-border focus:border-primary/50 focus:ring-2 focus:ring-primary/20">
+                      <SelectValue placeholder="Select service" />
+                    </SelectTrigger>
+                    <SelectContent className="glass-strong border-border max-h-80">
+                      {services.map((svc) => (
+                        <SelectItem key={svc} value={svc}>
+                          {svc}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Date - placeholder for Muhurtha picker */}
+                <div className="sm:col-span-3">
+                  <label className="block text-xs font-medium text-muted-foreground mb-2">
+                    <Clock className="inline size-3 mr-1" /> Preferred Date
+                  </label>
+                  <Input
+                    type="date"
+                    className="h-12 glass border-border focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+                    placeholder="Select date"
+                    min={minDate}
+                    suppressHydrationWarning
+                  />
+                </div>
+
+                {/* CTA Button */}
+                <div className="sm:col-span-1 flex items-end">
+                  <Button
+                    size="xl"
+                    className="w-full h-12 shadow-sm"
+                    onClick={() => router.push("/booking")}
+                  >
+                    <Zap className="mr-2 size-5" />
+                    Book Now
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Trust Indicators */}
+          <motion.div
+            className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.6 }}
+          >
+            <TrustBadge icon={Shield} label="Verified Pujaris" value="5000+" description="Background checked" />
+            <TrustBadge icon={Users} label="Happy Families" value="1L+" description="Served with devotion" />
+            <TrustBadge icon={Clock} label="Avg. Response" value="< 15 min" description="Instant matching" />
+            <TrustBadge icon={Zap} label="Instant Booking" value="3 Hours" description="Blitz mode available" />
+          </motion.div>
+        </motion.div>
+      </div>
+
+      {/* Scroll Indicator */}
+      <motion.div
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground/50"
+        animate={{ y: [0, 10, 0] }}
+        transition={{ duration: 2, repeat: Infinity }}
+      >
+        <span className="text-xs uppercase tracking-wider">Explore</span>
+        <motion.div
+          className="w-6 h-10 border-2 border-primary/30 rounded-full flex justify-center pt-2"
+        >
+          <motion.div
+            className="w-1.5 h-1.5 rounded-full bg-primary"
+            animate={{ y: [0, 20, 0], opacity: [1, 0.3, 1] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+          />
+        </motion.div>
+      </motion.div>
+    </section>
+  )
+}
+
+function TrustBadge({
+  icon: Icon,
+  label,
+  value,
+  description,
+}: {
+  icon: React.ComponentType<{ className?: string }>
+  label: string
+  value: string
+  description: string
+}) {
+  return (
+    <div className="glass p-4 sm:p-6 rounded-2xl text-center hover:shadow-md transition-all duration-300 group">
+      <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-primary mb-3 group-hover:bg-primary/20 transition-colors">
+        <Icon className="size-6" />
+      </div>
+      <p className="font-heading text-2xl font-bold text-foreground">{value}</p>
+      <p className="text-sm font-medium text-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground mt-1">{description}</p>
+    </div>
+  )
+}
