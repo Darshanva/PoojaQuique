@@ -52,7 +52,7 @@ export default function ContactPage() {
                 </label>
                 <textarea
                   required
-                  rows="5"
+                  rows={5}
                   className="w-full px-3 py-2 border border-border rounded-md focus:ring-2 focus:ring-primary text-foreground resize-y"
                 ></textarea>
               </div>
