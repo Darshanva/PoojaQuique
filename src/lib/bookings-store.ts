@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { persist } from "zustand/middleware"
 
 export type BookingStatus = "pending" | "accepted" | "ongoing" | "completed" | "cancelled"
 
@@ -6,11 +7,16 @@ export interface Booking {
   id: string
   ceremony: string
   date: string
+  time?: string
   pujari: string
   pujariId: string
   customerName: string
+  customerId?: string
   status: BookingStatus
   amount: number
+  location?: string
+  notes?: string
+  createdAt: string
 }
 
 interface BookingsState {
@@ -18,34 +24,146 @@ interface BookingsState {
   createBooking: (input: {
     ceremony: string
     date: string
+    time?: string
     pujari: string
     pujariId: string
     customerName: string
+    customerId?: string
     amount: number
+    location?: string
   }) => Booking
   updateBookingStatus: (id: string, status: BookingStatus) => void
   cancelBooking: (id: string) => void
+  getForCustomer: (nameOrId: string) => Booking[]
+  getForPujari: (nameOrId: string) => Booking[]
+  getPendingForPujari: (nameOrId: string) => Booking[]
 }
 
-export const useBookingsStore = create<BookingsState>((set) => ({
-  bookings: [],
-  createBooking: (input) => {
-    const booking: Booking = {
-      ...input,
-      id: `b_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      status: "pending",
-    }
-    set((state) => ({ bookings: [booking, ...state.bookings] }))
-    return booking
+const seedBookings: Booking[] = [
+  {
+    id: "b_seed_1",
+    ceremony: "Satyanarayan Puja",
+    date: "2026-12-05",
+    time: "6:00 PM",
+    pujari: "Shri Sharma Ji",
+    pujariId: "pujari_ss",
+    customerName: "Darshan Patel",
+    customerId: "u_darshan",
+    status: "accepted",
+    amount: 3500,
+    location: "At home · Family",
+    createdAt: new Date().toISOString(),
   },
-  updateBookingStatus: (id, status) =>
-    set((state) => ({
-      bookings: state.bookings.map((b) => (b.id === id ? { ...b, status } : b)),
-    })),
-  cancelBooking: (id) =>
-    set((state) => ({
-      bookings: state.bookings.map((b) =>
-        b.id === id ? { ...b, status: "cancelled" } : b
-      ),
-    })),
-}))
+  {
+    id: "b_seed_2",
+    ceremony: "Griha Pravesh",
+    date: "2026-12-12",
+    time: "10:00 AM",
+    pujari: "Shri Verma Ji",
+    pujariId: "pujari_sv",
+    customerName: "Darshan Patel",
+    customerId: "u_darshan",
+    status: "pending",
+    amount: 4200,
+    location: "New office",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "b_seed_3",
+    ceremony: "Lakshmi Puja",
+    date: "2026-12-18",
+    time: "9:00 AM",
+    pujari: "Shri Patel Ji",
+    pujariId: "pujari_sp",
+    customerName: "Darshan Patel",
+    customerId: "u_darshan",
+    status: "pending",
+    amount: 2800,
+    location: "Diwali special",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "b_seed_4",
+    ceremony: "Satyanarayan Puja",
+    date: "2026-12-05",
+    time: "6:00 PM",
+    pujari: "Shri Sharma Ji",
+    pujariId: "pujari_ss",
+    customerName: "Priya Sharma",
+    status: "pending",
+    amount: 3500,
+    location: "Home",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "b_seed_5",
+    ceremony: "Griha Pravesh",
+    date: "2026-12-12",
+    time: "10:00 AM",
+    pujari: "Shri Sharma Ji",
+    pujariId: "pujari_ss",
+    customerName: "Ramesh Verma",
+    status: "pending",
+    amount: 4200,
+    location: "New office",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "b_seed_6",
+    ceremony: "Lakshmi Puja",
+    date: "2026-12-09",
+    time: "9:00 AM",
+    pujari: "Shri Sharma Ji",
+    pujariId: "pujari_ss",
+    customerName: "Anil Kumar",
+    status: "pending",
+    amount: 2800,
+    location: "Home",
+    createdAt: new Date().toISOString(),
+  },
+]
+
+export const useBookingsStore = create<BookingsState>()(
+  persist(
+    (set, get) => ({
+      bookings: seedBookings,
+      createBooking: (input) => {
+        const booking: Booking = {
+          ...input,
+          id: `b_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          status: "pending",
+          createdAt: new Date().toISOString(),
+        }
+        set((state) => ({ bookings: [booking, ...state.bookings] }))
+        return booking
+      },
+      updateBookingStatus: (id, status) =>
+        set((state) => ({
+          bookings: state.bookings.map((b) => (b.id === id ? { ...b, status } : b)),
+        })),
+      cancelBooking: (id) =>
+        set((state) => ({
+          bookings: state.bookings.map((b) =>
+            b.id === id ? { ...b, status: "cancelled" } : b
+          ),
+        })),
+      getForCustomer: (nameOrId) =>
+        get().bookings.filter(
+          (b) =>
+            b.customerName.toLowerCase().includes(nameOrId.toLowerCase()) ||
+            b.customerId === nameOrId
+        ),
+      getForPujari: (nameOrId) =>
+        get().bookings.filter(
+          (b) =>
+            b.pujari.toLowerCase().includes(nameOrId.toLowerCase()) ||
+            b.pujariId === nameOrId
+        ),
+      getPendingForPujari: (nameOrId) =>
+        get()
+          .getForPujari(nameOrId)
+          .filter((b) => b.status === "pending"),
+    }),
+    { name: "pujaquick-bookings" }
+  )
+)
