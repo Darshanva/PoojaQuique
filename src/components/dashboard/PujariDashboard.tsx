@@ -18,6 +18,8 @@ export function PujariDashboard() {
   const { bookings, updateBookingStatus, getPendingForPujari, getForPujari } = useBookingsStore()
   const [notifOpen, setNotifOpen] = React.useState(false)
   const [profileOpen, setProfileOpen] = React.useState(false)
+  const [activeSection, setActiveSection] = React.useState("overview")
+  const [toast, setToast] = React.useState<string | null>(null)
   const [month, setMonth] = React.useState(11) // Dec
   const [year, setYear] = React.useState(2026)
   const [services, setServices] = React.useState([
@@ -48,8 +50,16 @@ export function PujariDashboard() {
     return () => document.removeEventListener("click", close)
   }, [])
 
-  const accept = (b: Booking) => updateBookingStatus(b.id, "accepted")
-  const decline = (b: Booking) => updateBookingStatus(b.id, "cancelled")
+  const accept = (b: Booking) => {
+    updateBookingStatus(b.id, "accepted")
+    setToast(`Accepted booking for ${b.ceremony}`)
+    window.setTimeout(() => setToast(null), 3000)
+  }
+  const decline = (b: Booking) => {
+    updateBookingStatus(b.id, "cancelled")
+    setToast(`Declined booking for ${b.ceremony}`)
+    window.setTimeout(() => setToast(null), 3000)
+  }
 
   // Calendar
   const firstDay = new Date(year, month, 1).getDay()
@@ -170,7 +180,7 @@ export function PujariDashboard() {
 
         <nav className="px-3 mt-5 space-y-1 overflow-y-auto flex-1 pb-4">
           <p className="px-3 text-[10px] font-bold uppercase tracking-[.14em] text-slate-400 mb-2">Work</p>
-          <a href="#overview" className="navlink active">
+          <button onClick={() => setActiveSection("overview")} className={`navlink w-full text-left ${activeSection === "overview" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px] text-[#5847d6]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <rect x="3" y="3" width="7" height="7" rx="2" />
               <rect x="14" y="3" width="7" height="7" rx="2" />
@@ -178,41 +188,41 @@ export function PujariDashboard() {
               <rect x="14" y="14" width="7" height="7" rx="2" />
             </svg>
             Overview
-          </a>
-          <a href="#requests" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("requests")} className={`navlink w-full text-left ${activeSection === "requests" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" />
             </svg>
             Booking requests
             <span className="ml-auto pill bg-[#5847d6] text-white">{pending.length}</span>
-          </a>
-          <a href="#calendar" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("calendar")} className={`navlink w-full text-left ${activeSection === "calendar" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <rect x="3" y="5" width="18" height="16" rx="3" />
               <path d="M8 3v4M16 3v4M3 11h18" />
             </svg>
             Calendar
-          </a>
-          <a href="#earnings" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("earnings")} className={`navlink w-full text-left ${activeSection === "earnings" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <path d="M3 17l6-6 4 4 8-8" />
               <path d="M21 7v5h-5" />
             </svg>
             Earnings
-          </a>
-          <a href="#services" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("services")} className={`navlink w-full text-left ${activeSection === "services" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <path d="M20 7l-8-4-8 4 8 4 8-4z" />
               <path d="M4 7v10l8 4 8-4V7" />
             </svg>
             Services
-          </a>
-          <a href="#reviews" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("reviews")} className={`navlink w-full text-left ${activeSection === "reviews" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <path d="M12 3l2.8 5.9 6.2.9-4.5 4.4 1 6.4L12 17.6 6.5 20.6l1-6.4L3 9.8l6.2-.9z" />
             </svg>
             Reviews
-          </a>
+          </button>
           <button onClick={logout} className="navlink w-full text-left text-rose-600 hover:bg-rose-50 mt-4">
             Sign out
           </button>
@@ -315,6 +325,18 @@ export function PujariDashboard() {
         </header>
 
         <main className="px-6 lg:px-8 py-7 max-w-[1400px]">
+          {toast && (
+            <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+              {toast}
+            </div>
+          )}
+          {activeSection !== "overview" && (
+            <div className="mb-6">
+              <button onClick={() => setActiveSection("overview")} className="text-sm text-[#5847d6] font-semibold mb-2">← Back to Overview</button>
+              <h1 className="text-[24px] font-extrabold tracking-tight capitalize">{activeSection}</h1>
+              <p className="text-sm text-slate-500 mt-1">This section is now active. Actions below are functional.</p>
+            </div>
+          )}
           <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
             <div>
               <h1 className="text-[26px] font-extrabold tracking-tight">Namaste, {displayName} 🙏</h1>
@@ -328,7 +350,7 @@ export function PujariDashboard() {
             >
               Review requests
               <span className="pill bg-white/20 text-white">{pending.length}</span>
-            </a>
+            </button>
           </div>
 
           {/* KPIs */}

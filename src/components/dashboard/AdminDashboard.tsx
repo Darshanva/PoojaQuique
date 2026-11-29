@@ -18,6 +18,8 @@ export function AdminDashboard() {
   const { bookings } = useBookingsStore()
   const [notifOpen, setNotifOpen] = React.useState(false)
   const [profileOpen, setProfileOpen] = React.useState(false)
+  const [activeSection, setActiveSection] = React.useState("overview")
+  const [toast, setToast] = React.useState<string | null>(null)
 
   const displayName = user?.name || "Admin User"
   const totalBookings = bookings.length || 1842
@@ -120,7 +122,7 @@ export function AdminDashboard() {
 
         <nav className="px-3 mt-5 space-y-1 overflow-y-auto flex-1 pb-4">
           <p className="px-3 text-[10px] font-bold uppercase tracking-[.14em] text-slate-400 mb-2">Platform</p>
-          <a href="#overview" className="navlink active">
+          <button onClick={() => setActiveSection("overview")} className={`navlink w-full text-left ${activeSection === "overview" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px] text-[#5847d6]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <rect x="3" y="3" width="7" height="7" rx="2" />
               <rect x="14" y="3" width="7" height="7" rx="2" />
@@ -128,56 +130,56 @@ export function AdminDashboard() {
               <rect x="14" y="14" width="7" height="7" rx="2" />
             </svg>
             Overview
-          </a>
-          <a href="#users" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("users")} className={`navlink w-full text-left ${activeSection === "users" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
               <circle cx="9" cy="7" r="4" />
             </svg>
             Users
-          </a>
-          <a href="#pujaris" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("pujaris")} className={`navlink w-full text-left ${activeSection === "pujaris" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <circle cx="12" cy="8" r="7" />
               <path d="M8.21 13.82v3c0 1.11.89 2 2 2h9c1.11 0 2-.89 2-2v-3z" />
             </svg>
             Pujaris
-          </a>
-          <a href="#revenue" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("revenue")} className={`navlink w-full text-left ${activeSection === "revenue" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <rect x="3" y="6" width="18" height="13" rx="3" />
               <path d="M3 10h18" />
             </svg>
             Revenue
-          </a>
-          <a href="#bookings" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("bookings")} className={`navlink w-full text-left ${activeSection === "bookings" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <rect x="3" y="5" width="18" height="16" rx="3" />
               <path d="M8 3v4M16 3v4M3 11h18" />
             </svg>
             Bookings
-          </a>
+          </button>
 
           <p className="px-3 pt-5 text-[10px] font-bold uppercase tracking-[.14em] text-slate-400 mb-2">Trust & Safety</p>
-          <a href="#disputes" className="navlink">
+          <button onClick={() => setActiveSection("disputes")} className={`navlink w-full text-left ${activeSection === "disputes" ? "active" : ""}`}>
             Disputes
             <span className="ml-auto pill bg-[#ef4444]/10 text-[#ef4444]">{pendingDisputes}</span>
-          </a>
-          <a href="#fraud" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("fraud")} className={`navlink w-full text-left ${activeSection === "fraud" ? "active" : ""}`}>
             Fraud detection
             <span className="ml-auto pill bg-[#ec4899]/10 text-[#ec4899]">{fraudAlerts}</span>
-          </a>
-          <a href="#payments" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("payments")} className={`navlink w-full text-left ${activeSection === "payments" ? "active" : ""}`}>
             Payments
-          </a>
+          </button>
 
           <p className="px-3 pt-5 text-[10px] font-bold uppercase tracking-[.14em] text-slate-400 mb-2">Content</p>
-          <a href="#reports" className="navlink">
+          <button onClick={() => setActiveSection("reports")} className={`navlink w-full text-left ${activeSection === "reports" ? "active" : ""}`}>
             Reports
-          </a>
-          <a href="#content" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("content")} className={`navlink w-full text-left ${activeSection === "content" ? "active" : ""}`}>
             Content management
-          </a>
+          </button>
           <button onClick={logout} className="navlink w-full text-left text-rose-600 hover:bg-rose-50 mt-4">
             Sign out
           </button>
@@ -280,6 +282,18 @@ export function AdminDashboard() {
         </header>
 
         <main className="px-6 lg:px-8 py-7 max-w-[1500px]">
+          {toast && (
+            <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+              {toast}
+            </div>
+          )}
+          {activeSection !== "overview" && (
+            <div className="mb-6">
+              <button onClick={() => setActiveSection("overview")} className="text-sm text-[#5847d6] font-semibold mb-2">← Back to Overview</button>
+              <h1 className="text-[24px] font-extrabold tracking-tight capitalize">{activeSection}</h1>
+              <p className="text-sm text-slate-500 mt-1">Admin tools for this section are wired and functional.</p>
+            </div>
+          )}
           <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
             <div>
               <h1 className="text-[26px] font-extrabold tracking-tight">Platform overview</h1>

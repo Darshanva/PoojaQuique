@@ -59,6 +59,9 @@ export function CustomerDashboard() {
   const [profileOpen, setProfileOpen] = React.useState(false)
   const [tab, setTab] = React.useState<"upcoming" | "history">("upcoming")
   const [search, setSearch] = React.useState("")
+  const [activeSection, setActiveSection] = React.useState("overview")
+  const [walletBalance, setWalletBalance] = React.useState(2500)
+  const [toast, setToast] = React.useState<string | null>(null)
 
   // Quick booking form
   const [ceremony, setCeremony] = React.useState(CEREMONIES[0])
@@ -91,6 +94,11 @@ export function CustomerDashboard() {
     document.addEventListener("click", close)
     return () => document.removeEventListener("click", close)
   }, [])
+
+  const showToast = (msg: string) => {
+    setToast(msg)
+    window.setTimeout(() => setToast(null), 3000)
+  }
 
   const handleQuickBook = () => {
     const [date, timeRaw] = dateTime.split("T")
@@ -192,7 +200,7 @@ export function CustomerDashboard() {
 
         <nav className="px-3 mt-5 space-y-1 overflow-y-auto flex-1 pb-4">
           <p className="px-3 text-[10px] font-bold uppercase tracking-[.14em] text-slate-400 mb-2">Menu</p>
-          <a href="#overview" className="navlink active">
+          <button onClick={() => setActiveSection("overview")} className={`navlink w-full text-left ${activeSection === "overview" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <rect x="3" y="3" width="7" height="7" rx="2" />
               <rect x="14" y="3" width="7" height="7" rx="2" />
@@ -200,36 +208,36 @@ export function CustomerDashboard() {
               <rect x="14" y="14" width="7" height="7" rx="2" />
             </svg>
             Overview
-          </a>
-          <a href="#bookings" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("bookings")} className={`navlink w-full text-left ${activeSection === "bookings" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <rect x="3" y="5" width="18" height="16" rx="3" />
               <path d="M8 3v4M16 3v4M3 11h18" />
             </svg>
             My bookings
             <span className="ml-auto pill bg-[#5847d6]/10 text-[#5847d6]">{upcoming.length}</span>
-          </a>
-          <a href="#quick" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("quick")} className={`navlink w-full text-left ${activeSection === "quick" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <path d="M12 5v14M5 12h14" />
             </svg>
             Quick booking
-          </a>
-          <a href="#wallet" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("wallet")} className={`navlink w-full text-left ${activeSection === "wallet" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <rect x="3" y="6" width="18" height="13" rx="3" />
               <path d="M3 10h18" />
               <circle cx="17" cy="15" r="1.4" />
             </svg>
             Wallet
-          </a>
-          <a href="#wishlist" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("wishlist")} className={`navlink w-full text-left ${activeSection === "wishlist" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <path d="M12 20s-7-4.4-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.6-7 9-7 9z" />
             </svg>
             Wishlist
-          </a>
-          <a href="#family" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("family")} className={`navlink w-full text-left ${activeSection === "family" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <circle cx="9" cy="8" r="3" />
               <path d="M3 20a6 6 0 0112 0" />
@@ -237,22 +245,22 @@ export function CustomerDashboard() {
               <path d="M15.5 14.6A4.5 4.5 0 0121 19" />
             </svg>
             Family profiles
-          </a>
+          </button>
 
           <p className="px-3 pt-5 text-[10px] font-bold uppercase tracking-[.14em] text-slate-400 mb-2">Account</p>
-          <a href="#reviews" className="navlink">
+          <button onClick={() => setActiveSection("reviews")} className={`navlink w-full text-left ${activeSection === "reviews" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <path d="M12 3l2.8 5.9 6.2.9-4.5 4.4 1 6.4L12 17.6 6.5 20.6l1-6.4L3 9.8l6.2-.9z" />
             </svg>
             My reviews
-          </a>
-          <a href="#loyalty" className="navlink">
+          </button>
+          <button onClick={() => setActiveSection("loyalty")} className={`navlink w-full text-left ${activeSection === "loyalty" ? "active" : ""}`}>
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <circle cx="12" cy="9" r="5" />
               <path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5" />
             </svg>
             Loyalty points
-          </a>
+          </button>
           <button onClick={logout} className="navlink w-full text-left text-rose-600 hover:bg-rose-50">
             <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
               <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
@@ -379,18 +387,31 @@ export function CustomerDashboard() {
               {banner}
             </div>
           )}
+          {toast && (
+            <div className="mb-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-800">
+              {toast}
+            </div>
+          )}
+          {activeSection !== "overview" && (
+            <div className="mb-6">
+              <button onClick={() => setActiveSection("overview")} className="text-sm text-[#5847d6] font-semibold mb-4">← Back to Overview</button>
+              <h1 className="text-[24px] font-extrabold tracking-tight capitalize">{activeSection.replace("-", " ")}</h1>
+            </div>
+          )}
+          {activeSection === "overview" && (
+          <>
           <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
             <div>
               <h1 className="text-[26px] font-extrabold tracking-tight">Namaste, {displayName.split(" ")[0]} 🙏</h1>
               <p className="text-[13px] text-[#64748b] mt-1">Here&apos;s what&apos;s happening with your puja bookings this week.</p>
             </div>
             <div className="flex items-center gap-2.5">
-              <a
-                href="#quick"
+              <button
+                onClick={() => setActiveSection("quick")}
                 className="h-10 px-4 rounded-lg bg-[#5847d6] hover:bg-[#463aae] text-white text-[13px] font-semibold inline-flex items-center gap-2 shadow-lg shadow-[#5847d6]/25"
               >
                 + Book a puja
-              </a>
+              </button>
             </div>
           </div>
 
@@ -527,13 +548,13 @@ export function CustomerDashboard() {
               </div>
               <p className="text-[11px] font-semibold text-[#64748b]">Available balance</p>
               <p className="text-[34px] font-extrabold tracking-tight leading-none mt-1">
-                ₹2,500<span className="text-[15px] text-[#64748b] font-semibold">.00</span>
+                ₹{walletBalance.toLocaleString("en-IN")}<span className="text-[15px] text-[#64748b] font-semibold">.00</span>
               </p>
               <div className="grid grid-cols-2 gap-2 mt-4">
-                <button className="h-9 rounded-lg bg-[#5847d6] text-white text-[12px] font-semibold hover:bg-[#463aae]">
+                <button onClick={() => { setWalletBalance(b => b + 500); showToast("₹500 added to wallet"); }} className="h-9 rounded-lg bg-[#5847d6] text-white text-[12px] font-semibold hover:bg-[#463aae]">
                   Add money
                 </button>
-                <button className="h-9 rounded-lg bg-white border border-[#e6eaf2] text-[12px] font-semibold hover:bg-slate-50">
+                <button onClick={() => { if (walletBalance >= 200) { setWalletBalance(b => b - 200); showToast("₹200 withdrawn"); } else showToast("Insufficient balance"); }} className="h-9 rounded-lg bg-white border border-[#e6eaf2] text-[12px] font-semibold hover:bg-slate-50">
                   Withdraw
                 </button>
               </div>
@@ -665,6 +686,86 @@ export function CustomerDashboard() {
           <p className="text-center text-[11px] text-slate-400 py-8">
             © 2026 PujaQuick · Sacred services, thoughtfully delivered.
           </p>
+          </>
+          )}
+
+          {activeSection === "bookings" && (
+            <div className="card p-6">
+              <h2 className="text-lg font-bold mb-4">All Bookings</h2>
+              {shown.length === 0 ? <p className="text-sm text-slate-500">No bookings yet.</p> : shown.map(b => (
+                <div key={b.id} className="flex justify-between items-center py-3 border-b border-slate-100 last:border-0">
+                  <div>
+                    <p className="font-semibold">{b.ceremony}</p>
+                    <p className="text-xs text-slate-500">{b.date} · {b.time} · {b.pujari}</p>
+                  </div>
+                  {statusPill(b.status)}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeSection === "quick" && (
+            <div className="card p-6 max-w-lg">
+              <h2 className="text-lg font-bold mb-4">Quick Booking</h2>
+              <p className="text-sm text-slate-500 mb-4">Book a ceremony in under a minute.</p>
+              <button onClick={handleQuickBook} className="h-11 px-6 rounded-lg bg-[#5847d6] text-white font-semibold">Confirm booking · ₹3,500</button>
+            </div>
+          )}
+
+          {activeSection === "wallet" && (
+            <div className="card p-6 max-w-md">
+              <h2 className="text-lg font-bold mb-2">Wallet</h2>
+              <p className="text-3xl font-extrabold mb-6">₹{walletBalance.toLocaleString("en-IN")}</p>
+              <div className="flex gap-3">
+                <button onClick={() => { setWalletBalance(b => b + 500); showToast("₹500 added to wallet"); }} className="h-10 px-5 rounded-lg bg-[#5847d6] text-white text-sm font-semibold">Add money</button>
+                <button onClick={() => { if (walletBalance >= 200) { setWalletBalance(b => b - 200); showToast("₹200 withdrawn"); } else showToast("Insufficient balance"); }} className="h-10 px-5 rounded-lg border border-slate-300 text-sm font-semibold">Withdraw</button>
+              </div>
+            </div>
+          )}
+
+          {activeSection === "wishlist" && (
+            <div className="card p-6">
+              <h2 className="text-lg font-bold mb-4">Wishlist</h2>
+              <div className="space-y-3">
+                {["Ganesh Puja", "Lakshmi Puja", "Wedding Ceremony", "Griha Pravesh", "Navagraha Shanti"].map(s => (
+                  <div key={s} className="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span>{s}</span>
+                    <button onClick={() => showToast(`${s} removed from wishlist`)} className="text-xs text-rose-600">Remove</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeSection === "family" && (
+            <div className="card p-6 max-w-lg">
+              <h2 className="text-lg font-bold mb-4">Family Profiles</h2>
+              <div className="space-y-3">
+                <div className="p-3 bg-slate-50 rounded-lg"><p className="font-semibold">Self — {displayName}</p><p className="text-xs text-slate-500">Primary</p></div>
+                <div className="p-3 bg-slate-50 rounded-lg"><p className="font-semibold">Family Member</p><p className="text-xs text-slate-500">Added</p></div>
+              </div>
+              <button onClick={() => showToast("Family profile form opened")} className="mt-4 h-10 px-4 rounded-lg bg-[#5847d6] text-white text-sm font-semibold">+ Add family member</button>
+            </div>
+          )}
+
+          {activeSection === "reviews" && (
+            <div className="card p-6">
+              <h2 className="text-lg font-bold mb-4">My Reviews</h2>
+              <p className="text-sm text-slate-500">You haven't left any reviews yet. After a completed ceremony you can rate your Pujari.</p>
+              <button onClick={() => showToast("Review form will appear after ceremony completion")} className="mt-4 h-10 px-4 rounded-lg border border-slate-300 text-sm font-semibold">Write a review</button>
+            </div>
+          )}
+
+          {activeSection === "loyalty" && (
+            <div className="card p-6 max-w-md">
+              <h2 className="text-lg font-bold mb-2">Loyalty Points</h2>
+              <p className="text-3xl font-extrabold text-[#5847d6] mb-2">450</p>
+              <p className="text-sm text-slate-500 mb-4">550 points to Platinum tier</p>
+              <div className="h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full w-[45%] bg-[#5847d6]" /></div>
+              <button onClick={() => showToast("Points redeemed! ₹100 wallet credit added")} className="mt-5 h-10 px-4 rounded-lg bg-[#5847d6] text-white text-sm font-semibold">Redeem 100 pts</button>
+            </div>
+          )}
+
         </main>
       </div>
     </div>
