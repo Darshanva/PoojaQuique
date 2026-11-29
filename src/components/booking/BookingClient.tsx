@@ -38,6 +38,7 @@ interface BookingClientProps {
     pujariId?: string
     selectedDate?: string
     selectedMuhurtha?: string
+    city?: string
   }
 }
 
@@ -86,7 +87,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
     phone: "",
     email: "",
     address: "",
-    city: "",
+    city: initialData?.city || "",
     pincode: "",
     landmarks: "",
     specialInstructions: "",

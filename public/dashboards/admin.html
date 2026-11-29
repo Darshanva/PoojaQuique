@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PujaQuick · Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { ink:'#0f172a', mute:'#64748b', line:'#e6eaf2', surface:'#ffffff', canvas:'#f6f7fb', primary:'#5847d6', primaryDark:'#463aae', teal:'#06b6d4', pink:'#ec4899', amber:'#f97316', danger:'#ef4444' },
+    fontFamily: { sans: ['Inter','system-ui','sans-serif'] }
+  }}
+}
+</script>
+<style>
+  .card{ background:#fff; border:1px solid #e6eaf2; border-radius:16px; box-shadow:0 1px 2px rgba(15,23,42,.04); transition:box-shadow .25s ease }
+  .card:hover{ box-shadow:0 12px 28px -18px rgba(15,23,42,.25) }
+  .navlink{ display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; font-size:14px; font-weight:500; color:#475569; transition:.2s }
+  .navlink:hover{ background:#f1f5f9; color:#0f172a }
+  .navlink.active{ background:#eef0ff; color:#463aae; font-weight:600 }
+  .pill{ font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px }
+  .rowhover:hover{ background:#fafbff }
+  .fadein{ animation:fade .5s ease both } .fadein.d1{animation-delay:.05s}.fadein.d2{animation-delay:.1s}.fadein.d3{animation-delay:.15s}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body class="bg-[#f6f7fb] text-ink font-sans">
+
+<div class="flex min-h-screen">
+  <!-- SIDEBAR -->
+  <aside class="w-[248px] shrink-0 bg-white border-r border-line flex flex-col fixed h-screen z-30">
+    <div class="px-5 pt-6 pb-5 flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-[#8b5cf6] grid place-items-center shadow-lg shadow-primary/25">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+      </div>
+      <div><p class="text-[17px] font-extrabold tracking-tight leading-none">PujaQuick</p><p class="text-[11px] text-mute mt-0.5">Admin console</p></div>
+    </div>
+
+    <nav class="px-3 mt-5 space-y-1 overflow-y-auto flex-1 pb-4">
+      <p class="px-3 text-[10px] font-bold uppercase tracking-[.14em] text-slate-400 mb-2">Platform</p>
+      <a href="#" class="navlink active">
+        <svg class="w-[18px] h-[18px] text-primary" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        Overview
+      </a>
+      <a href="#users" class="navlink">
+        <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M16 3.13A4 4 0 0112.05 0.13a4 4 0 00-6.32 0C4.59 4.17 2 7.38 2 11v11a2 2 0 002 2h16a2 2 0 002-2v-11c0-3.62-2.59-6.83-6-7.87"/></svg>
+        Users
+      </a>
+      <a href="#pujaris" class="navlink">
+        <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.82v3c0 1.11.89 2 2 2h9c1.11 0 2-.89 2-2v-3z"/></svg>
+        Pujaris
+      </a>
+      <a href="#revenue" class="navlink">
+        <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.4"/></svg>
+        Revenue
+      </a>
+      <a href="#bookings" class="navlink">
+        <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+        Bookings
+      </a>
+
+      <p class="px-3 pt-5 text-[10px] font-bold uppercase tracking-[.14em] text-slate-400 mb-2">Trust &amp; Safety</p>
+      <a href="#disputes" class="navlink">
+        <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2-5H9"/><circle cx="12" cy="11" r="2"/></svg>
+        Disputes
+      </a>
+      <a href="#fraud" class="navlink">
+        <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M12 9v3m0 0v3m0-3h3m-3 0h-3"/><path d="M5 12h2a2 2 0 012 2v1a2 2 0 01-2 2H5a2 2 0 01-2-2v-1a2 2 0 012-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        Fraud detection
+      </a>
+      <a href="#payments" class="navlink">
+        <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 12h10"/><path d="M12 8v4"/></svg>
+        Payments
+      </a>
+
+      <p class="px-3 pt-5 text-[10px] font-bold uppercase tracking-[.14em] text-slate-400 mb-2">Content</p>
+      <a href="#reports" class="navlink">
+        <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M9 17h6m0 0v-6m-6 6H9"/><path d="M9 7H3l3 6 3-6H9"/></svg>
+        Reports
+      </a>
+      <a href="#content" class="navlink">
+        <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M4 7v10l8 4 8-4V7"/><path d="M12 3v10"/><circle cx="12" cy="7" r="1"/></svg>
+        Content management
+      </a>
+    </nav>
+
+    <div class="p-3 border-t border-line">
+      <div class="rounded-xl p-4 bg-slate-50 border border-line">
+        <p class="text-xs font-bold text-slate-900">System status</p>
+        <p class="text-[11px] text-emerald-600 mt-0.5">All systems operational</p>
+        <div class="h-1.5 bg-[#e5e7eb] rounded-full mt-3 overflow-hidden"><div class="h-full w-full bg-[#10B981] rounded-full"></div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="flex-1 ml-[248px] min-w-0">
+    <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-xl border-b border-line">
+      <div class="h-16 px-6 lg:px-8 flex items-center gap-4">
+        <button class="lg:hidden p-2 rounded-lg hover:bg-slate-100"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div class="hidden md:flex items-center gap-2 text-[13px] text-mute"><span>Admin</span><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span class="text-ink font-semibold">Overview</span></div>
+        <div class="flex-1"></div>
+        <div class="hidden sm:block relative w-56 lg:w-72">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="topSearch" placeholder="Search users, transactions…" class="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-50 border border-line text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40">
+        </div>
+        <div class="relative">
+          <button id="notifBtn" class="relative p-2 rounded-lg hover:bg-slate-100"><svg class="w-[20px] h-[20px] text-slate-600" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-danger ring-2 ring-white"></span></button>
+          <div id="notifMenu" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl border border-line shadow-2xl shadow-slate-900/10 overflow-hidden pop">
+            <div class="px-4 py-3 border-b border-line flex items-center justify-between"><p class="text-sm font-semibold">Alerts</p><span class="pill bg-danger/10 text-danger">4 active</span></div>
+            <div class="divide-y divide-line">
+              <a href="#fraud" class="flex gap-3 p-4 hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-orange-50 text-orange-600 grid place-items-center shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><div><p class="text-[13px] font-semibold">Fraud alert</p><p class="text-xs text-mute mt-0.5">Unusual activity detected</p></div><span class="ml-auto text-[10px] text-slate-400">12m</span></a>
+              <a href="#disputes" class="flex gap-3 p-4 hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-50 text-amber grid place-items-center shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3"/></svg></div><div><p class="text-[13px] font-semibold">Payment dispute</p><p class="text-xs text-mute mt-0.5">₹1,200 contested</p></div><span class="ml-auto text-[10px] text-slate-400">1h</span></a>
+              <a href="#payments" class="flex gap-3 p-4 hover:bg-slate-50"><div class="w-8 h-8 rounded-lg bg-teal-50 text-teal grid place-items-center shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 12h10"/></svg></div><div><p class="text-[13px] font-semibold">Payout queue</p><p class="text-xs text-mute mt-0.5">₹42,000 pending</p></div><span class="ml-auto text-[10px] text-slate-400">3h</span></a>
+            </div>
+          </div>
+        </div>
+        <div class="w-px h-6 bg-line mx-1"></div>
+        <div class="relative">
+          <button id="profileBtn" class="flex items-center gap-2.5 p-1 pr-2 rounded-lg hover:bg-slate-100">
+            <span class="w-8 h-8 rounded-full bg-gradient-to-br from-amber to-pink grid place-items-center text-white text-[12px] font-bold">AD</span>
+            <span class="hidden lg:block text-left leading-tight"><span class="block text-[13px] font-semibold">Admin User</span><span class="block text-[11px] text-mute">Super Admin</span></span>
+            <svg class="w-4 h-4 text-slate-400 hidden lg:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="profileMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl border border-line shadow-2xl shadow-slate-900/10 py-1.5 pop">
+            <div class="px-4 py-3 border-b border-line"><p class="text-sm font-semibold">Admin User</p><p class="text-xs text-mute">admin@pujaquick.com</p></div>
+            <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-slate-50">Admin settings</a>
+            <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-slate-50">Audit log</a>
+            <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-slate-50">Manage roles</a>
+            <div class="border-t border-line my-1.5"></div>
+            <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50">Sign out</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-6 lg:px-8 py-7 max-w-[1500px]">
+      <!-- title -->
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-7 fadein">
+        <div>
+          <h1 class="text-[26px] font-extrabold tracking-tight">Platform overview</h1>
+          <p class="text-[13px] text-mute mt-1">Live metrics across users, pujaris, payments, and safety.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <a href="#reports" class="h-10 px-4 rounded-lg bg-white border border-line text-[13px] font-semibold inline-flex items-center gap-2 hover:bg-slate-50">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17h6m0 0v-6m-6 6H9"/><path d="M9 7H3l3 6 3-6H9"/></svg> Reports
+          </a>
+          <a href="#content" class="h-10 px-4 rounded-lg bg-primary hover:bg-primaryDark text-white text-[13px] font-semibold inline-flex items-center gap-2 shadow-lg shadow-primary/25 transition">
+            Content management
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI row -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-4 mb-4 fadein d1">
+        <div class="card p-5">
+          <div class="flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-mute">Total users</p><p class="text-[28px] font-extrabold tracking-tight mt-1.5">12,548</p></div>
+            <span class="w-9 h-9 rounded-lg bg-teal/10 text-teal grid place-items-center"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M16 3.13A4 4 0 0112.05 0.13a4 4 0 00-6.32 0C4.59 4.17 2 7.38 2 11v11a2 2 0 002 2h16a2 2 0 002-2v-11c0-3.62-2.59-6.83-6-7.87"/></svg></span>
+          </div>
+          <p class="text-[11px] text-teal font-semibold mt-3">+8.2% this month</p>
+        </div>
+        <div class="card p-5">
+          <div class="flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-mute">Total pujaris</p><p class="text-[28px] font-extrabold tracking-tight mt-1.5">342</p></div>
+            <span class="w-9 h-9 rounded-lg bg-primary/10 text-primary grid place-items-center"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.82v3c0 1.11.89 2 2 2h9c1.11 0 2-.89 2-2v-3z"/></svg></span>
+          </div>
+          <p class="text-[11px] text-primary font-semibold mt-3">96% verified</p>
+        </div>
+        <div class="card p-5">
+          <div class="flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-mute">Total revenue</p><p class="text-[28px] font-extrabold tracking-tight mt-1.5">₹2.4M</p></div>
+            <span class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 grid place-items-center"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.4"/></svg></span>
+          </div>
+          <p class="text-[11px] text-emerald-600 font-semibold mt-3">+12.4% vs last month</p>
+        </div>
+        <div class="card p-5">
+          <div class="flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-mute">Bookings</p><p class="text-[28px] font-extrabold tracking-tight mt-1.5">1,842</p></div>
+            <span class="w-9 h-9 rounded-lg bg-amber/10 text-amber grid place-items-center"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span>
+          </div>
+          <p class="text-[11px] text-amber font-semibold mt-3">+6.1% this week</p>
+        </div>
+        <div class="card p-5">
+          <div class="flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-mute">Disputes</p><p class="text-[28px] font-extrabold tracking-tight mt-1.5">12</p></div>
+            <span class="w-9 h-9 rounded-lg bg-danger/10 text-danger grid place-items-center"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2-5H9"/><circle cx="12" cy="11" r="2"/></svg></span>
+          </div>
+          <p class="text-[11px] text-danger font-semibold mt-3">2 require action</p>
+        </div>
+        <div class="card p-5">
+          <div class="flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-mute">Fraud alerts</p><p class="text-[28px] font-extrabold tracking-tight mt-1.5">4</p></div>
+            <span class="w-9 h-9 rounded-lg bg-pink/10 text-pink grid place-items-center"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></span>
+          </div>
+          <p class="text-[11px] text-pink font-semibold mt-3">Investigating</p>
+        </div>
+      </section>
+
+      <!-- analytics + table -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+        <div class="card lg:col-span-2 p-6 fadein d2">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold">Platform analytics</h3>
+            <select class="text-sm text-mute bg-white border border-line rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40">
+              <option>Last 30 days</option>
+              <option>Last 7 days</option>
+              <option>Last 90 days</option>
+            </select>
+          </div>
+          <div class="h-56 flex items-end gap-2 px-2 pt-3 pb-2 border-b border-line relative" id="adminChart">
+            <!-- bars js -->
+          </div>
+          <div class="flex justify-between items-center text-[11px] text-mute mt-3 tracking-widest uppercase font-medium">
+            <span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>Current</span>
+          </div>
+        </div>
+
+        <div class="card p-6 fadein d2">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Recent activity</h3>
+            <a href="#" class="text-sm text-primary font-medium hover:underline">View all</a>
+          </div>
+          <div class="space-y-3" id="adminActivity">
+            <!-- js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- tables -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4 fadein d3">
+        <!-- users -->
+        <div class="card p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-semibold">Users</h3>
+            <span class="text-xs font-bold text-teal uppercase tracking-wider">12,548</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="text-mute border-b border-line">
+                <tr><th class="font-medium uppercase tracking-[.1em] text-[11px] pb-3">User</th><th class="font-medium uppercase tracking-[.1em] text-[11px] pb-3">Joined</th><th class="font-medium uppercase tracking-[.1em] text-[11px] pb-3">Bookings</th><th class="font-medium uppercase tracking-[.1em] text-[11px] pb-3 text-right">Status</th></tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                <tr class="rowhover transition text-[13px]"><td class="py-4 font-medium">Darshan Patel</td><td class="py-4 text-mute">Nov 1, 2026</td><td class="py-4 text-mute">14</td><td class="py-4 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-semibold">Active</span></td></tr>
+                <tr class="rowhover transition text-[13px]"><td class="py-4 font-medium">Priya Sharma</td><td class="py-4 text-mute">Oct 22, 2026</td><td class="py-4 text-mute">3</td><td class="py-4 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-semibold">Active</span></td></tr>
+                <tr class="rowhover transition text-[13px]"><td class="py-4 font-medium">Ramesh Verma</td><td class="py-4 text-mute">Oct 15, 2026</td><td class="py-4 text-mute">7</td><td class="py-4 text-right"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-600 text-[10px] font-semibold">Pending</span></td></tr>
+                <tr class="rowhover transition text-[13px]"><td class="py-4 font-medium">Anil Kumar</td><td class="py-4 text-mute">Sep 30, 2026</td><td class="py-4 text-mute">1</td><td class="py-4 text-right"><span class="px-2 py-0.5 rounded-full bg-[#ef4444]/10 text-danger text-[10px] font-semibold">Suspended</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- payments -->
+        <div class="card p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-semibold">Payments</h3>
+            <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">₹2.4M</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="text-mute border-b border-line">
+                <tr><th class="font-medium uppercase tracking-[.1em] text-[11px] pb-3">Transaction</th><th class="font-medium uppercase tracking-[.1em] text-[11px] pb-3">Amount</th><th class="font-medium uppercase tracking-[.1em] text-[11px] pb-3">Type</th><th class="font-medium uppercase tracking-[.1em] text-[11px] pb-3 text-right">Status</th></tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                <tr class="rowhover transition text-[13px]"><td class="py-4 font-medium">Payout · SS</td><td class="py-4 text-mute">₹8,200</td><td class="py-4 text-mute">Payout</td><td class="py-4 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-semibold">Paid</span></td></tr>
+                <tr class="rowhover transition text-[13px]"><td class="py-4 font-medium">Booking · PS</td><td class="py-4 text-mute">₹3,500</td><td class="py-4 text-mute">Booking</td><td class="py-4 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-semibold">Paid</span></td></tr>
+                <tr class="rowhover transition text-[13px]"><td class="py-4 font-medium">Wallet top-up</td><td class="py-4 text-mute">₹1,200</td><td class="py-4 text-mute">Wallet</td><td class="py-4 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-semibold">Pending</span></td></tr>
+                <tr class="rowhover transition text-[13px]"><td class="py-4 font-medium">Refund · RV</td><td class="py-4 text-mute">−₹420</td><td class="py-4 text-mute">Refund</td><td class="py-4 text-right"><span class="px-2 py-0.5 rounded-full bg-danger/10 text-danger text-[10px] font-semibold">Failed</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- disputes + fraud + reports -->
+      <section class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        <div class="card p-6 lg:col-span-2 fadein d4">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-semibold">Disputes</h3>
+            <span class="text-xs font-bold text-danger uppercase tracking-wider">12 open</span>
+          </div>
+          <div class="space-y-3" id="disputesList">
+            <!-- js -->
+          </div>
+          <div class="mt-5 pt-4 border-t border-line text-center">
+            <a href="#disputes" class="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1">View all disputes <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+          </div>
+        </div>
+
+        <div class="card p-6 fadein d4">
+          <h3 class="text-lg font-semibold mb-5">Fraud detection</h3>
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between p-3 rounded-lg bg-amber-50 border border-amber-100">
+              <div><p class="text-[12px] font-semibold text-amber-800">Unusual activity</p><p class="text-[10px] text-amber-600">Multiple rapid bookings</p></div>
+              <span class="text-[11px] font-bold text-amber-700">Review</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-amber-50 border border-amber-100">
+              <div><p class="text-[12px] font-semibold text-amber-800">Mismatched location</p><p class="text-[10px] text-amber-600">Device flagged in Delhi</p></div>
+              <span class="text-[11px] font-bold text-amber-700">Monitor</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-danger/10 border border-danger/20">
+              <div><p class="text-[12px] font-semibold text-danger">Blocked transaction</p><p class="text-[10px] text-danger/80">₹5,000 fraud attempt</p></div>
+              <span class="text-[11px] font-bold text-danger">Blocked</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-line">
+              <div><p class="text-[12px] font-semibold text-slate-600">Clean sweep</p><p class="text-[10px] text-slate-500">214 transactions safe</p></div>
+              <span class="text-[11px] font-bold text-emerald-600">Clear</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-6 lg:col-span-2 fadein d4" id="reports">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-semibold">Reports</h3>
+            <button class="h-9 px-3 rounded-lg bg-primary text-white text-[12px] font-semibold hover:bg-primaryDark transition inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Export</button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <a href="#" class="flex items-center gap-3 p-4 rounded-xl border border-line hover:bg-slate-50 transition"><div class="w-9 h-9 rounded-lg bg-primary/10 text-primary grid place-items-center"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17h6m0 0v-6m-6 6H9"/><path d="M9 7H3l3 6 3-6H9"/></svg></div><div><p class="font-semibold text-[13px]">Monthly revenue</p><p class="text-[11px] text-mute">Dec 2026</p></div></a>
+            <a href="#" class="flex items-center gap-3 p-4 rounded-xl border border-line hover:bg-slate-50 transition"><div class="w-9 h-9 rounded-lg bg-teal/10 text-teal grid place-items-center"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M16 3.13A4 4 0 0112.05 0.13a4 4 0 00-6.32 0C4.59 4.17 2 7.38 2 11v11a2 2 0 002 2h16a2 2 0 002-2v-11c0-3.62-2.59-6.83-6-7.87"/></svg></div><div><p class="font-semibold text-[13px]">Pujari onboarding</p><p class="text-[11px] text-mute">342 total</p></div></a>
+            <a href="#" class="flex items-center gap-3 p-4 rounded-xl border border-line hover:bg-slate-50 transition"><div class="w-9 h-9 rounded-lg bg-amber/10 text-amber grid place-items-center"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></div><div><p class="font-semibold text-[13px]">Booking trends</p><p class="text-[11px] text-mute">1,842 this month</p></div></a>
+            <a href="#" class="flex items-center gap-3 p-4 rounded-xl border border-line hover:bg-slate-50 transition"><div class="w-9 h-9 rounded-lg bg-pink/10 text-pink grid place-items-center"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><div><p class="font-semibold text-[13px]">Fraud incidents</p><p class="text-[11px] text-mute">4 flagged</p></div></a>
+          </div>
+        </div>
+
+        <div class="card p-6 lg:col-span-2 fadein d4" id="content">
+          <h3 class="text-lg font-semibold mb-5">Content management</h3>
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-line">
+              <div><p class="text-[12px] font-semibold">Service catalog</p><p class="text-[10px] text-slate-500">12 active listings</p></div>
+              <span class="text-[11px] font-bold text-emerald-600">Live</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-line">
+              <div><p class="text-[12px] font-semibold">Festival banners</p><p class="text-[10px] text-slate-500">Diwali campaign</p></div>
+              <span class="text-[11px] font-bold text-primary">Scheduled</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-line">
+              <div><p class="text-[12px] font-semibold">Pujari guidelines</p><p class="text-[10px] text-slate-500">Version 2.1</p></div>
+              <span class="text-[11px] font-bold text-amber-600">Draft</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-line">
+              <div><p class="text-[12px] font-semibold">Terms of service</p><p class="text-[10px] text-slate-500">Last updated Nov 2026</p></div>
+              <span class="text-[11px] font-bold text-slate-600">Archived</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="text-center text-[11px] text-slate-400 py-8">© 2026 PujaQuick · Platform administration</p>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  function toggle(b,m){ const btn=$(b),menu=$(m); btn?.addEventListener('click',e=>{e.stopPropagation();$('notifMenu').classList.add('hidden');$('profileMenu').classList.add('hidden');menu.classList.toggle('hidden')}); }
+  toggle('notifBtn','notifMenu'); toggle('profileBtn','profileMenu');
+  document.addEventListener('click',()=>{$('notifMenu')?.classList.add('hidden');$('profileMenu')?.classList.add('hidden')});
+
+  // analytics bars
+  const chart=$('adminChart');
+  [45,78,62,90,55].forEach((v,i)=>{
+    const b=document.createElement('div');
+    b.className='flex-1 bg-gradient-to-t from-primary to-teal rounded-t-lg transition-all duration-700 group relative';
+    b.style.height=v+'%';
+    b.innerHTML=`<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-white text-ink text-[10px] font-semibold px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap">${v}</div>`;
+    chart.appendChild(b);
+  });
+
+  // activity feed
+  const activities=[
+    {title:'New user signup',detail:'Darshan Patel joined',time:'2h ago',color:'#10B981'},
+    {title:'Payout processed',detail:'₹8,200 to Shri Sharma Ji',time:'5h ago',color:'#06B6D4'},
+    {title:'Fraud alert',detail:'Unusual activity flagged',time:'12h ago',color:'#F97316'},
+    {title:'Dispute opened',detail:'Booking ₹1,200 contested',time:'1d ago',color:'#EF4444'}
+  ];
+  const feed=$('adminActivity');
+  activities.forEach((a,i)=>{
+    const el=document.createElement('div');
+    el.className='flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-line opacity-0 translate-y-2';
+    el.style.transition='all 0.4s ease'; el.style.transitionDelay=(i*0.1)+'s';
+    el.innerHTML=`
+      <div class="w-7 h-7 rounded-full bg-[${a.color}]10 text-[${a.color}]600 flex items-center justify-center text-[10px] font-bold shrink-0">✓</div>
+      <div class="flex-1 min-w-0"><p class="text-[12.5px] font-semibold truncate">${a.title}</p><p class="text-[11px] text-mute truncate">${a.detail}</p></div>
+      <span class="text-[10px] text-mute font-medium whitespace-nowrap">${a.time}</span>
+    `;
+    feed.appendChild(el);
+  });
+  setTimeout(()=>{feed.querySelectorAll('>div').forEach(d=>{d.style.opacity='1';d.style.transform='translateY(0)'})},100);
+
+  // disputes list
+  const disputes=[
+    {user:'Priya Sharma',amount:'₹3,500',reason:'Service not delivered',status:'Open'},
+    {user:'Ramesh Verma',amount:'₹1,200',reason:'Pujari late arrival',status:'Reviewing'},
+    {user:'Anil Kumar',amount:'₹2,800',reason='Payment mismatch',status:'Open'},
+  ];
+  const dList=$('disputesList');
+  disputes.forEach(d=>{
+    const el=document.createElement('div');
+    el.className='flex items-center justify-between p-3 rounded-lg bg-white border border-line hover:bg-slate-50 transition';
+    el.innerHTML=`
+      <div class="min-w-0"><p class="text-[12.5px] font-semibold truncate">${d.user}</p><p class="text-[11px] text-mute truncate">${d.amount} · ${d.reason}</p></div>
+      <div class="flex items-center gap-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600">${d.status}</span><button class="text-[11px] font-semibold text-primary hover:underline">Resolve</button></div>
+    `;
+    dList.appendChild(el);
+  });
+})();
+</script>
+</body>
+</html>

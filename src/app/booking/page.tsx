@@ -7,12 +7,44 @@ export const metadata = {
   description: "Complete your ceremony booking with PujaQuick. Select date, provide address, and make secure payment.",
 }
 
-export default function BookingPage() {
+interface BookingPageProps {
+  searchParams: Promise<{
+    city?: string
+    service?: string
+    date?: string
+    pujariId?: string
+  }>
+}
+
+export default async function BookingPage({ searchParams }: BookingPageProps) {
+  const params = await searchParams
+
+  // Map friendly service names from Hero to service IDs
+  const serviceNameToId: Record<string, string> = {
+    "Ganesh Puja": "ganesh-puja",
+    "Lakshmi Puja": "lakshmi-puja",
+    "Satyanarayan Katha": "satyanarayan-katha",
+    "Wedding Ceremony": "wedding",
+    "Housewarming (Griha Pravesh)": "griha-pravesh",
+    "Navagraha Shanti": "navagraha-shanti",
+    "Rudrabhishek": "rudrabhishek",
+    "Mundan Ceremony": "mundan",
+    "Namkaran Sanskar": "namkaran",
+    "Antyeshti (Last Rites)": "antyeshti",
+  }
+
+  const initialData = {
+    serviceId: params.service ? (serviceNameToId[params.service] || params.service) : undefined,
+    selectedDate: params.date || undefined,
+    pujariId: params.pujariId || undefined,
+    city: params.city || undefined,
+  }
+
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <Header />
       <main className="flex-1 pt-16 lg:pt-18">
-        <BookingClient />
+        <BookingClient initialData={initialData} />
       </main>
       <Footer />
     </div>

@@ -29,10 +29,10 @@ const footerLinks = {
   ],
   services: [
     { label: "All Ceremonies", href: "/services" },
-    { label: "Wedding Packages", href: "/services/wedding" },
-    { label: "Home Ceremonies", href: "/services/home" },
-    { label: "Planetary Peace", href: "/services/planetary" },
-    { label: "Custom Rituals", href: "/services/custom" },
+    { label: "Wedding Packages", href: "/services/wedding-ceremony" },
+    { label: "Home Ceremonies", href: "/services/griha-pravesh" },
+    { label: "Planetary Peace", href: "/services/navagraha-shanti" },
+    { label: "Custom Rituals", href: "/services" },
   ],
   support: [
     { label: "Help Center", href: "/help" },

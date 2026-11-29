@@ -31,6 +31,8 @@ import {
   Award,
   Truck,
   BookOpen as BookOpenIcon,
+  Home,
+  Moon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toneBorder, toneText, toneTint } from "@/lib/tone"
@@ -186,64 +188,97 @@ const serviceData: Record<string, ServiceData> = {
   },
   "wedding-ceremony": {
     id: "wedding-ceremony",
-    name: "Wedding Ceremony (Vivah Sanskar)",
+    name: "Wedding Ceremony",
     category: "Life Ceremonies",
     icon: Church,
     color: "premium",
-    duration: "4 - 6 hours",
+    duration: "4+ hours",
     price: 15000,
     popular: false,
     description: "The most important samskara in Hindu tradition. Complete Vedic wedding ceremony with all rituals from Kanyadaan to Saptapadi, performed by experienced Pujaris who customize per community traditions.",
-    significance: "Vivah Sanskar is the 13th samskara, uniting two souls for dharma, artha, kama, and moksha. Includes pre-wedding rituals (Mehendi, Haldi, Ganesh Puja), main ceremony (Kanyadaan, Mangal Phere, Saptapadi), and post-wedding blessings.",
+    significance: "Vivah Sanskar is the 13th samskara, uniting two souls for dharma, artha, kama, and moksha.",
     inclusions: [
       "Pre-wedding: Ganesh Puja, Punyaha Vachanam, Navagraha Puja",
       "Main ceremony: Kanyadaan, Mangal Phere (4/7), Saptapadi",
       "Mangalsutra & Sindoor ceremony",
       "Ashirvad from elders and Pujari",
-      "Post-wedding: Griha Pravesh guidance",
-      "Marriage certificate assistance",
       "Digital photo/video highlights",
     ],
     samagri: [
-      { item: "Wedding mandap setup", quantity: 1, included: true },
-      { item: "Sacred fire (Havan kund)", quantity: 1, included: true },
-      { item: "Mangalsutra (gold)", quantity: 1, included: false },
-      { item: "Sindoor, Kumkum, Haldi", quantity: "Sets", included: true },
-      { item: "Fresh flower garlands", quantity: 4, included: true },
-      { item: "Coconuts", quantity: 11, included: true },
-      { item: "Betel leaves & nuts", quantity: 51, included: true },
-      { item: "Fruits & sweets", quantity: "Large quantity", included: true },
-      { item: "Ghee, Rice, Sesame seeds", quantity: "Havan quantity", included: true },
-      { item: "New clothes for couple", quantity: "2 sets", included: false },
+      { item: "Mandap decoration guidance", quantity: "As needed", included: false },
       { item: "Jewelry for bride", quantity: "As per custom", included: false },
-      { item: "Puja thalis & kalash", quantity: "Complete set", included: true },
     ],
     optionalAddons: [
-      { name: "Mehendi & Haldi ceremony puja", price: 3500, duration: "+2 hours" },
-      { name: "Engagement (Roka) ceremony", price: 5500, duration: "+2 hours" },
       { name: "Post-wedding Satyanarayan Katha", price: 4200, duration: "+3 hours" },
-      { name: "Professional photography/videography", price: 25000, duration: "Full day" },
-      { name: "Destination wedding coordination", price: 15000, duration: "Multi-day" },
+      { name: "Video recording", price: 2500, duration: "Included" },
     ],
     muhurtha: [
-      { date: "2024-12-15", time: "11:30 AM - 02:30 PM", nakshatra: "Mrigashira", quality: "Excellent" },
-      { date: "2025-01-20", time: "10:45 AM - 01:45 PM", nakshatra: "Rohini", quality: "Excellent" },
-      { date: "2025-02-10", time: "11:15 AM - 02:15 PM", nakshatra: "Uttara Phalguni", quality: "Very Good" },
-      { date: "2025-03-05", time: "10:30 AM - 01:30 PM", nakshatra: "Hasta", quality: "Good" },
+      { date: "2025-01-15", time: "10:00 AM - 02:00 PM", nakshatra: "Rohini", quality: "Excellent" },
     ],
     faq: [
-      {
-        q: "Do you support different community traditions?",
-        a: "Yes, our Pujaris are experienced in North Indian, South Indian, Gujarati, Marathi, Bengali, Punjabi, and other regional traditions. We customize mantras and rituals accordingly."
-      },
-      {
-        q: "Can you help with marriage registration?",
-        a: "Yes, we provide guidance and documentation support for legal marriage registration under Hindu Marriage Act."
-      },
-      {
-        q: "What if we need a bilingual Pujari?",
-        a: "We match you with Pujaris fluent in your preferred languages (Hindi, English, Sanskrit, plus regional languages)."
-      },
+      { q: "Can this be customized?", a: "Yes, we adapt rituals to your community and family traditions." },
+    ],
+  },
+  "griha-pravesh": {
+    id: "griha-pravesh",
+    name: "Griha Pravesh (Housewarming)",
+    category: "Home & Property",
+    icon: Home,
+    color: "secondary",
+    duration: "3 hours",
+    price: 5500,
+    popular: true,
+    description: "Traditional housewarming ceremony to purify and bless a new home before moving in.",
+    significance: "Griha Pravesh removes negative energies and invites prosperity, health, and happiness into the new residence.",
+    inclusions: [
+      "Vastu Shanti / Ganesh Puja",
+      "Havan / Homam",
+      "Blessings for all family members",
+      "Prasad distribution",
+    ],
+    samagri: [
+      { item: "Kalash & coconut", quantity: 1, included: true },
+      { item: "Flowers & leaves", quantity: "Set", included: true },
+    ],
+    optionalAddons: [
+      { name: "Full Vastu correction", price: 4500, duration: "+1.5 hours" },
+    ],
+    muhurtha: [
+      { date: "2025-01-10", time: "07:00 AM - 10:00 AM", nakshatra: "Pushya", quality: "Excellent" },
+    ],
+    faq: [
+      { q: "When should Griha Pravesh be done?", a: "On an auspicious day before or on the day of moving in." },
+    ],
+  },
+  "navagraha-shanti": {
+    id: "navagraha-shanti",
+    name: "Navagraha Shanti",
+    category: "Planetary Peace",
+    icon: Moon,
+    color: "warning",
+    duration: "3 hours",
+    price: 6500,
+    popular: true,
+    description: "Powerful planetary peace ritual to pacify the nine planets and reduce doshas.",
+    significance: "Performed to mitigate the negative effects of planetary positions in one's horoscope and bring balance.",
+    inclusions: [
+      "Navagraha Puja with 16 upacharas",
+      "Individual planet mantras",
+      "Havan",
+      "Prasad",
+    ],
+    samagri: [
+      { item: "Nine grains & colored cloths", quantity: "Set", included: true },
+      { item: "Flowers for each planet", quantity: "9 types", included: true },
+    ],
+    optionalAddons: [
+      { name: "Individual Shani / Mangal Shanti", price: 2500, duration: "+1 hour" },
+    ],
+    muhurtha: [
+      { date: "2025-01-20", time: "06:30 AM - 09:30 AM", nakshatra: "Revati", quality: "Very Good" },
+    ],
+    faq: [
+      { q: "Do I need my kundli?", a: "Helpful but not mandatory. We can perform a general Navagraha Shanti." },
     ],
   },
 }
@@ -281,7 +316,18 @@ const defaultService = {
 }
 
 export function ServiceDetailClient({ slug }: ServiceDetailClientProps) {
-  const service = serviceData[slug] || defaultService
+  // Support common short aliases used in footer / external links
+  const slugAliases: Record<string, string> = {
+    wedding: "wedding-ceremony",
+    home: "griha-pravesh",
+    planetary: "navagraha-shanti",
+    custom: "ganesh-puja",
+    "griha-pravesh": "griha-pravesh",
+    "navagraha-shanti": "navagraha-shanti",
+  }
+
+  const resolvedSlug = slugAliases[slug] || slug
+  const service = serviceData[resolvedSlug] || defaultService
   const [activeTab, setActiveTab] = React.useState("details")
   const [selectedMuhurtha, setSelectedMuhurtha] = React.useState<string | null>(null)
   const [selectedAddons, setSelectedAddons] = React.useState<string[]>([])

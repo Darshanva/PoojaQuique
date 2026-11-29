@@ -12,6 +12,25 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/login",
+        destination: "/auth/login",
+        permanent: false,
+      },
+      {
+        source: "/signup",
+        destination: "/auth/signup",
+        permanent: false,
+      },
+      {
+        source: "/pujaris",
+        destination: "/search",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
