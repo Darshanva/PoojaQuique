@@ -88,7 +88,7 @@ function writeUsers(users: StoredUser[]) {
   window.localStorage.setItem(USERS_KEY, JSON.stringify(users))
 }
 
-/** Ensure demo accounts always exist so role dashboards can be tested. */
+/** Ensure demo accounts always exist and have the correct password. */
 function ensureDemoUsers() {
   if (typeof window === "undefined") return
   const users = readUsers()
@@ -99,9 +99,16 @@ function ensureDemoUsers() {
       users.push({ ...demo })
       changed = true
     } else {
-      // Keep password/role in sync for demos
-      users[idx] = { ...users[idx], ...demo, password: demo.password, role: demo.role, name: demo.name }
-      changed = true
+      // Always force password + role + name for demo accounts
+      const current = users[idx]
+      if (
+        current.password !== demo.password ||
+        current.role !== demo.role ||
+        current.name !== demo.name
+      ) {
+        users[idx] = { ...current, ...demo, password: demo.password }
+        changed = true
+      }
     }
   }
   if (changed) writeUsers(users)
@@ -135,6 +142,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = React.useCallback(async (identifier: string, password: string): Promise<AuthResult> => {
     ensureDemoUsers()
     const users = readUsers()
+
+    // Special handling for demo accounts — always accept the known demo password
+    // This fixes cases where localStorage has a stale/wrong password for the demo email
+    const demoMatch = DEMO_USERS.find(
+      (d) =>
+        d.email.toLowerCase() === identifier.toLowerCase() ||
+        d.phone === identifier ||
+        d.phone === identifier.replace(/\D/g, "")
+    )
+
+    if (demoMatch && password === "demo1234") {
+      let found = users.find(
+        (u) => u.email.toLowerCase() === demoMatch.email.toLowerCase() || u.id === demoMatch.id
+      )
+      if (!found) {
+        users.push({ ...demoMatch })
+        writeUsers(users)
+        found = demoMatch
+      } else if (found.password !== "demo1234" || found.role !== demoMatch.role) {
+        // Force-correct the stored demo user
+        const idx = users.findIndex((u) => u.id === found!.id)
+        if (idx !== -1) {
+          users[idx] = { ...users[idx], ...demoMatch, password: "demo1234" }
+          writeUsers(users)
+          found = users[idx]
+        }
+      }
+      const sessionUser = toPublicUser(found)
+      setUser(sessionUser)
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(SESSION_KEY, sessionUser.id)
+      }
+      setStatus("authenticated")
+      return { ok: true, user: sessionUser }
+    }
+
+    // Normal login path
     const found = users.find(
       (u) =>
         u.email.toLowerCase() === identifier.toLowerCase() ||
