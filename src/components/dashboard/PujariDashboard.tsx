@@ -344,8 +344,8 @@ export function PujariDashboard() {
                 You have {pending.length} new booking requests and 2 ceremonies today.
               </p>
             </div>
-            <a
-              href="#requests"
+            <button
+              onClick={() => setActiveSection("requests")}
               className="h-10 px-4 rounded-lg bg-[#5847d6] hover:bg-[#463aae] text-white text-[13px] font-semibold inline-flex items-center gap-2 shadow-lg shadow-[#5847d6]/25"
             >
               Review requests
