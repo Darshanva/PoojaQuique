@@ -65,6 +65,7 @@ export function CustomerDashboard() {
   const [pujari, setPujari] = React.useState(PUJARIS[0].id)
   const [dateTime, setDateTime] = React.useState("2026-12-05T18:00")
   const [family, setFamily] = React.useState("Self")
+  const [banner, setBanner] = React.useState<string | null>(null)
 
   const displayName = user?.name || "Devotee"
   const myBookings = getForCustomer(displayName).length
@@ -111,7 +112,8 @@ export function CustomerDashboard() {
       amount: 3500,
       location: family,
     })
-    alert("Booking request submitted! The pujari will respond shortly.")
+    setBanner("Booking request submitted! The pujari will respond shortly.")
+    window.setTimeout(() => setBanner(null), 4000)
   }
 
   return (
@@ -372,6 +374,11 @@ export function CustomerDashboard() {
         </header>
 
         <main className="px-6 lg:px-8 py-7 max-w-[1400px]">
+          {banner && (
+            <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+              {banner}
+            </div>
+          )}
           <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
             <div>
               <h1 className="text-[26px] font-extrabold tracking-tight">Namaste, {displayName.split(" ")[0]} 🙏</h1>

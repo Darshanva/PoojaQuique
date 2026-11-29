@@ -144,7 +144,14 @@ export function BookingClient({ initialData }: BookingClientProps) {
       customerName: formData.name || "Devotee",
       amount: totalPrice,
     })
-    alert(`Booking confirmed! Total: ₹${booking.amount.toLocaleString("en-IN")} — reference ${booking.id}`)
+    // Navigate to customer dashboard after booking
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem(
+        "pujaquick_last_booking",
+        JSON.stringify({ id: booking.id, amount: booking.amount, ceremony: booking.ceremony })
+      )
+      window.location.href = "/customer-dashboard?booked=1"
+    }
   }
 
   const steps = [

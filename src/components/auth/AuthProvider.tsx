@@ -44,6 +44,33 @@ interface StoredUser extends AuthUser {
   password: string
 }
 
+const DEMO_USERS: StoredUser[] = [
+  {
+    id: "demo_customer",
+    name: "Darshan Patel",
+    email: "customer@demo.com",
+    phone: "9876543210",
+    password: "demo1234",
+    role: "devotee",
+  },
+  {
+    id: "demo_pujari",
+    name: "Shri Sharma Ji",
+    email: "pujari@demo.com",
+    phone: "9876543211",
+    password: "demo1234",
+    role: "pujari",
+  },
+  {
+    id: "demo_admin",
+    name: "Admin User",
+    email: "admin@demo.com",
+    phone: "9876543212",
+    password: "demo1234",
+    role: "admin",
+  },
+]
+
 function readUsers(): StoredUser[] {
   if (typeof window === "undefined") return []
   try {
@@ -61,6 +88,25 @@ function writeUsers(users: StoredUser[]) {
   window.localStorage.setItem(USERS_KEY, JSON.stringify(users))
 }
 
+/** Ensure demo accounts always exist so role dashboards can be tested. */
+function ensureDemoUsers() {
+  if (typeof window === "undefined") return
+  const users = readUsers()
+  let changed = false
+  for (const demo of DEMO_USERS) {
+    const idx = users.findIndex((u) => u.email === demo.email || u.id === demo.id)
+    if (idx === -1) {
+      users.push({ ...demo })
+      changed = true
+    } else {
+      // Keep password/role in sync for demos
+      users[idx] = { ...users[idx], ...demo, password: demo.password, role: demo.role, name: demo.name }
+      changed = true
+    }
+  }
+  if (changed) writeUsers(users)
+}
+
 function toPublicUser(user: StoredUser): AuthUser {
   const { password: _password, ...rest } = user
   return rest
@@ -75,21 +121,25 @@ function readSessionUser(): AuthUser | null {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = React.useState<AuthUser | null>(() =>
-    typeof window === "undefined" ? null : readSessionUser()
-  )
-  const [status, setStatus] = React.useState<"loading" | "authenticated" | "unauthenticated">(() =>
-    typeof window === "undefined"
-      ? "loading"
-      : readSessionUser()
-        ? "authenticated"
-        : "unauthenticated"
-  )
+  const [user, setUser] = React.useState<AuthUser | null>(null)
+  const [status, setStatus] = React.useState<"loading" | "authenticated" | "unauthenticated">("loading")
+
+  // Seed demos + restore session on client only
+  React.useEffect(() => {
+    ensureDemoUsers()
+    const session = readSessionUser()
+    setUser(session)
+    setStatus(session ? "authenticated" : "unauthenticated")
+  }, [])
 
   const login = React.useCallback(async (identifier: string, password: string): Promise<AuthResult> => {
+    ensureDemoUsers()
     const users = readUsers()
     const found = users.find(
-      (u) => u.email.toLowerCase() === identifier.toLowerCase() || u.phone === identifier
+      (u) =>
+        u.email.toLowerCase() === identifier.toLowerCase() ||
+        u.phone === identifier ||
+        u.phone === identifier.replace(/\D/g, "")
     )
     if (!found) {
       return { ok: false, error: "No account found for those credentials." }
@@ -107,6 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const signup = React.useCallback(async (input: SignupInput): Promise<AuthResult> => {
+    ensureDemoUsers()
     const users = readUsers()
     const email = input.email.trim().toLowerCase()
     if (users.some((u) => u.email.toLowerCase() === email)) {
@@ -132,18 +183,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const loginWithOtp = React.useCallback(async (identifier: string): Promise<AuthResult> => {
+    ensureDemoUsers()
     const users = readUsers()
-    const existing = users.find((u) => u.email.toLowerCase() === identifier.toLowerCase() || u.phone === identifier)
-    const userToSet: AuthUser =
-      existing && existing.password
-        ? toPublicUser(existing)
-        : {
-            id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-            name: identifier,
-            email: identifier,
-            phone: identifier,
-            role: "devotee",
-          }
+    const digits = identifier.replace(/\D/g, "")
+    const existing = users.find(
+      (u) =>
+        u.email.toLowerCase() === identifier.toLowerCase() ||
+        u.phone === identifier ||
+        u.phone === digits
+    )
+    if (existing) {
+      const sessionUser = toPublicUser(existing)
+      setUser(sessionUser)
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(SESSION_KEY, sessionUser.id)
+      }
+      setStatus("authenticated")
+      return { ok: true, user: sessionUser }
+    }
+    const userToSet: AuthUser = {
+      id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      name: identifier,
+      email: identifier.includes("@") ? identifier : `${digits}@otp.pujaquick.local`,
+      phone: digits || identifier,
+      role: "devotee",
+    }
+    // Persist so they can log in again
+    const stored: StoredUser = { ...userToSet, password: "otp" }
+    users.push(stored)
+    writeUsers(users)
     setUser(userToSet)
     if (typeof window !== "undefined") {
       window.localStorage.setItem(SESSION_KEY, userToSet.id)

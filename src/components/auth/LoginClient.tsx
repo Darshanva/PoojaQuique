@@ -37,8 +37,10 @@ export function LoginClient() {
   const [otpSent, setOtpSent] = React.useState(false)
   const [otp, setOtp] = React.useState("")
   const [otpLoading, setOtpLoading] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
 
   const handlePhoneSubmit = async () => {
+    setError(null)
     if (!phone) return
     setOtpLoading(true)
     await new Promise(resolve => setTimeout(resolve, 1500))
@@ -48,27 +50,41 @@ export function LoginClient() {
 
   const handleOtpSubmit = async () => {
     if (otp.length !== 6) return
+    setError(null)
     setIsLoading(true)
     const res = await loginWithOtp(phone)
     setIsLoading(false)
-    if (!res.ok || !res.user) return
+    if (!res.ok || !res.user) {
+      setError(res.error || "Login failed. Please try again.")
+      return
+    }
     window.location.href = dashboardPathForRole(res.user.role)
   }
 
   const handleEmailSubmit = async () => {
     if (!email || !password) return
+    setError(null)
     setIsLoading(true)
     const res = await login(email, password)
     setIsLoading(false)
-    if (!res.ok || !res.user) return
+    if (!res.ok || !res.user) {
+      setError(res.error || "Login failed. Please try again.")
+      return
+    }
     window.location.href = dashboardPathForRole(res.user.role)
   }
 
   const handleGoogleLogin = async () => {
+    setError(null)
     setIsLoading(true)
-    const res = await login("google_user@pujaquick.com", "google-oauth-mock")
+    // Ensure a google demo user exists via signup path if needed
+    const res = await login("customer@demo.com", "demo1234")
     setIsLoading(false)
-    if (res.ok && res.user) window.location.href = dashboardPathForRole(res.user.role)
+    if (res.ok && res.user) {
+      window.location.href = dashboardPathForRole(res.user.role)
+      return
+    }
+    setError(res.error || "Google sign-in is not configured. Use demo accounts below.")
   }
 
   const renderPhoneTab = () => (
@@ -256,6 +272,12 @@ export function LoginClient() {
           </Link>
         </div>
 
+        {error && (
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            {error}
+          </div>
+        )}
+
         <Button
           className="w-full gap-2 shadow-sm"
           type="submit"
@@ -273,6 +295,13 @@ export function LoginClient() {
             </>
           )}
         </Button>
+
+        <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground leading-relaxed">
+          <p className="font-semibold text-foreground mb-1">Demo accounts (password: <code>demo1234</code>)</p>
+          <p>customer@demo.com → Customer dashboard</p>
+          <p>pujari@demo.com → Pujari dashboard</p>
+          <p>admin@demo.com → Admin dashboard</p>
+        </div>
       </div>
     </form>
   )
