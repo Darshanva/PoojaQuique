@@ -1,5 +1,8 @@
-// PujaQuick Prisma Schema — based on Product Requirements Document
-// Run: npx prisma generate && npx prisma db push
+// PujaQuick Prisma Schema — PRD aligned
+// Commands:
+//   npx prisma generate
+//   npx prisma migrate dev --name init
+//   npx prisma db seed
 
 generator client {
   provider = "prisma-client-js"
@@ -32,23 +35,26 @@ enum PaymentStatus {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String
-  email         String?   @unique
-  phone         String?   @unique
-  role          Role      @default(CUSTOMER)
-  passwordHash  String?
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id           String   @id @default(cuid())
+  name         String
+  email        String?  @unique
+  phone        String?  @unique
+  role         Role     @default(CUSTOMER)
+  passwordHash String?
+  image        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   pujariProfile Pujari?
   bookings      Booking[] @relation("CustomerBookings")
   reviews       Review[]
   messages      Message[]
+  notifications Notification[]
+  wallet        Wallet?
 
   @@index([phone])
   @@index([email])
+  @@index([role])
 }
 
 model Pujari {
@@ -71,8 +77,8 @@ model Pujari {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  bookings      Booking[]
-  reviews       Review[]
+  bookings Booking[]
+  reviews  Review[]
 
   @@index([isVerified, trustScore])
   @@index([city])
@@ -89,7 +95,7 @@ model Service {
   popular     Boolean  @default(false)
   createdAt   DateTime @default(now())
 
-  bookings    Booking[]
+  bookings Booking[]
 }
 
 model Booking {
@@ -110,12 +116,13 @@ model Booking {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  payment       Payment?
-  review        Review?
+  payment Payment?
+  review  Review?
 
   @@index([status])
   @@index([customerId])
   @@index([pujariId])
+  @@index([scheduledTime])
 }
 
 model Payment {
@@ -128,6 +135,8 @@ model Payment {
   razorpayPaymentId String?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
+
+  @@index([status])
 }
 
 model Review {
@@ -143,15 +152,53 @@ model Review {
   createdAt DateTime @default(now())
 
   @@index([pujariId])
+  @@index([rating])
 }
 
 model Message {
-  id         String   @id @default(cuid())
-  bookingId  String?
-  senderId   String
-  sender     User     @relation(fields: [senderId], references: [id])
-  content    String
-  createdAt  DateTime @default(now())
+  id        String   @id @default(cuid())
+  bookingId String?
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id])
+  content   String
+  createdAt DateTime @default(now())
 
   @@index([bookingId])
+  @@index([senderId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model Wallet {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balance   Decimal  @default(0) @db.Decimal(12, 2)
+  currency  String   @default("INR")
+  updatedAt DateTime @updatedAt
+
+  transactions WalletTransaction[]
+}
+
+model WalletTransaction {
+  id          String   @id @default(cuid())
+  walletId    String
+  wallet      Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  amount      Decimal  @db.Decimal(12, 2)
+  type        String   // credit | debit
+  description String?
+  createdAt   DateTime @default(now())
+
+  @@index([walletId])
 }
