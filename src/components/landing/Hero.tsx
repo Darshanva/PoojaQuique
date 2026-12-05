@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { MapPin, Sparkles, Zap, Shield, Users, Clock } from "lucide-react"
+import { SERVICE_CITIES } from "@/lib/locations"
 
 const services = [
   "Ganesh Puja",
@@ -21,18 +22,7 @@ const services = [
   "Antyeshti (Last Rites)",
 ]
 
-const cities = [
-  "Mumbai",
-  "Delhi",
-  "Bangalore",
-  "Hyderabad",
-  "Chennai",
-  "Kolkata",
-  "Pune",
-  "Ahmedabad",
-  "Jaipur",
-  "Lucknow",
-]
+const cities = [...SERVICE_CITIES]
 
 export function Hero() {
   const router = useRouter()

@@ -749,28 +749,62 @@ function FiltersPanel({
 
       {/* Price Range */}
       <FilterSection title="Price Range" count={selectedPriceRange ? 1 : 0}>
-        <div className="space-y-2">
-          {priceRanges.map((range) => (
-            <label
-              key={range.label}
-              className={cn(
-                "flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all",
-                selectedPriceRange?.min === range.min && selectedPriceRange?.max === range.max
-                  ? "bg-primary/10 border border-primary/30"
-                  : "glass hover:bg-card border border-border"
-              )}
-            >
-              <Checkbox
-                checked={selectedPriceRange?.min === range.min && selectedPriceRange?.max === range.max}
-                onCheckedChange={(checked) =>
-                  onSelectPriceRange(checked ? { min: range.min, max: range.max } : null)
-                }
-              >
-                <CheckboxIndicator className="size-4" />
-              </Checkbox>
-              <span className="text-sm font-medium">{range.label}</span>
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block">
+              <span className="text-[11px] text-muted-foreground">Min (?)</span>
+              <input
+                type="number"
+                min={0}
+                value={selectedPriceRange?.min ?? ""}
+                onChange={(e) => {
+                  const min = e.target.value === "" ? 0 : Number(e.target.value)
+                  const max = selectedPriceRange?.max ?? 100000
+                  onSelectPriceRange(e.target.value === "" && !selectedPriceRange?.max ? null : { min, max })
+                }}
+                className="mt-1 w-full h-9 px-3 rounded-lg border border-border bg-background text-sm"
+                placeholder="0"
+              />
             </label>
-          ))}
+            <label className="block">
+              <span className="text-[11px] text-muted-foreground">Max (?)</span>
+              <input
+                type="number"
+                min={0}
+                value={selectedPriceRange?.max === Infinity ? "" : (selectedPriceRange?.max ?? "")}
+                onChange={(e) => {
+                  const max = e.target.value === "" ? Infinity : Number(e.target.value)
+                  const min = selectedPriceRange?.min ?? 0
+                  onSelectPriceRange(e.target.value === "" && !selectedPriceRange?.min ? null : { min, max })
+                }}
+                className="mt-1 w-full h-9 px-3 rounded-lg border border-border bg-background text-sm"
+                placeholder="Any"
+              />
+            </label>
+          </div>
+          <div className="space-y-2">
+            {priceRanges.map((range) => (
+              <label
+                key={range.label}
+                className={cn(
+                  "flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all",
+                  selectedPriceRange?.min === range.min && selectedPriceRange?.max === range.max
+                    ? "bg-primary/10 border border-primary/30"
+                    : "glass hover:bg-card border border-border"
+                )}
+              >
+                <Checkbox
+                  checked={selectedPriceRange?.min === range.min && selectedPriceRange?.max === range.max}
+                  onCheckedChange={(checked) =>
+                    onSelectPriceRange(checked ? { min: range.min, max: range.max } : null)
+                  }
+                >
+                  <CheckboxIndicator className="size-4" />
+                </Checkbox>
+                <span className="text-sm font-medium">{range.label}</span>
+              </label>
+            ))}
+          </div>
         </div>
       </FilterSection>
 

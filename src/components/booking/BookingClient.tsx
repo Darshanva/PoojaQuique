@@ -39,6 +39,7 @@ import {
   getServerAvailabilitySnapshot,
 } from "@/lib/availability"
 import { matchAvailablePujaris, NO_PUJARI_MESSAGE } from "@/lib/pujari-registry"
+import { SERVICE_CITIES } from "@/lib/locations"
 
 function subscribeNoop() {
   return () => {}
@@ -689,15 +690,23 @@ export function BookingClient({ initialData }: BookingClientProps) {
                     />
                   </div>
                   <div className="grid sm:grid-cols-3 gap-4">
-                    <div>
+                                        <div>
                       <Label htmlFor="city" className="block text-sm font-medium mb-1">City</Label>
-                      <Input
+                      <select
                         id="city"
-                        placeholder="Mumbai"
+                        className="w-full h-10 px-3 rounded-xl glass border border-border bg-background text-sm"
                         value={formData.city}
                         onChange={(e) => handleChange("city", e.target.value)}
                         required
-                      />
+                      >
+                        <option value="">Select city</option>
+                        {SERVICE_CITIES.map((city) => (
+                          <option key={city} value={city}>{city}</option>
+                        ))}
+                        {formData.city && !SERVICE_CITIES.includes(formData.city as any) && (
+                          <option value={formData.city}>{formData.city}</option>
+                        )}
+                      </select>
                     </div>
                     <div>
                       <Label htmlFor="pincode" className="block text-sm font-medium mb-1">Pincode</Label>

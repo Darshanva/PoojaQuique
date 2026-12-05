@@ -9,6 +9,9 @@ export interface PujariService {
   id: string
   name: string
   price: number
+  minPrice?: number
+  maxPrice?: number
+  priceType: "fixed" | "range"
   duration: string
   description: string
   image: string
@@ -20,10 +23,10 @@ export interface PujariService {
 const STORAGE_KEY = "pujaquick_pujari_services"
 
 const seed: PujariService[] = [
-  { id: "s1", name: "Satyanarayan Puja", price: 3500, duration: "3 hrs", description: "Satyanarayan katha and puja for prosperity and well-being.", image: "https://images.unsplash.com/photo-1604601638406-edc29b54b632?auto=format&fit=crop&w=800&q=80", bookings: 42, rating: 4.9, on: true },
-  { id: "s2", name: "Lakshmi Puja", price: 2800, duration: "2 hrs", description: "Lakshmi puja for wealth and abundance.", image: "https://images.unsplash.com/photo-1606293926075-69a00dbfde81?auto=format&fit=crop&w=800&q=80", bookings: 31, rating: 4.8, on: true },
-  { id: "s3", name: "Griha Pravesh", price: 4200, duration: "3 hrs", description: "Housewarming ceremony for a new home.", image: "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=800&q=80", bookings: 18, rating: 4.9, on: true },
-  { id: "s4", name: "Navgraha Shanti", price: 5500, duration: "3 hrs", description: "Planetary peace puja to reduce doshas.", image: "https://images.unsplash.com/photo-1532968961962-8a0cb3a2d4f5?auto=format&fit=crop&w=800&q=80", bookings: 9, rating: 4.7, on: false },
+  { id: "s1", name: "Satyanarayan Puja", price: 3500, priceType: "fixed", duration: "3 hrs", description: "Satyanarayan katha and puja for prosperity and well-being.", image: "https://images.unsplash.com/photo-1604601638406-edc29b54b632?auto=format&fit=crop&w=800&q=80", bookings: 42, rating: 4.9, on: true },
+  { id: "s2", name: "Lakshmi Puja", price: 2800, priceType: "range", minPrice: 2500, maxPrice: 5000, duration: "2 hrs", description: "Lakshmi puja for wealth and abundance.", image: "https://images.unsplash.com/photo-1606293926075-69a00dbfde81?auto=format&fit=crop&w=800&q=80", bookings: 31, rating: 4.8, on: true },
+  { id: "s3", name: "Griha Pravesh", price: 4200, priceType: "fixed", duration: "3 hrs", description: "Housewarming ceremony for a new home.", image: "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=800&q=80", bookings: 18, rating: 4.9, on: true },
+  { id: "s4", name: "Navgraha Shanti", price: 5500, priceType: "fixed", duration: "3 hrs", description: "Planetary peace puja to reduce doshas.", image: "https://images.unsplash.com/photo-1532968961962-8a0cb3a2d4f5?auto=format&fit=crop&w=800&q=80", bookings: 9, rating: 4.7, on: false },
 ]
 
 function load(): PujariService[] {
@@ -40,7 +43,7 @@ function persist(items: PujariService[]) {
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items)) } catch {}
 }
 
-const emptyForm = { name: "", price: "", duration: "", description: "", image: "", on: true }
+const emptyForm = { name: "", price: "", minPrice: "", maxPrice: "", priceType: "fixed" as "fixed" | "range", duration: "", description: "", image: "", on: true }
 
 export function PujariServices() {
   const [services, setServices] = React.useState<PujariService[]>(() => load())
@@ -57,19 +60,27 @@ export function PujariServices() {
   const startAdd = () => { resetForm(); setShowForm(true) }
   const startEdit = (s: PujariService) => {
     setEditingId(s.id)
-    setForm({ name: s.name, price: String(s.price), duration: s.duration, description: s.description, image: s.image, on: s.on })
+    setForm({ name: s.name, price: String(s.price), minPrice: s.minPrice ? String(s.minPrice) : "", maxPrice: s.maxPrice ? String(s.maxPrice) : "", priceType: s.priceType || "fixed", duration: s.duration, description: s.description, image: s.image, on: s.on })
     setShowForm(true)
   }
 
   const submit = () => {
     const name = form.name.trim()
     const price = Number(form.price)
-    if (!name || !Number.isFinite(price) || price <= 0) { flash("Name and a valid price are required."); return }
+    const minPrice = form.minPrice ? Number(form.minPrice) : undefined
+    const maxPrice = form.maxPrice ? Number(form.maxPrice) : undefined
+    if (!name) { flash("Service name is required."); return }
+    if (form.priceType === "fixed") {
+      if (!Number.isFinite(price) || price <= 0) { flash("A valid fixed price is required."); return }
+    } else {
+      if (!minPrice || !maxPrice || minPrice <= 0 || maxPrice < minPrice) { flash("A valid min/max price range is required."); return }
+    }
+    const resolvedPrice = form.priceType === "fixed" ? price : (minPrice as number)
     if (editingId) {
-      saveAll(services.map((s) => s.id === editingId ? { ...s, name, price, duration: form.duration.trim() || s.duration, description: form.description.trim(), image: form.image.trim(), on: form.on } : s))
+      saveAll(services.map((s) => s.id === editingId ? { ...s, name, price: resolvedPrice, minPrice, maxPrice, priceType: form.priceType, duration: form.duration.trim() || s.duration, description: form.description.trim(), image: form.image.trim(), on: form.on } : s))
       flash("Service updated.")
     } else {
-      const item: PujariService = { id: `s_${Date.now()}`, name, price, duration: form.duration.trim() || "2 hrs", description: form.description.trim(), image: form.image.trim(), bookings: 0, rating: 5.0, on: form.on }
+      const item: PujariService = { id: `s_${Date.now()}`, name, price: resolvedPrice, minPrice, maxPrice, priceType: form.priceType, duration: form.duration.trim() || "2 hrs", description: form.description.trim(), image: form.image.trim(), bookings: 0, rating: 5.0, on: form.on }
       saveAll([item, ...services])
       flash("Service added.")
     }
