@@ -1,24 +1,20 @@
-import { Suspense } from "react"
+import type { Metadata } from "next"
+import { DashboardGate } from "@/components/dashboard/DashboardGate"
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { Profile } from "@/components/dashboard/Profile"
-import { Bookings } from "@/components/dashboard/Bookings"
-import { Settings } from "@/components/dashboard/Settings"
+import { CustomerSidebar } from "@/components/dashboard/CustomerSidebar"
+import { CustomerDashboard } from "@/components/dashboard/CustomerDashboard"
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Dashboard - PujaQuick",
-  description: "Your personal dashboard to manage bookings, profile, and settings.",
+  description: "Your personal dashboard to manage bookings, wallet, wishlist, and family profiles.",
 }
 
 export default function DashboardPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Suspense fallback={<div className="h-64" />}>
-        <DashboardLayout>
-          <Profile />
-          <Bookings />
-          <Settings />
-        </DashboardLayout>
-      </Suspense>
-    </div>
+    <DashboardGate allowedRoles={["devotee"]}>
+      <DashboardLayout sidebar={<CustomerSidebar />}>
+        <CustomerDashboard />
+      </DashboardLayout>
+    </DashboardGate>
   )
 }

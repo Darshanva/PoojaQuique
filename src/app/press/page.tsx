@@ -31,7 +31,7 @@ export default function PressPage() {
             <div className="border border-border rounded-lg p-5">
               <h3 className="text-lg font-semibold text-foreground mb-2">About PujaQuick</h3>
               <p className="text-muted-foreground">
-                PujaQuick is India's leading platform for booking verified Pujaris for
+                PujaQuick is India&apos;s leading platform for booking verified Pujaris for
                 traditional ceremonies. Founded to make spiritual practices accessible,
                 transparent, and convenient for modern families.
               </p>

@@ -2,133 +2,128 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Star, CreditCard, Banknote, Loader2, Circle, Check } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, Plus, Wallet as WalletIcon } from "lucide-react"
+import { useWalletStore } from "@/lib/wallet-store"
 
 export function Wallet() {
-  const [balance, setBalance] = React.useState<number | null>(null)
-  const [isLoading, setIsLoading] = React.useState(false)
-  const [transactions, setTransactions] = React.useState<Array<{
-    id: string
-    type: "credit" | "debit"
-    amount: number
-    description: string
-    date: string
-  }>>([])
+  const { balance, transactions, addFunds, withdraw } = useWalletStore()
+  const [notice, setNotice] = React.useState<{ kind: "success" | "error"; text: string } | null>(null)
 
-  const reloadBalance = async () => {
-    setIsLoading(true)
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    setBalance(8500 + Math.floor(Math.random() * 5000))
-    setTransactions([
-      { id: "1", type: "credit", amount: 5000, description: "Initial wallet credit", date: "2026-11-20" },
-      { id: "2", type: "debit", amount: 1200, description: "Ganesh Puja booking", date: "2026-11-25" },
-      { id: "3", type: "credit", amount: 3000, description: "Referral bonus", date: "2026-11-18" },
-      { id: "4", type: "debit", amount: 850, description: "Wedding Ceremony booking", date: "2026-11-15" },
-    ])
-    setIsLoading(false)
+  const flash = (kind: "success" | "error", text: string) => {
+    setNotice({ kind, text })
+    window.setTimeout(() => setNotice(null), 3000)
   }
 
-  const handleAddFunds = async (amount: number) => {
-    setIsLoading(true)
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    setBalance(prev => (prev ? prev + amount : amount))
-    setIsLoading(false)
-    alert(`₹${amount.toLocaleString("en-IN")} added to wallet successfully!`)
+  const handleAdd = (amount: number) => {
+    addFunds(amount)
+    flash("success", `₹${amount.toLocaleString("en-IN")} added to your wallet.`)
+  }
+
+  const handleWithdraw = (amount: number) => {
+    if (withdraw(amount)) {
+      flash("success", `₹${amount.toLocaleString("en-IN")} withdrawn from your wallet.`)
+    } else {
+      flash("error", "Insufficient balance for this withdrawal.")
+    }
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-    >
-      <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="font-heading text-xl font-bold">Wallet</h3>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={reloadBalance}
-            className="hidden sm:block"
-          >
-            Refresh
-          </Button>
+    <div className="max-w-4xl">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-[26px] font-extrabold tracking-tight">Wallet</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">
+            Add money, withdraw funds and track every transaction.
+          </p>
         </div>
+        <span className="pill bg-success/10 text-success">Active</span>
+      </div>
 
-        <div className="glass p-4 rounded-xl mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
-              <Star className="size-5 text-secondary" />
-            </div>
-            <div>
-              <p className="font-medium text-foreground">Wallet Balance</p>
-              <p className="text-4xl font-bold text-secondary" id="wallet-balance">
-                {balance ? `₹${balance.toLocaleString("en-IN")}` : "Loading..."}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          {isLoading ? (
-            <div className="p-4 glass rounded-xl">
-              <Loader2 className="size-4 mx-auto mb-2" />
-              <span className="text-sm text-muted-foreground">Loading balance...</span>
-            </div>
-          ) : (
-            <div>
-              <p className="text-xs text-muted-foreground">Available Balance</p>
-              <p className="font-heading text-2xl font-bold text-secondary">₹{balance?.toLocaleString("en-IN") || "0"}</p>
-            </div>
+      {notice ? (
+        <div
+          className={cn(
+            "mb-4 rounded-xl border px-4 py-3 text-sm font-medium",
+            notice.kind === "success"
+              ? "border-success/20 bg-success/10 text-success"
+              : "border-danger/20 bg-danger/10 text-danger"
           )}
+        >
+          {notice.text}
+        </div>
+      ) : null}
 
+      <div className="card p-6 mb-4">
+        <div className="flex items-center gap-3">
+          <span className="w-11 h-11 rounded-xl bg-primary/10 text-primary grid place-items-center">
+            <WalletIcon className="size-5" />
+          </span>
           <div>
-            <p className="text-xs text-muted-foreground">Recent Transactions</p>
-            <div className="mt-2 space-y-2 max-h-40 overflow-y-auto">
-              {transactions.map((tx) => (
-                <div
-                  key={tx.id}
-                  className={cn("flex items-center justify-between p-3 rounded-xl", tx.type === "credit" ? "bg-success/10 text-success" : "bg-danger/10 text-danger")}
-                >
-                  <span className="font-medium">{tx.description}</span>
-                  <span className="text-sm font-medium">
-                    {tx.type === "credit" ? `+₹${tx.amount.toLocaleString("en-IN")}` : `-₹${tx.amount.toLocaleString("en-IN")}`}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <p className="text-xs font-semibold text-muted-foreground">Available balance</p>
+            <p className="text-[34px] font-extrabold tracking-tight leading-none mt-1">
+              ₹{balance.toLocaleString("en-IN")}
+              <span className="text-[15px] text-muted-foreground font-semibold">.00</span>
+            </p>
           </div>
+        </div>
 
-          {balance && (
-            <div className="mt-4 p-4 glass rounded-xl">
-              <h4 className="font-heading text-sm font-semibold mb-2">Add Funds</h4>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => handleAddFunds(500)}
-                  className={cn("p-3 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors")}
-                >
-                  ₹500
-                </button>
-                <button
-                  onClick={() => handleAddFunds(1000)}
-                  className={cn("p-3 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors")}
-                >
-                  ₹1,000
-                </button>
-                <button
-                  onClick={() => handleAddFunds(2500)}
-                  className={cn("p-3 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors")}
-                >
-                  ₹2,500
-                </button>
-              </div>
-            </div>
-          )}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
+          {[500, 1000, 2500, 5000].map((amount) => (
+            <Button key={amount} onClick={() => handleAdd(amount)} className="h-10">
+              <Plus className="size-4 mr-1" />₹{amount.toLocaleString("en-IN")}
+            </Button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 mt-3">
+          <span className="text-[11px] font-semibold text-muted-foreground">Withdraw:</span>
+          {[500, 1000, 2500].map((amount) => (
+            <button
+              key={amount}
+              onClick={() => handleWithdraw(amount)}
+              className="h-8 px-3 rounded-lg border border-line bg-surface text-[12px] font-semibold hover:bg-muted"
+            >
+              ₹{amount.toLocaleString("en-IN")}
+            </button>
+          ))}
         </div>
       </div>
-    </motion.div>
+
+      <div className="card overflow-hidden">
+        <div className="px-5 pt-5 pb-3">
+          <h2 className="text-[15px] font-bold">Recent transactions</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">Your latest wallet activity</p>
+        </div>
+        <div className="divide-y divide-line">
+          {transactions.map((tx) => (
+            <div key={tx.id} className="flex items-center gap-3 px-5 py-3.5">
+              <span
+                className={cn(
+                  "w-9 h-9 rounded-lg grid place-items-center shrink-0",
+                  tx.type === "credit" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"
+                )}
+              >
+                {tx.type === "credit" ? (
+                  <ArrowDownLeft className="size-4" />
+                ) : (
+                  <ArrowUpRight className="size-4" />
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-semibold text-foreground truncate">{tx.description}</p>
+                <p className="text-[11px] text-muted-foreground">{tx.date}</p>
+              </div>
+              <p
+                className={cn(
+                  "text-[13px] font-bold",
+                  tx.type === "credit" ? "text-success" : "text-foreground"
+                )}
+              >
+                {tx.type === "credit" ? "+" : "−"}₹{tx.amount.toLocaleString("en-IN")}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   )
 }

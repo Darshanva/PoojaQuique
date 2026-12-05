@@ -3,7 +3,7 @@
 import * as React from "react"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { ChartBar, Zap, Users, MapPin, Clock, TrendingUp, Settings, Loader2, RefreshCcw } from "lucide-react"
+import { Loader2, RefreshCcw } from "lucide-react"
 
 export function Analytics() {
   const [analytics, setAnalytics] = React.useState({
@@ -15,7 +15,7 @@ export function Analytics() {
     growthRate: 12.5,
   })
 
-  const [chartData, setChartData] = React.useState<Array<{
+  const [_chartData, _setChartData] = React.useState<Array<{
     name: string
     booked: number
     revenue: number

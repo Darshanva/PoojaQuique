@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Star, Users, Clock, Heart, Shield, Image, Loader2 } from "lucide-react"
+import { Star, Loader2 } from "lucide-react"
 
 export function Reviews() {
   const [reviews, setReviews] = React.useState<Array<{

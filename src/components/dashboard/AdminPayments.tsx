@@ -4,12 +4,12 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { DollarSign, TrendingUp, Loader2, CreditCard, Banknote, Zap, Shield, CheckCircle, Download, RefreshCcw, User } from "lucide-react"
+import { Loader2, CreditCard, Banknote, Zap, CheckCircle, Download, RefreshCcw, User } from "lucide-react"
 
 export { AdminPayments as Payments }
 
 export function AdminPayments() {
-  const [payments, setPayments] = React.useState<Array<{
+  const [payments] = React.useState<Array<{
     id: string
     userName: string
     amount: number
@@ -30,7 +30,6 @@ export function AdminPayments() {
     .reduce((sum, p) => sum + p.amount, 0)
 
   const pendingCount = payments.filter(p => p.status === "pending").length
-  const failedCount = payments.filter(p => p.status === "failed").length
   const refundedCount = payments.filter(p => p.status === "refunded").length
 
   return (

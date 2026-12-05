@@ -16,10 +16,32 @@ const navItems = [
   { label: "Blog", href: "/blog" },
 ]
 
+function subscribeCart(onStoreChange: () => void) {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key && e.key.startsWith("pujaquick_cart")) onStoreChange()
+  }
+  window.addEventListener("storage", onStorage)
+  return () => window.removeEventListener("storage", onStorage)
+}
+
+function getCartSnapshot(): number {
+  try {
+    const raw = window.localStorage.getItem("pujaquick_cart")
+    const items = raw ? JSON.parse(raw) : []
+    return Array.isArray(items) ? items.length : 0
+  } catch {
+    return 0
+  }
+}
+
+function getCartServerSnapshot(): number {
+  return 0
+}
+
 export function Header() {
   const [isScrolled, setIsScrolled] = React.useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
-  const [cartCount, setCartCount] = React.useState(0)
+  const cartCount = React.useSyncExternalStore(subscribeCart, getCartSnapshot, getCartServerSnapshot)
   const { theme, setTheme } = useTheme()
   const { user, logout } = useAuth()
   const router = useRouter()
@@ -28,21 +50,6 @@ export function Header() {
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
     window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
-
-  // Read cart count from localStorage (0 when empty)
-  React.useEffect(() => {
-    try {
-      const raw = localStorage.getItem("pujaquick_cart")
-      if (raw) {
-        const items = JSON.parse(raw)
-        setCartCount(Array.isArray(items) ? items.length : 0)
-      } else {
-        setCartCount(0)
-      }
-    } catch {
-      setCartCount(0)
-    }
   }, [])
 
   const shell = cn(
@@ -124,10 +131,10 @@ export function Header() {
                   <Link
                     href={
                       user.role === "pujari"
-                        ? "/pujari-dashboard"
+                        ? "/dashboard/pujari"
                         : user.role === "admin"
-                          ? "/admin-dashboard"
-                          : "/customer-dashboard"
+                          ? "/dashboard/admin"
+                          : "/dashboard"
                     }
                   >
                     Dashboard
@@ -193,10 +200,10 @@ export function Header() {
                     <Link
                       href={
                         user.role === "pujari"
-                          ? "/pujari-dashboard"
+                          ? "/dashboard/pujari"
                           : user.role === "admin"
-                            ? "/admin-dashboard"
-                            : "/customer-dashboard"
+                            ? "/dashboard/admin"
+                            : "/dashboard"
                       }
                       onClick={() => setMobileMenuOpen(false)}
                     >

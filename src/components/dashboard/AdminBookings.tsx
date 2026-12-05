@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Calendar, Shield, Clock, Users, CheckCircle, Trash, Clock2, CalendarX } from "lucide-react"
+import { CalendarX, CheckCircle, Trash, Clock2 } from "lucide-react"
 
 export { AdminBookings as Bookings }
 export function AdminBookings() {

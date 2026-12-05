@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation"
 import { useAuth, type UserRole } from "@/components/auth/AuthProvider"
 
 const DASHBOARD_ROUTES: Record<UserRole, string> = {
-  devotee: "/customer-dashboard",
-  pujari: "/pujari-dashboard",
-  admin: "/admin-dashboard",
+  devotee: "/dashboard",
+  pujari: "/dashboard/pujari",
+  admin: "/dashboard/admin",
 }
 
 export function DashboardGate({
@@ -27,7 +27,7 @@ export function DashboardGate({
       return
     }
     if (user && !allowedRoles.includes(user.role)) {
-      router.replace(DASHBOARD_ROUTES[user.role] ?? "/customer-dashboard")
+      router.replace(DASHBOARD_ROUTES[user.role] ?? "/dashboard")
     }
   }, [status, user, allowedRoles, router])
 

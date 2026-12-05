@@ -6,12 +6,12 @@
 
 /* ============================================================
    PUJAQUICK — SINGLE SOURCE OF TRUTH DESIGN SYSTEM
-   Primary      #ff6b35   Primary Hover #e55a2b
-   Secondary    #2a9d8f
+   Primary      #5847D6   Primary Hover #463AAE
+   Secondary    #06B6D4
    Ink          #0F172A   Mute  #64748B
-   Canvas       #f8f9fa   Surface #FFFFFF   Line #E6EAF2
-   Success      #28a745   Warning #ffc107
-   Premium      #EC4899   Danger  #dc3545
+   Canvas       #F6F7FB   Surface #FFFFFF   Line #E6EAF2
+   Success      #10B981   Warning #F97316
+   Premium      #EC4899   Danger  #EF4444
    ============================================================ */
 
 @theme inline {
@@ -60,67 +60,67 @@
 
 @theme {
   /* Brand + interaction */
-  --color-primary-hover: #e55a2b;
-  --color-secondary-hover: #21867a;
+  --color-primary-hover: #463aae;
+  --color-secondary-hover: #0891b2;
   --color-premium-hover: #db2777;
   --color-success-hover: #059669;
   --color-danger-hover: #dc2626;
 
   /* Status palette (enables bg-success, text-danger, border-premium, /opacity) */
-  --color-success: #28a745;
-  --color-warning: #ffc107;
+  --color-success: #10b981;
+  --color-warning: #f97316;
   --color-premium: #ec4899;
-  --color-danger: #dc3545;
+  --color-danger: #ef4444;
 
   /* Named neutrals */
   --color-ink: #0f172a;
   --color-mute: #64748b;
-  --color-canvas: #f8f9fa;
+  --color-canvas: #f6f7fb;
   --color-surface: #ffffff;
   --color-line: #e6eaf2;
 }
 
 :root {
-  --background: #f8f9fa;
+  --background: #f6f7fb;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #ff6b35;
+  --primary: #5847d6;
   --primary-foreground: #ffffff;
-  --secondary: #2a9d8f;
+  --secondary: #06b6d4;
   --secondary-foreground: #ffffff;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
   --accent: #eef2ff;
   --accent-foreground: #0f172a;
-  --destructive: #dc3545;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
   --border: #e6eaf2;
   --input: #e6eaf2;
-  --ring: #ff6b35;
-  --chart-1: #ff6b35;
-  --chart-2: #2a9d8f;
+  --ring: #5847d6;
+  --chart-1: #5847d6;
+  --chart-2: #06b6d4;
   --chart-3: #ec4899;
-  --chart-4: #ffc107;
-  --chart-5: #28a745;
+  --chart-4: #f97316;
+  --chart-5: #10b981;
   --radius: 0.75rem;
   --sidebar: #f8f9fa;
   --sidebar-foreground: #0f172a;
-  --sidebar-primary: #ff6b35;
+  --sidebar-primary: #5847d6;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #eef2ff;
   --sidebar-accent-foreground: #0f172a;
   --sidebar-border: #e6eaf2;
-  --sidebar-ring: #ff6b35;
+  --sidebar-ring: #5847d6;
 
-  --success: #28a745;
-  --warning: #ffc107;
+  --success: #10b981;
+  --warning: #f97316;
   --premium: #ec4899;
-  --danger: #dc3545;
+  --danger: #ef4444;
 
-  --canvas: #f8f9fa;
+  --canvas: #f6f7fb;
   --surface: #ffffff;
   --ink: #0f172a;
   --mute: #64748b;
@@ -134,38 +134,38 @@
   --card-foreground: #f8f9fa;
   --popover: #111827;
   --popover-foreground: #f8f9fa;
-  --primary: #ff6b35;
+  --primary: #5847d6;
   --primary-foreground: #ffffff;
-  --secondary: #2a9d8f;
+  --secondary: #06b6d4;
   --secondary-foreground: #ffffff;
   --muted: #1e293b;
   --muted-foreground: #94a3b8;
   --accent: #1e293b;
   --accent-foreground: #f8f9fa;
-  --destructive: #dc3545;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
   --border: #1e293b;
   --input: #1e293b;
-  --ring: #ff6b35;
-  --chart-1: #ff6b35;
-  --chart-2: #2a9d8f;
+  --ring: #5847d6;
+  --chart-1: #5847d6;
+  --chart-2: #06b6d4;
   --chart-3: #ec4899;
-  --chart-4: #ffc107;
-  --chart-5: #28a745;
+  --chart-4: #f97316;
+  --chart-5: #10b981;
   --radius: 0.75rem;
   --sidebar: #111827;
   --sidebar-foreground: #f8f9fa;
-  --sidebar-primary: #ff6b35;
+  --sidebar-primary: #5847d6;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #1e293b;
   --sidebar-accent-foreground: #f8f9fa;
   --sidebar-border: #1e293b;
-  --sidebar-ring: #ff6b35;
+  --sidebar-ring: #5847d6;
 
-  --success: #28a745;
-  --warning: #ffc107;
+  --success: #10b981;
+  --warning: #f97316;
   --premium: #ec4899;
-  --danger: #dc3545;
+  --danger: #ef4444;
 
   --canvas: #0f172a;
   --surface: #111827;

@@ -33,7 +33,7 @@ export default function CareersPage() {
         <div className="max-w-3xl mx-auto">
           <h1 className="font-heading text-4xl font-bold mb-6">Join Our Team</h1>
           <p className="text-muted-foreground mb-8">
-            Help us bring traditional ceremonies to modern families. We're looking for
+            Help us bring traditional ceremonies to modern families. We&apos;re looking for
             passionate people who care about culture, technology, and service.
           </p>
           <div className="space-y-6">

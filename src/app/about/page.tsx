@@ -28,7 +28,7 @@ export default function AboutPage() {
             Our platform ensures transparency through verified profiles,
             clear pricing, and secure payment processing.
             Whether you need help with wedding ceremonies, religious festivals,
-            or personal rituals, we're here to help you find the right Pujari.
+            or personal rituals, we&apos;re here to help you find the right Pujari.
           </p>
         </div>
       </main>

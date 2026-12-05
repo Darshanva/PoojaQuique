@@ -1,53 +1,105 @@
 "use client"
 
+import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { useAuth } from "@/components/auth/AuthProvider"
 import { Bell, ArrowLeft, LogOut } from "lucide-react"
+import { cn } from "@/lib/utils"
 
-export function DashboardLayout({ children }: { children: React.ReactNode }) {
+interface DashboardLayoutProps {
+  children: React.ReactNode
+  /** Optional sidebar rendered to the left of the top bar. */
+  sidebar?: React.ReactNode
+}
+
+function initials(name?: string) {
+  if (!name) return "PQ"
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
+}
+
+export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
+  const { user, logout } = useAuth()
+  const router = useRouter()
+
+  const notificationsHref =
+    user?.role === "devotee"
+      ? "/dashboard/notifications"
+      : user?.role === "pujari"
+        ? "/dashboard/pujari/requests"
+        : "/dashboard/admin"
+
+  const handleSignOut = () => {
+    logout()
+    router.push("/")
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <nav className="sticky top-0 z-40 bg-card border-b border-border">
-        <div className="flex items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 py-3">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-              <span className="font-heading text-xl font-bold text-white">PQ</span>
-            </Link>
-            <div className="leading-tight">
-              <span className="font-heading text-lg font-bold text-foreground block">PujaQuick</span>
-              <span className="text-xs text-muted-foreground">Dashboard</span>
-            </div>
-          </div>
+      {sidebar}
 
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-              <Link href="/">
-                <ArrowLeft className="size-4 mr-2" />
-                Back to site
+      <div className={cn(sidebar && "lg:pl-64")}>
+        <nav
+          className={cn(
+            "sticky top-0 z-30 bg-card border-b border-border",
+            sidebar && "hidden lg:block"
+          )}
+        >
+          <div className="flex items-center justify-between max-w-[1400px] mx-auto px-4 sm:px-6 py-3">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center"
+                aria-label="PujaQuick home"
+              >
+                <span className="font-heading text-xl font-bold text-white">PQ</span>
               </Link>
-            </Button>
-            <button
-              className="relative p-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted transition-colors"
-              aria-label="Notifications"
-            >
-              <Bell className="size-5" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-premium text-white text-[10px] font-bold flex items-center justify-center">
-                3
-              </span>
-            </button>
-            <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm">
-              U
+              <div className="leading-tight">
+                <span className="font-heading text-lg font-bold text-foreground block">PujaQuick</span>
+                <span className="text-xs text-muted-foreground">Dashboard</span>
+              </div>
             </div>
-            <Button variant="ghost" size="icon-sm" aria-label="Sign out">
-              <LogOut className="size-4" />
-            </Button>
-          </div>
-        </div>
-      </nav>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {children}
-      </main>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
+                <Link href="/">
+                  <ArrowLeft className="size-4 mr-2" />
+                  Back to site
+                </Link>
+              </Button>
+              <Link
+                href={notificationsHref}
+                className="relative p-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted transition-colors"
+                aria-label="Notifications"
+              >
+                <Bell className="size-5" />
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-premium text-white text-[10px] font-bold flex items-center justify-center">
+                  3
+                </span>
+              </Link>
+              <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm">
+                {initials(user?.name)}
+              </div>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Sign out"
+                onClick={handleSignOut}
+              >
+                <LogOut className="size-4" />
+              </Button>
+            </div>
+          </div>
+        </nav>
+
+        <main className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8">{children}</main>
+      </div>
     </div>
   )
 }

@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Layout, Folder, Shield, Leaf, Palette, BookOpen, Loader2 } from "lucide-react"
+import { Palette } from "lucide-react"
 
 export { AdminContent as Content }
 export function AdminContent() {

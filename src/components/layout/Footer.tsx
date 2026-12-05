@@ -129,7 +129,7 @@ export function Footer() {
             <h3 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Services</h3>
             <ul className="space-y-3" role="list">
               {footerLinks.services.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
                     className="text-foreground hover:text-primary transition-colors flex items-center gap-2 group"
@@ -151,7 +151,7 @@ export function Footer() {
             <h3 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Support</h3>
             <ul className="space-y-3" role="list">
               {footerLinks.support.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
                     className="text-foreground hover:text-primary transition-colors flex items-center gap-2 group"
@@ -173,7 +173,7 @@ export function Footer() {
             <h3 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Company</h3>
             <ul className="space-y-3" role="list">
               {footerLinks.company.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
                     className="text-foreground hover:text-primary transition-colors flex items-center gap-2 group"
@@ -249,7 +249,7 @@ export function Footer() {
           >
             {footerLinks.legal.map((link) => (
               <Link
-                key={link.href}
+                key={link.label}
                 href={link.href}
                 className="text-foreground hover:text-primary transition-colors"
               >

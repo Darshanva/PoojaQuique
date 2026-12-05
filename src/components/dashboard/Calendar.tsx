@@ -3,12 +3,11 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
-import { Sun, Moon, Settings, CheckCircle, Users, MapPin, Clock } from "lucide-react"
+import { Sun, CheckCircle, Clock } from "lucide-react"
 
 export function Calendar() {
-  const [view, setView] = React.useState<"month" | "week" | "day">("month")
   const [selectedDate, setSelectedDate] = React.useState<Date | null>(new Date())
-  const [bookings, setBookings] = React.useState<Array<{
+  const [bookings] = React.useState<Array<{
     id: string
     date: string
     ceremony: string

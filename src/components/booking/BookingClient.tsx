@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -27,10 +28,27 @@ import {
   Package,
   MapPin,
   Loader2,
+  AlertCircle,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { useBookingsStore } from "@/lib/bookings-store"
+import {
+  subscribeAvailability,
+  getAvailabilitySnapshot,
+  getServerAvailabilitySnapshot,
+} from "@/lib/availability"
+import { matchAvailablePujaris, NO_PUJARI_MESSAGE } from "@/lib/pujari-registry"
+
+function subscribeNoop() {
+  return () => {}
+}
+function getMounted() {
+  return true
+}
+function getServerMounted() {
+  return false
+}
 
 interface BookingClientProps {
   initialData?: {
@@ -74,6 +92,7 @@ const mockAddons = [
 ]
 
 export function BookingClient({ initialData }: BookingClientProps) {
+  const router = useRouter()
   const [step, setStep] = React.useState(1)
   const [formData, setFormData] = React.useState({
     serviceId: initialData?.serviceId || "",
@@ -94,8 +113,22 @@ export function BookingClient({ initialData }: BookingClientProps) {
     paymentMethod: "upi" as "upi" | "card" | "netbanking" | "wallet",
   })
   const [isLoading, setIsLoading] = React.useState(false)
+  const [submitError, setSubmitError] = React.useState<string | null>(null)
 
   const selectedService = mockServices.find(s => s.id === formData.serviceId)
+
+  // Live availability — re-reads whenever a pujari toggles online/offline.
+  const availabilityVersion = React.useSyncExternalStore(
+    subscribeAvailability,
+    getAvailabilitySnapshot,
+    getServerAvailabilitySnapshot
+  )
+  const mounted = React.useSyncExternalStore(subscribeNoop, getMounted, getServerMounted)
+  const availablePujaris = React.useMemo(() => {
+    if (!mounted) return null
+    return matchAvailablePujaris(selectedService?.name)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, availabilityVersion, selectedService?.name])
 
   const addonTotal = mockAddons
     .filter(a => formData.selectedAddons.includes(a.id))
@@ -120,28 +153,63 @@ export function BookingClient({ initialData }: BookingClientProps) {
   }
 
   const nextStep = () => {
-    if (step === 1 && (!formData.serviceId || !formData.bookingType || !formData.selectedDate)) {
-      return
+    if (step === 1) {
+      if (!formData.serviceId || !formData.bookingType || !formData.selectedDate) {
+        return
+      }
+      if (formData.bookingType === "blitz" && availablePujaris !== null && availablePujaris.length === 0) {
+        setSubmitError(NO_PUJARI_MESSAGE)
+        return
+      }
+      if (formData.bookingType === "blitz" && !formData.pujariId) {
+        setSubmitError("Please select an available pujari for Blitz mode.")
+        return
+      }
+      if (
+        formData.bookingType === "blitz" &&
+        availablePujaris !== null &&
+        formData.pujariId &&
+        !availablePujaris.some((p) => p.id === formData.pujariId)
+      ) {
+        setSubmitError("The selected pujari is no longer available. Please choose another pujari.")
+        return
+      }
     }
     if (step === 2 && (!formData.name || !formData.phone || !formData.address || !formData.city || !formData.pincode)) {
       return
     }
+    setSubmitError(null)
     setStep(prev => Math.min(prev + 1, 3))
   }
 
   const prevStep = () => setStep(prev => Math.max(prev - 1, 1))
 
   const handleSubmit = async () => {
+    if (formData.bookingType === "blitz" && availablePujaris !== null && availablePujaris.length === 0) {
+      setSubmitError(NO_PUJARI_MESSAGE)
+      return
+    }
+    if (
+      formData.bookingType === "blitz" &&
+      availablePujaris !== null &&
+      formData.pujariId &&
+      !availablePujaris.some((p) => p.id === formData.pujariId)
+    ) {
+      setSubmitError("The selected pujari is no longer available. Please choose another pujari.")
+      return
+    }
+    setSubmitError(null)
     setIsLoading(true)
     await new Promise(resolve => setTimeout(resolve, 1500))
     setIsLoading(false)
+    const chosenPujari = mockPujaris.find(
+      p => p.id === (formData.pujariId || initialData?.pujariId)
+    )
     const booking = createBooking({
       ceremony: selectedService?.name || "Puja Ceremony",
       date: formData.selectedDate || formData.selectedMuhurtha || "To be scheduled",
-      pujari: initialData?.pujariId
-        ? mockPujaris.find(p => p.id === initialData.pujariId)?.name || "Verified Pujari"
-        : "Verified Pujari",
-      pujariId: initialData?.pujariId || "p1",
+      pujari: chosenPujari?.name || "Verified Pujari",
+      pujariId: chosenPujari?.id || "p1",
       customerName: formData.name || "Devotee",
       amount: totalPrice,
     })
@@ -151,7 +219,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
         "pujaquick_last_booking",
         JSON.stringify({ id: booking.id, amount: booking.amount, ceremony: booking.ceremony })
       )
-      window.location.href = "/customer-dashboard?booked=1"
+      router.push("/dashboard/bookings?booked=1")
     }
   }
 
@@ -200,6 +268,12 @@ export function BookingClient({ initialData }: BookingClientProps) {
 
       {/* Form Content */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {submitError && (
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
+            <AlertCircle className="size-4 mt-0.5 shrink-0" />
+            <span>{submitError}</span>
+          </div>
+        )}
         <motion.div
           key={step}
           initial={{ opacity: 0, x: step > 1 ? 30 : -30 }}
@@ -416,9 +490,25 @@ export function BookingClient({ initialData }: BookingClientProps) {
               {/* Pujari Selection (for Blitz Mode) */}
               {formData.bookingType === "blitz" && (
                 <div>
-                  <h3 className="font-heading text-lg font-semibold mb-4">Available Pujaris (Blitz Mode)</h3>
+                  <h3 className="font-heading text-lg font-semibold mb-1">Available Pujaris (Blitz Mode)</h3>
+                  <p className="text-xs text-muted-foreground mb-4">
+                    Online, verified, active pujaris who offer this ceremony.
+                  </p>
+                  {availablePujaris === null ? (
+                    <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+                      Checking pujari availability...
+                    </div>
+                  ) : availablePujaris.length === 0 ? (
+                    <div className="rounded-2xl border border-warning/30 bg-warning/5 p-6 text-center">
+                      <AlertCircle className="size-6 text-warning mx-auto mb-2" />
+                      <p className="font-semibold text-foreground">{NO_PUJARI_MESSAGE}</p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Try a scheduled booking, or check back once a pujari goes online.
+                      </p>
+                    </div>
+                  ) : (
                   <div className="space-y-3">
-                    {mockPujaris.map((p, index) => (
+                    {availablePujaris.map((p, index) => (
                       <motion.button
                         key={p.id}
                         onClick={() => handleChange("pujariId", p.id)}
@@ -457,6 +547,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                       </motion.button>
                     ))}
                   </div>
+                  )}
                 </div>
               )}
 

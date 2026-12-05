@@ -1,0 +1,118 @@
+import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
+import { prisma } from "@/lib/prisma"
+import { hashPassword } from "@/lib/password"
+import { Role } from "@prisma/client"
+
+const bodySchema = z.object({
+  name: z.string().min(2).max(120),
+  email: z.string().email(),
+  password: z.string().min(6).max(128),
+  phone: z.string().min(10).max(15).optional(),
+  role: z.enum(["devotee", "pujari", "admin"]).default("devotee"),
+})
+
+function mapRole(role: string): Role {
+  if (role === "pujari") return Role.PUJARI
+  if (role === "admin") return Role.ADMIN
+  return Role.CUSTOMER
+}
+
+function publicUser(u: {
+  id: string
+  name: string
+  email: string | null
+  phone: string | null
+  role: Role
+}) {
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email ?? "",
+    phone: u.phone ?? undefined,
+    role:
+      u.role === Role.PUJARI
+        ? "pujari"
+        : u.role === Role.ADMIN
+          ? "admin"
+          : "devotee",
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const json = await req.json()
+    const parsed = bodySchema.safeParse(json)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: parsed.error.flatten() },
+        { status: 400 }
+      )
+    }
+
+    const { name, email, password, phone, role } = parsed.data
+    const emailNorm = email.toLowerCase().trim()
+
+    const existing = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: emailNorm },
+          ...(phone ? [{ phone }] : []),
+        ],
+      },
+    })
+    if (existing) {
+      return NextResponse.json(
+        { success: false, error: "An account with this email or phone already exists." },
+        { status: 409 }
+      )
+    }
+
+    const passwordHash = await hashPassword(password)
+    const prismaRole = mapRole(role)
+
+    const user = await prisma.user.create({
+      data: {
+        name: name.trim(),
+        email: emailNorm,
+        phone: phone?.trim() || null,
+        passwordHash,
+        role: prismaRole,
+        ...(prismaRole === Role.PUJARI
+          ? {
+              pujariProfile: {
+                create: {
+                  shopName: `${name.trim()}'s Services`,
+                  isVerified: false,
+                  trustScore: 50,
+                },
+              },
+            }
+          : {}),
+        wallet: {
+          create: {
+            balance: 0,
+            currency: "INR",
+          },
+        },
+      },
+    })
+
+    return NextResponse.json({
+      success: true,
+      user: publicUser(user),
+    })
+  } catch (err) {
+    console.error("[api/auth/signup]", err)
+    // Fallback when DATABASE_URL is missing — client should use localStorage path
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          "Database unavailable. Signup via the app form still works in demo mode.",
+        demoFallback: true,
+      },
+      { status: 503 }
+    )
+  }
+}

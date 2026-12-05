@@ -1,13 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
-import { DollarSign, TrendingUp, Loader2, BarChart2, Shield, Clock, Users, Download } from "lucide-react"
+import { Users, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export function Earnings() {
-  const [earnings, setEarnings] = React.useState<Array<{
+  const [earnings] = React.useState<Array<{
     id: string
     date: string
     ceremony: string

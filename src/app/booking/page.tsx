@@ -7,6 +7,10 @@ export const metadata = {
   description: "Complete your ceremony booking with PujaQuick. Select date, provide address, and make secure payment.",
 }
 
+// This route reads searchParams for the selected service/date, so it must be
+// allowed to block on the server rather than being prerendered into the shell.
+export const instant = false
+
 interface BookingPageProps {
   searchParams: Promise<{
     city?: string
@@ -24,9 +28,12 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
     "Ganesh Puja": "ganesh-puja",
     "Lakshmi Puja": "lakshmi-puja",
     "Satyanarayan Katha": "satyanarayan-katha",
+    "Satyanarayan Puja": "satyanarayan-katha",
     "Wedding Ceremony": "wedding",
     "Housewarming (Griha Pravesh)": "griha-pravesh",
+    "Griha Pravesh": "griha-pravesh",
     "Navagraha Shanti": "navagraha-shanti",
+    "Navgraha Shanti": "navagraha-shanti",
     "Rudrabhishek": "rudrabhishek",
     "Mundan Ceremony": "mundan",
     "Namkaran Sanskar": "namkaran",

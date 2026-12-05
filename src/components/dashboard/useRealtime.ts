@@ -38,7 +38,10 @@ export function useRealtime<T>({
   const [error, setError] = React.useState<string | null>(null)
   const [lastUpdated, setLastUpdated] = React.useState<Date>(() => new Date())
   const fetcherRef = React.useRef(fetcher)
-  fetcherRef.current = fetcher
+
+  React.useEffect(() => {
+    fetcherRef.current = fetcher
+  }, [fetcher])
 
   const refresh = React.useCallback(async () => {
     const fn = fetcherRef.current

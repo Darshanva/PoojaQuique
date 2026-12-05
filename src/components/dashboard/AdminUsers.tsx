@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Users, Shield, Mail, Phone, Loader2, Search, Trash, Edit, CheckCircle, AlertCircle } from "lucide-react"
+import { Shield, Search, Trash, Edit, CheckCircle, AlertCircle } from "lucide-react"
 
 export { AdminUsers as Users }
 export function AdminUsers() {
@@ -25,8 +25,7 @@ export function AdminUsers() {
     { id: "6", name: "New User", email: "new@pujaquick.com", role: "customer", status: "pending", joinDate: "2026-11-20", bookings: 0 },
   ])
 
-  const [isLoading, setIsLoading] = React.useState(false)
-
+  
   const toggleStatus = (id: string) => {
     setUsers(prev => prev.map(u => u.id === id ? { ...u, status: u.status === "active" ? "suspended" : "active" } : u)
     )

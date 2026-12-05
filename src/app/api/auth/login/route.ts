@@ -1,0 +1,88 @@
+import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
+import { prisma } from "@/lib/prisma"
+import { verifyPassword } from "@/lib/password"
+import { Role } from "@prisma/client"
+
+const bodySchema = z.object({
+  identifier: z.string().min(3),
+  password: z.string().min(1),
+})
+
+function publicUser(u: {
+  id: string
+  name: string
+  email: string | null
+  phone: string | null
+  role: Role
+}) {
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email ?? "",
+    phone: u.phone ?? undefined,
+    role:
+      u.role === Role.PUJARI
+        ? "pujari"
+        : u.role === Role.ADMIN
+          ? "admin"
+          : "devotee",
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const json = await req.json()
+    const parsed = bodySchema.safeParse(json)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: "Invalid credentials payload." },
+        { status: 400 }
+      )
+    }
+
+    const { identifier, password } = parsed.data
+    const idLower = identifier.trim().toLowerCase()
+    const digits = identifier.replace(/\D/g, "")
+
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: idLower },
+          { phone: identifier },
+          ...(digits.length >= 10 ? [{ phone: digits }] : []),
+        ],
+      },
+    })
+
+    if (!user || !user.passwordHash) {
+      return NextResponse.json(
+        { success: false, error: "No account found for those credentials." },
+        { status: 401 }
+      )
+    }
+
+    const ok = await verifyPassword(password, user.passwordHash)
+    if (!ok) {
+      return NextResponse.json(
+        { success: false, error: "Incorrect password. Please try again." },
+        { status: 401 }
+      )
+    }
+
+    return NextResponse.json({
+      success: true,
+      user: publicUser(user),
+    })
+  } catch (err) {
+    console.error("[api/auth/login]", err)
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Database unavailable. Use demo login in the UI.",
+        demoFallback: true,
+      },
+      { status: 503 }
+    )
+  }
+}

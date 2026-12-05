@@ -131,12 +131,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(null)
   const [status, setStatus] = React.useState<"loading" | "authenticated" | "unauthenticated">("loading")
 
-  // Seed demos + restore session on client only
+  // Seed demos + restore session on client only. The update is deferred to a
+  // microtask so it runs after hydration without a synchronously cascading render.
   React.useEffect(() => {
     ensureDemoUsers()
     const session = readSessionUser()
-    setUser(session)
-    setStatus(session ? "authenticated" : "unauthenticated")
+    queueMicrotask(() => {
+      setUser(session)
+      setStatus(session ? "authenticated" : "unauthenticated")
+    })
   }, [])
 
   const login = React.useCallback(async (identifier: string, password: string): Promise<AuthResult> => {

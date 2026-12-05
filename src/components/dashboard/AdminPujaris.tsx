@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Users, Calendar, Shield, Star, Loader2, Search, Edit, Trash, CheckCircle, AlertCircle, Clock, BarChart2 } from "lucide-react"
+import { Shield, Star, Search, Edit, Trash, CheckCircle, AlertCircle, Clock, BarChart2 } from "lucide-react"
 
 export { AdminPujaris as Pujaris }
 export function AdminPujaris() {
@@ -26,8 +26,7 @@ export function AdminPujaris() {
     { id: "4", name: "New Pujari", email: "newpujari@pujaquick.com", phone: "+91 98765 55555", rating: 0, trustScore: 0, status: "pending", totalBookings: 0, totalEarnings: 0, joinDate: "2026-11-20" },
   ])
 
-  const [isLoading, setIsLoading] = React.useState(false)
-
+  
   const toggleStatus = (id: string) => {
     setPujaris(prev => prev.map(p => p.id === id ? { ...p, status: p.status === "verified" ? "suspended" : "verified" } : p))
   }
