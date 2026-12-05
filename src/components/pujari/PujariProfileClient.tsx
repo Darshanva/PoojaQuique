@@ -1,4 +1,5 @@
 "use client"
+import { useRouter } from "next/navigation"
 
 import * as React from "react"
 import { motion } from "framer-motion"
@@ -139,6 +140,7 @@ const mockPujariData: Record<string, PujariData> = {
 }
 
 export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
+  const router = useRouter()
   const pujari = mockPujariData[pujariId] || mockPujariData["1"]
   const [activeTab, setActiveTab] = React.useState("about")
   const [showBookingModal, setShowBookingModal] = React.useState(false)
@@ -238,14 +240,8 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                     <Sparkles className="size-5" />
                     Book Now
                   </Button>
-                  <Button variant="outline" className="w-full gap-2 mt-3" onClick={() => {}}>
-                    <MessageSquare className="size-4" />
-                    Chat with Pujari
-                  </Button>
-                  <Button variant="outline" className="w-full gap-2 mt-2" onClick={() => {}}>
-                    <Video className="size-4" />
-                    Video Consultation
-                  </Button>
+                  <Button variant="outline" className="w-full gap-2 mt-3" onClick={() => router.push("/dashboard/chat?with=pujari-1&name=Pandit%20Rajesh%20Sharma")}><MessageSquare className="size-4" />Chat with Pujari</Button>
+                  <Button variant="outline" className="w-full gap-2 mt-2" onClick={() => router.push("/dashboard/chat?with=pujari-1&name=Pandit%20Rajesh%20Sharma")}><Video className="size-4" />Video Consultation</Button>
                 </Card>
 
                 <Card variant="glass">
@@ -844,6 +840,7 @@ function BookingModal({
   pujari: PujariData
   onClose: () => void
 }) {
+  const router = useRouter()
   const [step, setStep] = React.useState(1)
 
   return (
@@ -922,10 +919,7 @@ function BookingModal({
                   <ChevronRight className="size-4 mr-2" style={{ transform: "rotate(180deg)" }} />
                   Back
                 </Button>
-                <Button className="flex-1 shadow-sm" onClick={() => {}}>
-                  <Flame className="size-4 mr-2" />
-                  Pay & Confirm Booking
-                </Button>
+                <Button className="flex-1 shadow-sm" onClick={() => { router.push("/booking") }}><Flame className="size-4 mr-2" />Pay & Confirm Booking</Button>
               </div>
             </div>
           )}

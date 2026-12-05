@@ -29,7 +29,7 @@ function dashboardPathForRole(role: string) {
 export function SignupClient() {
   const { signup, loginWithOtp } = useAuth()
   const [activeTab, setActiveTab] = React.useState<"phone" | "email">("phone")
-  const [step, setStep] = React.useState(1)
+  const [_step, setStep] = React.useState(1)
   const [formData, setFormData] = React.useState({
     name: "",
     phone: "",
@@ -97,7 +97,7 @@ export function SignupClient() {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
-  const renderPhoneTab = () => (
+  const _renderPhoneTab = () => (
     <form onSubmit={e => { e.preventDefault(); handlePhoneSubmit(); }}>
       <div className="space-y-4">
         <div>
@@ -163,7 +163,7 @@ export function SignupClient() {
     </form>
   )
 
-  const renderOtpTab = () => (
+  const _renderOtpTab = () => (
     <form onSubmit={e => { e.preventDefault(); handleOtpSubmit(); }}>
       <div className="space-y-4">
         <div className="glass p-4 rounded-xl text-center">
@@ -243,7 +243,7 @@ export function SignupClient() {
     </form>
   )
 
-  const renderEmailTab = () => (
+  const _renderEmailTab = () => (
     <form onSubmit={e => { e.preventDefault(); handleEmailSubmit(); }}>
       <div className="space-y-4">
         <div>

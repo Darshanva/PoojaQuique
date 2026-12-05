@@ -1,10 +1,11 @@
 "use client"
+import { useRouter } from "next/navigation"
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Calendar, Shield, Clock, Users, AlertCircle, CheckCircle, TrendingUp, Search } from "lucide-react"
+import { AlertCircle, CheckCircle, Search } from "lucide-react"
 import { useBookingsStore, type BookingStatus } from "@/lib/bookings-store"
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
@@ -16,6 +17,7 @@ const STATUS_STYLES: Record<string, { label: string; className: string }> = {
 }
 
 export function Requests() {
+  const router = useRouter()
   const bookings = useBookingsStore((state) => state.bookings)
   const updateBookingStatus = useBookingsStore((state) => state.updateBookingStatus)
 
@@ -41,9 +43,7 @@ export function Requests() {
       <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-6">
           <h3 className="font-heading text-xl font-bold">Booking Requests</h3>
-          <Button variant="outline" size="sm">
-            <Search className="size-4 mr-2" /> View All
-          </Button>
+          <Button variant="outline" size="sm" onClick={() => { router.push("/dashboard/pujari/requests") }}><Search className="size-4 mr-2" /> View All</Button>
         </div>
 
         <div className="space-y-3">

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ThemeProvider } from "next-themes"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/toaster"
+import { AppToaster } from "@/components/ui/AppToaster"
 import { AuthProvider } from "@/components/auth/AuthProvider"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { Suspense } from "react"
@@ -36,6 +37,7 @@ function ClientProviders({ children }: { children: React.ReactNode }) {
           <TooltipProvider>
             {children}
             <Toaster />
+            <AppToaster />
             <ReactQueryDevtools initialIsOpen={false} />
           </TooltipProvider>
         </ThemeProvider>

@@ -4,7 +4,6 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -16,7 +15,6 @@ import {
   Shield,
   CheckCircle,
   Heart,
-  ArrowRight,
   Calendar,
   MapPin,
   Sparkles,

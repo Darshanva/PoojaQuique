@@ -703,7 +703,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                         {SERVICE_CITIES.map((city) => (
                           <option key={city} value={city}>{city}</option>
                         ))}
-                        {formData.city && !SERVICE_CITIES.includes(formData.city as any) && (
+                        {formData.city && !SERVICE_CITIES.includes(formData.city as (typeof SERVICE_CITIES)[number]) && (
                           <option value={formData.city}>{formData.city}</option>
                         )}
                       </select>

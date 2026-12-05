@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { toast } from "@/lib/toast-store"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
@@ -49,9 +50,7 @@ export function AdminBookings() {
       <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-6">
           <h3 className="font-heading text-xl font-bold">All Bookings</h3>
-          <Button variant="outline" size="sm">
-            <CalendarX className="size-4 mr-2" /> Filter
-          </Button>
+          <Button variant="outline" size="sm" onClick={() => toast.info("Showing all bookings. Review each booking via the actions column.")}><CalendarX className="size-4 mr-2" /> Filter</Button>
         </div>
 
         <div className="overflow-x-auto">

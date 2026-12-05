@@ -1,4 +1,5 @@
 "use client"
+import { useRouter } from "next/navigation"
 
 import * as React from "react"
 import { motion } from "framer-motion"
@@ -440,14 +441,6 @@ export function SearchClient() {
               active={verifiedOnly}
               onClick={() => setVerifiedOnly(!verifiedOnly)}
               color="success"
-            />
-            <QuickFilterChip
-              label="Blitz Ready"
-              icon={Clock}
-              active={false}
-              onClick={() => {}}
-              color="primary"
-              disabled
             />
           </motion.div>
         </div>
@@ -1153,6 +1146,7 @@ function PujariDetailModal({
   pujari: typeof mockPujaris[0]
   onClose: () => void
 }) {
+  const router = useRouter()
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40">
       <motion.div
@@ -1265,14 +1259,8 @@ function PujariDetailModal({
               <Sparkles className="size-4 mr-2" />
               Book Now
             </Button>
-            <Button variant="outline" className="flex-1 gap-2" onClick={() => {}}>
-              <MessageSquare className="size-4" />
-              Chat
-            </Button>
-            <Button variant="outline" className="flex-1 gap-2" onClick={() => {}}>
-              <Video className="size-4" />
-              Video Call
-            </Button>
+            <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=pujari-1&name=Pandit%20Rajesh%20Sharma")}><MessageSquare className="size-4" />Chat</Button>
+            <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=pujari-1&name=Pandit%20Rajesh%20Sharma")}><Video className="size-4" />Video Call</Button>
           </div>
         </div>
       </motion.div>

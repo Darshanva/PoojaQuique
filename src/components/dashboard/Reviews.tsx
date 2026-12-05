@@ -4,6 +4,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
+import { toast } from "@/lib/toast-store"
 import { Star, Loader2 } from "lucide-react"
 
 export function Reviews() {
@@ -30,8 +31,11 @@ export function Reviews() {
   })
 
   const handleSubmit = () => {
-    alert("Review submitted successfully!")
+    if (!newReview.comment.trim()) { toast.error("Please write a comment before submitting."); return }
+    const item = { id: `r_${Date.now()}`, userName: "You", rating: newReview.rating, title: newReview.title || "My Review", comment: newReview.comment, date: new Date().toISOString().slice(0,10), ceremony: "Ceremony", pujariPhoto: "" }
+    setReviews(prev => [item, ...prev])
     setNewReview({ rating: 5, title: "", comment: "" })
+    toast.success("Review submitted successfully.")
   }
 
   return (
@@ -44,9 +48,7 @@ export function Reviews() {
       <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-6">
           <h3 className="font-heading text-xl font-bold">Reviews & Ratings</h3>
-          <Button variant="outline" size="sm">
-            <Star className="size-4 mr-2" /> Write Review
-          </Button>
+          <Button variant="outline" size="sm" onClick={() => document.getElementById("review-form")?.scrollIntoView({ behavior: "smooth" })}><Star className="size-4 mr-2" /> Write Review</Button>
         </div>
 
         {isLoading ? (

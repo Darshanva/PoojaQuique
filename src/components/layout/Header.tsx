@@ -8,6 +8,10 @@ import { cn } from "@/lib/utils"
 import { useTheme } from "next-themes"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useRouter } from "next/navigation"
+import { SERVICE_CITIES } from "@/lib/locations"
+import { toast } from "@/lib/toast-store"
+
+const cities = [...SERVICE_CITIES]
 
 const navItems = [
   { label: "Services", href: "/services" },
@@ -41,12 +45,17 @@ function getCartServerSnapshot(): number {
 export function Header() {
   const [isScrolled, setIsScrolled] = React.useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+  const [city, setCity] = React.useState<string>("Mumbai")
   const cartCount = React.useSyncExternalStore(subscribeCart, getCartSnapshot, getCartServerSnapshot)
   const { theme, setTheme } = useTheme()
   const { user, logout } = useAuth()
   const router = useRouter()
 
   React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("pujaquick_city")
+      if (saved) queueMicrotask(() => setCity(saved))
+    } catch {}
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
     window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
@@ -89,13 +98,21 @@ export function Header() {
 
           {/* Desktop Actions */}
           <div className="hidden lg:flex items-center gap-2">
-            <button className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-muted transition-colors">
+            <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-muted transition-colors cursor-pointer">
               <MapPinIcon className="size-4 text-primary" />
-              <span>Mumbai</span>
-              <svg className="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
+              <select
+                aria-label="City"
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value)
+                  try { window.localStorage.setItem("pujaquick_city", e.target.value) } catch {}
+                  toast.success(`Showing services near ${e.target.value}.`)
+                }}
+                className="bg-transparent text-sm font-medium focus:outline-none cursor-pointer"
+              >
+                {cities.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
 
             <button
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

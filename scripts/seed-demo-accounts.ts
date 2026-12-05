@@ -40,7 +40,7 @@ async function main() {
   })
 
   // Demo Admin Account
-  const admin = await prisma.user.upsert({
+  const _admin = await prisma.user.upsert({
     where: { email: "admin@demo.com" },
     update: {},
     create: {

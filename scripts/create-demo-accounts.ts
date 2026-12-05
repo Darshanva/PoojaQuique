@@ -31,7 +31,7 @@ const demoAccounts = [
 async function createDemoAccounts() {
   console.log("🌱 Creating demo accounts...")
 
-  const hashedPassword = await bcrypt.hash("demo123", 12)
+  const _hashedPassword = await bcrypt.hash("demo123", 12)
 
   for (const account of demoAccounts) {
     console.log(`Creating ${account.role} account: ${account.email}`)

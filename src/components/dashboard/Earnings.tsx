@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { toast } from "@/lib/toast-store"
 import { motion } from "framer-motion"
-import { Users, Download } from "lucide-react"
+import { Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export function Earnings() {
@@ -21,7 +22,7 @@ export function Earnings() {
     { id: "5", date: "2026-12-01", ceremony: "Housewarming", pujari: "Pandit Ravi Sharma", amount: 5500, status: "completed" },
   ])
 
-  const totalEarnings = earnings
+  const _totalEarnings = earnings
     .filter(e => e.status === "completed")
     .reduce((sum, e) => sum + e.amount, 0)
 
@@ -51,9 +52,7 @@ export function Earnings() {
       <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-6">
           <h3 className="font-heading text-xl font-bold">Earnings</h3>
-          <Button variant="outline" size="sm">
-            <Download className="size-4 mr-2" /> Export
-          </Button>
+          <Button variant="outline" size="sm" onClick={() => { const blob = new Blob([["Ceremony,Amount,Date", ...earnings.map(e => `${e.ceremony},${e.amount},${e.date}`)].join("\n")], {type:"text/csv"}); const u = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download="pujaquick-earnings.csv"; a.click(); URL.revokeObjectURL(u); toast.success("Earnings exported to CSV.") }}><Download className="size-4 mr-2" /> Export</Button>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-8">

@@ -220,9 +220,7 @@ export function PujariDashboard() {
             <span>W3</span>
             <span>W4</span>
           </div>
-          <button className="mt-4 w-full h-10 rounded-xl bg-primary hover:bg-primary-hover text-white text-[12.5px] font-semibold">
-            Request payout
-          </button>
+          <button onClick={() => { router.push("/dashboard/pujari/payouts") }} className="mt-4 w-full h-10 rounded-xl bg-primary hover:bg-primary-hover text-white text-[12.5px] font-semibold">Request payout</button>
           <p className="text-[10.5px] text-muted-foreground text-center mt-2">Last payout ₹8,200 · 1 Dec</p>
         </div>
       </section>

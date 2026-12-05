@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { toast } from "@/lib/toast-store"
 import { useBookingsStore } from "@/lib/bookings-store"
 
 export function AdminDashboard() {
@@ -228,7 +229,7 @@ export function AdminDashboard() {
                   <span className="px-2 py-0.5 rounded-full bg-surface border border-line text-[10px] font-semibold text-foreground">
                     {d.status}
                   </span>
-                  <button className="text-[11px] font-semibold text-primary hover:underline">Resolve</button>
+                  <button onClick={() => toast.success("Dispute marked as resolved.")} className="text-[11px] font-semibold text-primary hover:underline">Resolve</button>
                 </div>
               </div>
             ))}

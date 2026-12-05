@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client"
 
 import * as React from "react"
@@ -168,7 +169,7 @@ export function PujariServices() {
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-lg bg-muted overflow-hidden shrink-0 flex items-center justify-center">
-                        {s.image ? <img src={s.image} alt={s.name} className="w-full h-full object-cover" /> : <ImageIcon className="size-4 text-muted-foreground" />}
+                        {s.image ?  <img src={s.image} alt={s.name} className="w-full h-full object-cover" /> : <ImageIcon className="size-4 text-muted-foreground" />}
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-foreground truncate">{s.name}</p>

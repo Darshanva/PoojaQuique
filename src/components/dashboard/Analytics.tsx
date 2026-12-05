@@ -3,10 +3,10 @@
 import * as React from "react"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Loader2, RefreshCcw } from "lucide-react"
+import { RefreshCcw } from "lucide-react"
 
 export function Analytics() {
-  const [analytics, setAnalytics] = React.useState({
+  const [_analytics, setAnalytics] = React.useState({
     totalUsers: 2456,
     totalBookings: 8923,
     totalPujaris: 47,

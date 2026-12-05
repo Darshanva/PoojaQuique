@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { useBookingsStore, type BookingStatus } from "@/lib/bookings-store"
 
@@ -13,6 +14,7 @@ const STATUS_STYLES: Record<BookingStatus, { label: string; className: string }>
 }
 
 export function Bookings() {
+  const router = useRouter()
   const bookings = useBookingsStore((state) => state.bookings)
   const cancelBooking = useBookingsStore((state) => state.cancelBooking)
 
@@ -20,9 +22,7 @@ export function Bookings() {
     <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-heading text-xl font-bold">My Bookings</h3>
-        <Button variant="outline" size="sm" className="w-full sm:w-auto justify-center">
-          View All Bookings
-        </Button>
+        <Button variant="outline" size="sm" className="w-full sm:w-auto justify-center" onClick={() => { router.push("/dashboard/bookings") }}>View All Bookings</Button>
       </div>
 
       <p className="text-muted-foreground mb-4">You have {bookings.length} bookings.</p>

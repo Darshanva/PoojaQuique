@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { CalendarDays, Heart, Star, Users, Wallet, Settings as SettingsIcon, Bell, Home } from "lucide-react"
+import { CalendarDays, Heart, Star, Users, Wallet, Settings as SettingsIcon, Bell, Home, MessageSquare } from "lucide-react"
 import { DashboardSidebar, type DashboardNavItem } from "@/components/dashboard/DashboardSidebar"
 
 const items: DashboardNavItem[] = [
   { href: "/dashboard", label: "Overview", icon: <Home className="size-4" /> },
   { href: "/dashboard/bookings", label: "Bookings", icon: <CalendarDays className="size-4" />, badge: "3" },
+  { href: "/dashboard/chat", label: "Messages", icon: <MessageSquare className="size-4" /> },
   { href: "/dashboard/wallet", label: "Wallet", icon: <Wallet className="size-4" /> },
   { href: "/dashboard/wishlist", label: "Wishlist", icon: <Heart className="size-4" /> },
   { href: "/dashboard/family", label: "Family Profiles", icon: <Users className="size-4" /> },
