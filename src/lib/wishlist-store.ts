@@ -28,7 +28,9 @@ interface WishlistState {
   items: WishlistItem[]
   /** Add the next catalogue item that is not already saved. Returns the item or null. */
   addNext: () => WishlistItem | null
+  addItem: (item: Omit<WishlistItem, "addedDate"> & { addedDate?: string }) => void
   removeItem: (id: string) => void
+  hasCeremony: (ceremony: string) => boolean
 }
 
 export const useWishlistStore = create<WishlistState>()(
@@ -43,7 +45,15 @@ export const useWishlistStore = create<WishlistState>()(
         set({ items: [item, ...current] })
         return item
       },
+      addItem: (item) => {
+        set((state) => {
+          if (state.items.some((i) => i.ceremony === item.ceremony)) return state
+          const next: WishlistItem = { ...item, addedDate: item.addedDate ?? new Date().toISOString().slice(0, 10) }
+          return { items: [next, ...state.items] }
+        })
+      },
       removeItem: (id) => set((state) => ({ items: state.items.filter((i) => i.id !== id) })),
+      hasCeremony: (ceremony) => get().items.some((i) => i.ceremony === ceremony),
     }),
     { name: "pujaquick_wishlist" }
   )
