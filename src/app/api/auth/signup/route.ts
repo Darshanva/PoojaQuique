@@ -3,6 +3,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { hashPassword } from "@/lib/password"
 import { Role } from "@prisma/client"
+import { setSessionCookie } from "@/lib/auth-session"
 
 const bodySchema = z.object({
   name: z.string().min(2).max(120),
@@ -98,9 +99,11 @@ export async function POST(req: NextRequest) {
       },
     })
 
+    const sessionUser = publicUser(user)
+    await setSessionCookie({ id: sessionUser.id, name: sessionUser.name, email: sessionUser.email, phone: sessionUser.phone, role: sessionUser.role as "devotee" | "pujari" | "admin" })
     return NextResponse.json({
       success: true,
-      user: publicUser(user),
+      user: sessionUser,
     })
   } catch (err) {
     console.error("[api/auth/signup]", err)
