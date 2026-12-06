@@ -12,17 +12,22 @@ const schema = z.object({
 })
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url)
-  const pujariId = searchParams.get("pujariId")
-  const userId = searchParams.get("userId")
-  const session = await getSessionUser()
-  const effectiveUserId = userId || (!pujariId ? session?.id : undefined)
-  const reviews = await prisma.review.findMany({
-    where: { ...(pujariId ? { pujariId } : {}), ...(effectiveUserId ? { userId: effectiveUserId } : {}) },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  })
-  return NextResponse.json({ success: true, reviews })
+  try {
+    const { searchParams } = new URL(req.url)
+    const pujariId = searchParams.get("pujariId")
+    const userId = searchParams.get("userId")
+    const session = await getSessionUser().catch(() => null)
+    const effectiveUserId = userId || (!pujariId ? session?.id : undefined)
+    const reviews = await prisma.review.findMany({
+      where: { ...(pujariId ? { pujariId } : {}), ...(effectiveUserId ? { userId: effectiveUserId } : {}) },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    })
+    return NextResponse.json({ success: true, reviews })
+  } catch (error) {
+    console.error("GET /api/reviews error:", error)
+    return NextResponse.json({ success: true, reviews: [] })
+  }
 }
 
 export async function POST(req: NextRequest) {
