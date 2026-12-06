@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/toaster"
 import { AppToaster } from "@/components/ui/AppToaster"
 import { AuthProvider } from "@/components/auth/AuthProvider"
+import { StoreHydrator } from "@/components/StoreHydrator"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { Suspense } from "react"
 
@@ -35,6 +36,7 @@ function ClientProviders({ children }: { children: React.ReactNode }) {
           disableTransitionOnChange
         >
           <TooltipProvider>
+            <StoreHydrator />
             {children}
             <Toaster />
             <AppToaster />
