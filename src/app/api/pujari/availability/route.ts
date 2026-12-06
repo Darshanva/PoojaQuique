@@ -11,10 +11,24 @@ const schema = z.object({
 
 export async function GET() {
   try {
-    const rows = await prisma.$queryRawUnsafe<Array<{ id: string; userId: string; isOnline: boolean; acceptingBookings: boolean; emergencyAvailable: boolean; city: string | null }>>(
-      `SELECT "id","userId","isOnline","acceptingBookings","emergencyAvailable","city" FROM "Pujari"`
-    )
-    return NextResponse.json({ success: true, availability: rows })
+    const rows = await prisma.pujari.findMany({
+      select: {
+        id: true, userId: true, isOnline: true, acceptingBookings: true,
+        emergencyAvailable: true, city: true, ratingAvg: true, reviewCount: true,
+        trustScore: true, isVerified: true, languages: true, specialities: true,
+        basePrice: true, experienceYrs: true,
+        user: { select: { name: true } },
+        services: { where: { isActive: true }, select: { name: true, fixedPrice: true, minPrice: true, maxPrice: true, service: { select: { name: true, slug: true } } } },
+      },
+      orderBy: { ratingAvg: "desc" },
+    })
+    const availability = rows.map((r) => ({
+      ...r,
+      name: r.user?.name ?? "Pujari",
+      services: r.services.map((s) => s.name || s.service?.name).filter(Boolean) as string[],
+      serviceRows: r.services,
+    }))
+    return NextResponse.json({ success: true, availability })
   } catch (err) {
     console.error("[api/pujari/availability GET]", err)
     return NextResponse.json({ success: false, error: "Unavailable", availability: [] }, { status: 503 })

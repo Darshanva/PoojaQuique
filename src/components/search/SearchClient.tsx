@@ -251,9 +251,48 @@ export function SearchClient() {
   const [sortBy, setSortBy] = React.useState<"rating" | "distance" | "price-low" | "price-high" | "reviews" | "trust">("rating")
   const [activeTab, setActiveTab] = React.useState<"list" | "map">("list")
   const [selectedPujari, setSelectedPujari] = React.useState<typeof mockPujaris[0] | null>(null)
+  const [pujariList, setPujariList] = React.useState<typeof mockPujaris>(mockPujaris)
+
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/pujari/availability", { cache: "no-store", credentials: "include" })
+      .then(async (r) => r.json())
+      .then((data: { availability?: Array<{ id: string; name?: string; ratingAvg?: number; reviewCount?: number; trustScore?: number; isVerified?: boolean; isOnline?: boolean; city?: string | null; languages?: string[]; specialities?: string[]; experienceYrs?: number; basePrice?: number | null; services?: string[]; serviceRows?: Array<{ fixedPrice?: number | null; minPrice?: number | null; maxPrice?: number | null }> }> }) => {
+        if (cancelled || !Array.isArray(data.availability) || data.availability.length === 0) return
+        const mapped = data.availability.map((p) => {
+          const prices = (p.serviceRows || []).flatMap((sr) => [sr.fixedPrice, sr.minPrice, sr.maxPrice].filter((v): v is number => typeof v === "number"))
+          const minPrice = prices.length ? Math.min(...prices) : (p.basePrice || 2000)
+          const maxPrice = prices.length ? Math.max(...prices) : (p.basePrice || 8000)
+          return {
+            id: p.id as unknown as number,
+            name: p.name || "Pujari",
+            image: null,
+            rating: Number(p.ratingAvg || 0) || 4.8,
+            reviews: Number(p.reviewCount || 0),
+            languages: p.languages || [],
+            sects: [] as string[],
+            priceRange: "?" + minPrice.toLocaleString("en-IN") + " - ?" + maxPrice.toLocaleString("en-IN"),
+            minPrice, maxPrice,
+            distance: "?",
+            specialties: (p.services && p.services.length ? p.services : (p.specialities || [])),
+            experience: p.experienceYrs ? p.experienceYrs + " years" : "Experienced",
+            education: "",
+            verified: Boolean(p.isVerified),
+            trustScore: Number(p.trustScore || 90),
+            availableNow: Boolean(p.isOnline),
+            nextAvailable: p.isOnline ? "Available now" : "By appointment",
+            location: p.city || "India",
+            phone: "", email: "",
+          }
+        })
+        setPujariList(mapped as unknown as typeof mockPujaris)
+      })
+      .catch(() => null)
+    return () => { cancelled = true }
+  }, [])
 
   const filteredPujaris = React.useMemo(() => {
-    let result = [...mockPujaris]
+    let result = [...pujariList]
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase()
@@ -1139,7 +1178,7 @@ function PujariMap({
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => router.push(`/pujari/${p.id}`)}>View</Button>
-                      <Button size="sm" className="h-7 px-2 text-xs" onClick={() => router.push(`/booking?pujari=${p.id}`)}>Book</Button>
+                      <Button size="sm" className="h-7 px-2 text-xs" onClick={() => router.push(`/booking?pujariId=${p.id}`)}>Book</Button>
                     </div>
                   </div>
                 ))}
@@ -1284,12 +1323,12 @@ function PujariDetailModal({
 
           {/* Actions */}
           <div className="flex gap-3">
-            <Button className="flex-1 shadow-sm" onClick={() => { onClose(); }}>
+            <Button className="flex-1 shadow-sm" onClick={() => { onClose(); router.push("/booking?pujariId=" + String(pujari.id) + (pujari.specialties?.[0] ? "&service=" + encodeURIComponent(pujari.specialties[0]) : "")); }}>
               <Sparkles className="size-4 mr-2" />
               Book Now
             </Button>
-            <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=pujari-1&name=Pandit%20Rajesh%20Sharma")}><MessageSquare className="size-4" />Chat</Button>
-            <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=pujari-1&name=Pandit%20Rajesh%20Sharma")}><Video className="size-4" />Video Call</Button>
+            <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=" + String(pujari.id) + "&name=" + encodeURIComponent(pujari.name))}><MessageSquare className="size-4" />Chat</Button>
+            <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=" + String(pujari.id) + "&name=" + encodeURIComponent(pujari.name))}><Video className="size-4" />Video Call</Button>
           </div>
         </div>
       </motion.div>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { BookingStatus } from "@prisma/client"
+import { getSessionUser } from "@/lib/auth-session"
 
 const createSchema = z.object({
   customerId: z.string().min(1),
@@ -18,15 +19,33 @@ const createSchema = z.object({
 
 export async function GET(req: NextRequest) {
   try {
+    const session = await getSessionUser()
+    if (!session) return NextResponse.json({ success: false, error: "Unauthorized", bookings: [] }, { status: 401 })
     const { searchParams } = new URL(req.url)
-    const customerId = searchParams.get("customerId")
-    const pujariId = searchParams.get("pujariId")
     const status = searchParams.get("status") as BookingStatus | null
+
+    // Scope by role: customers see only their own bookings, pujaris see bookings
+    // assigned to them, admins see all. Never return other users' bookings.
+    let scope: Record<string, unknown> = {}
+    if (session.role === "admin") {
+      const customerId = searchParams.get("customerId")
+      const pujariId = searchParams.get("pujariId")
+      scope = {
+        ...(customerId ? { customerId } : {}),
+        ...(pujariId ? { pujariId } : {}),
+      }
+    } else if (session.role === "pujari") {
+      const profile = await prisma.pujari.findUnique({ where: { userId: session.id }, select: { id: true } }).catch(() => null)
+      scope = profile
+        ? { OR: [{ pujariId: profile.id }, { customerId: session.id }] }
+        : { customerId: session.id }
+    } else {
+      scope = { customerId: session.id }
+    }
 
     const bookings = await prisma.booking.findMany({
       where: {
-        ...(customerId ? { customerId } : {}),
-        ...(pujariId ? { pujariId } : {}),
+        ...scope,
         ...(status ? { status } : {}),
       },
       include: {
@@ -51,21 +70,40 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const json = await req.json()
-    const parsed = createSchema.safeParse(json)
+    const session = await getSessionUser()
+    if (!session) return NextResponse.json({ success: false, error: "Please sign in to book a ceremony." }, { status: 401 })
+    const json = await req.json().catch(() => ({}))
+    // Bookings always belong to the signed-in user (never demo/other accounts)
+    const parsed = createSchema.safeParse({ ...json, customerId: session.id })
     if (!parsed.success) {
+      const flat = parsed.error.flatten()
+      const msgs = Object.entries(flat.fieldErrors || {}).flatMap(([k, v]) => (Array.isArray(v) ? v : []).map((m) => `${k}: ${String(m)}`))
       return NextResponse.json(
-        { success: false, error: parsed.error.flatten() },
+        { success: false, error: [...flat.formErrors, ...msgs].join(". ") || "Invalid booking details." },
         { status: 400 }
       )
     }
 
     const data = parsed.data
+    if (data.scheduledTime && Number.isNaN(new Date(data.scheduledTime).getTime())) {
+      return NextResponse.json({ success: false, error: "scheduledTime: Invalid date." }, { status: 400 })
+    }
+    // Drop unknown pujari/service ids instead of failing the whole booking (FK)
+    let pujariId: string | undefined = data.pujariId || undefined
+    if (pujariId) {
+      const exists = await prisma.pujari.findUnique({ where: { id: pujariId }, select: { id: true } }).catch(() => null)
+      if (!exists) pujariId = undefined
+    }
+    let serviceId: string | undefined = data.serviceId || undefined
+    if (serviceId) {
+      const svc = await prisma.service.findFirst({ where: { OR: [{ id: serviceId }, { slug: serviceId }] }, select: { id: true } }).catch(() => null)
+      serviceId = svc?.id
+    }
     const booking = await prisma.booking.create({
       data: {
         customerId: data.customerId,
-        pujariId: data.pujariId,
-        serviceId: data.serviceId,
+        pujariId,
+        serviceId,
         scheduledTime: data.scheduledTime
           ? new Date(data.scheduledTime)
           : null,
@@ -117,8 +155,19 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ success: false, error: parsed.error.flatten() }, { status: 400 })
     }
     const { id, action, status, scheduledTime, date, time } = parsed.data
+    const session = await getSessionUser()
+    if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
     const existing = await prisma.booking.findUnique({ where: { id } })
     if (!existing) return NextResponse.json({ success: false, error: "Booking not found" }, { status: 404 })
+    if (session.role === "devotee" && existing.customerId !== session.id) {
+      return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+    }
+    if (session.role === "pujari" && action === "status") {
+      const profile = await prisma.pujari.findUnique({ where: { userId: session.id }, select: { id: true } }).catch(() => null)
+      if (!profile || existing.pujariId !== profile.id) {
+        return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+      }
+    }
 
     if (action === "cancel") {
       const booking = await prisma.booking.update({ where: { id }, data: { status: BookingStatus.CANCELLED, notes: [existing.notes, "Cancelled by user"].filter(Boolean).join(" | ") } })

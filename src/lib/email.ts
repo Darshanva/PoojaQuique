@@ -35,6 +35,14 @@ export async function sendEmail(input: SendEmailInput) {
   return res.json().catch(() => ({ ok: true }))
 }
 
+export async function sendWelcomeEmail(to: string, name: string) {
+  return sendEmail({
+    to,
+    subject: "Welcome to PujaQuick",
+    html: `<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>Welcome to PujaQuick${name ? ", " + name : ""}!</h2><p>Your account has been created successfully. You can now book verified pujaris, track your bookings, and manage your ceremonies.</p><p><a href="https://pujaquick.vercel.app/auth/login" style="display:inline-block;padding:10px 16px;background:#5847D6;color:#fff;text-decoration:none;border-radius:8px">Sign in to PujaQuick</a></p><p>If you didn't create this account, please ignore this email.</p></div>`,
+  })
+}
+
 export async function sendVerificationEmail(to: string, verifyLink: string) {
   return sendEmail({
     to,

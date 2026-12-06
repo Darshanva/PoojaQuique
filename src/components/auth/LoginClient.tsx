@@ -75,16 +75,7 @@ export function LoginClient() {
   }
 
   const handleGoogleLogin = async () => {
-    setError(null)
-    setIsLoading(true)
-    // Ensure a google demo user exists via signup path if needed
-    const res = await login("customer@demo.com", "demo1234")
-    setIsLoading(false)
-    if (res.ok && res.user) {
-      window.location.href = dashboardPathForRole(res.user.role)
-      return
-    }
-    setError(res.error || "Google sign-in is not configured. Use demo accounts below.")
+    setError("Google sign-in is not configured yet. Please sign in with email and password.")
   }
 
   const renderPhoneTab = () => (
@@ -110,8 +101,7 @@ export function LoginClient() {
         </div>
         <Button
           className="w-full gap-2 shadow-sm"
-          type="submit"
-          disabled={phone.length !== 10 || otpLoading}
+          type="button" onClick={() => { setActiveTab("email"); setError("Phone OTP sign-in is not enabled yet. Please sign in with email and password.") }}
         >
           {otpLoading ? (
             <>

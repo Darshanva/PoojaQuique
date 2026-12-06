@@ -41,6 +41,7 @@ import {
 import { matchAvailablePujaris, NO_PUJARI_MESSAGE } from "@/lib/pujari-registry"
 import { SERVICE_CITIES } from "@/lib/locations"
 import { startRazorpayCheckout } from "@/lib/razorpay"
+import { useAuth } from "@/components/auth/AuthProvider"
 
 function subscribeNoop() {
   return () => {}
@@ -79,12 +80,19 @@ const mockPujaris = [
   { id: "3", name: "Pandit Amit Patel", rating: 4.9, distance: "1.8 km", specialties: ["Ganesh Puja", "Mundan Ceremony"], trustScore: 97 },
 ]
 
-const mockMuhurtha = [
-  { date: "2024-12-15", time: "06:30 AM - 08:30 AM", nakshatra: "Hasta", quality: "Excellent" },
-  { date: "2024-12-18", time: "07:00 AM - 09:00 AM", nakshatra: "Chitra", quality: "Very Good" },
-  { date: "2024-12-20", time: "06:45 AM - 08:45 AM", nakshatra: "Swati", quality: "Good" },
-  { date: "2024-12-22", time: "07:15 AM - 09:15 AM", nakshatra: "Vishakha", quality: "Excellent" },
-]
+function futureMuhurtha() {
+  const specs = [
+    { days: 2, time: "06:30 AM - 08:30 AM", nakshatra: "Hasta", quality: "Excellent" },
+    { days: 5, time: "07:00 AM - 09:00 AM", nakshatra: "Chitra", quality: "Very Good" },
+    { days: 8, time: "06:45 AM - 08:45 AM", nakshatra: "Swati", quality: "Good" },
+    { days: 11, time: "07:15 AM - 09:15 AM", nakshatra: "Vishakha", quality: "Excellent" },
+  ]
+  return specs.map((sp) => {
+    const d = new Date(); d.setDate(d.getDate() + sp.days)
+    return { date: d.toISOString().slice(0, 10), time: sp.time, nakshatra: sp.nakshatra, quality: sp.quality }
+  })
+}
+const mockMuhurtha = futureMuhurtha()
 
 const mockAddons = [
   { id: "homam", name: "Homam (Fire Ritual)", description: "Traditional fire ceremony with Vedic mantras", price: 3500, duration: "+1 hour" },
@@ -95,6 +103,7 @@ const mockAddons = [
 
 export function BookingClient({ initialData }: BookingClientProps) {
   const router = useRouter()
+  const { user } = useAuth()
   const [step, setStep] = React.useState(1)
   const [formData, setFormData] = React.useState({
     serviceId: initialData?.serviceId || "",
@@ -117,9 +126,61 @@ export function BookingClient({ initialData }: BookingClientProps) {
   const [isLoading, setIsLoading] = React.useState(false)
   const [submitError, setSubmitError] = React.useState<string | null>(null)
 
-  const selectedService = mockServices.find(s => s.id === formData.serviceId)
+  // Real services from DB (fallback to static catalog only if API empty/unreachable)
+  type ServiceOpt = { id: string; dbId?: string; name: string; duration: string; price: number; popular?: boolean }
+  const [serviceOpts, setServiceOpts] = React.useState<ServiceOpt[]>(mockServices.map((x) => ({ ...x })))
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/services", { cache: "no-store" })
+      .then(async (r) => r.json())
+      .then((data: { services?: Array<{ id: string; slug: string; name: string; durationMin?: number; basePrice?: number; popular?: boolean }> }) => {
+        if (cancelled || !Array.isArray(data.services) || data.services.length === 0) return
+        setServiceOpts(data.services.map((x) => ({
+          id: x.slug, dbId: x.id, name: x.name,
+          duration: x.durationMin ? Math.round(x.durationMin / 60) + " hrs" : "90 min",
+          price: Number(x.basePrice || 0), popular: Boolean(x.popular),
+        })))
+      })
+      .catch(() => null)
+    return () => { cancelled = true }
+  }, [])
 
-  // Live availability — re-reads whenever a pujari toggles online/offline.
+  // Prefill contact from signed-in user
+  React.useEffect(() => {
+    if (!user) return
+    queueMicrotask(() => {
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || user.name || "",
+        phone: prev.phone || user.phone || "",
+        email: prev.email || user.email || "",
+      }))
+    })
+  }, [user])
+
+  const selectedService = serviceOpts.find(s => s.id === formData.serviceId)
+
+  // Real pujaris from DB availability endpoint; fallback to matching registry pool
+  type RealPujari = { id: string; name: string; rating: number; distance: string; specialties: string[]; trustScore: number }
+  const [realPujaris, setRealPujaris] = React.useState<RealPujari[] | null>(null)
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/pujari/availability", { cache: "no-store", credentials: "include" })
+      .then(async (r) => r.json())
+      .then((data: { availability?: Array<{ id: string; name?: string; ratingAvg?: number; trustScore?: number; city?: string | null; services?: string[]; acceptingBookings?: boolean; isOnline?: boolean }> }) => {
+        if (cancelled) return
+        const rows = (data.availability || []).filter((p) => p.acceptingBookings !== false)
+        if (rows.length > 0) {
+          setRealPujaris(rows.map((p) => ({
+            id: p.id, name: p.name || "Pujari", rating: Number(p.ratingAvg || 0) || 4.8,
+            distance: p.city || "Nearby", specialties: p.services || [], trustScore: Number(p.trustScore || 90),
+          })))
+        } else setRealPujaris([])
+      })
+      .catch(() => { if (!cancelled) setRealPujaris([]) })
+    return () => { cancelled = true }
+  }, [])
+
   const availabilityVersion = React.useSyncExternalStore(
     subscribeAvailability,
     getAvailabilitySnapshot,
@@ -128,9 +189,17 @@ export function BookingClient({ initialData }: BookingClientProps) {
   const mounted = React.useSyncExternalStore(subscribeNoop, getMounted, getServerMounted)
   const availablePujaris = React.useMemo(() => {
     if (!mounted) return null
+    void availabilityVersion
+    if (realPujaris && realPujaris.length > 0) {
+      return realPujaris.filter((p) => !selectedService?.name || p.specialties.length === 0 || p.specialties.includes(selectedService.name))
+    }
+    if (realPujaris !== null && realPujaris.length === 0) {
+      // DB returned none yet: fall back to registry pool so booking remains possible
+      return matchAvailablePujaris(selectedService?.name)
+    }
     return matchAvailablePujaris(selectedService?.name)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, availabilityVersion, selectedService?.name])
+  }, [mounted, availabilityVersion, selectedService?.name, realPujaris])
 
   const addonTotal = mockAddons
     .filter(a => formData.selectedAddons.includes(a.id))
@@ -143,6 +212,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
 
   const handleChange = (field: string, value: string | string[] | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }))
+    setSubmitError(null)
   }
 
   const toggleAddon = (addonId: string) => {
@@ -156,29 +226,25 @@ export function BookingClient({ initialData }: BookingClientProps) {
 
   const nextStep = () => {
     if (step === 1) {
-      if (!formData.serviceId || !formData.bookingType || !formData.selectedDate) {
-        return
+      if (!formData.serviceId) { setSubmitError("Please select a ceremony/service to continue."); return }
+      if (formData.bookingType === "scheduled" && !formData.selectedDate) {
+        setSubmitError("Please select a date (Muhurtha or Calendar) for scheduled booking."); return
       }
       if (formData.bookingType === "blitz" && availablePujaris !== null && availablePujaris.length === 0) {
-        setSubmitError(NO_PUJARI_MESSAGE)
-        return
+        setSubmitError(NO_PUJARI_MESSAGE + " Try Scheduled Booking instead."); return
       }
       if (formData.bookingType === "blitz" && !formData.pujariId) {
-        setSubmitError("Please select an available pujari for Blitz mode.")
-        return
-      }
-      if (
-        formData.bookingType === "blitz" &&
-        availablePujaris !== null &&
-        formData.pujariId &&
-        !availablePujaris.some((p) => p.id === formData.pujariId)
-      ) {
-        setSubmitError("The selected pujari is no longer available. Please choose another pujari.")
-        return
+        setSubmitError("Please select an available pujari for Blitz mode, or switch to Scheduled Booking."); return
       }
     }
-    if (step === 2 && (!formData.name || !formData.phone || !formData.address || !formData.city || !formData.pincode)) {
-      return
+    if (step === 2) {
+      const missing: string[] = []
+      if (!formData.name.trim()) missing.push("full name")
+      if (!formData.phone.trim()) missing.push("phone number")
+      if (!formData.address.trim()) missing.push("full address")
+      if (!formData.city.trim()) missing.push("city")
+      if (!formData.pincode.trim()) missing.push("pincode")
+      if (missing.length > 0) { setSubmitError("Please enter: " + missing.join(", ") + "."); return }
     }
     setSubmitError(null)
     setStep(prev => Math.min(prev + 1, 3))
@@ -187,38 +253,51 @@ export function BookingClient({ initialData }: BookingClientProps) {
   const prevStep = () => setStep(prev => Math.max(prev - 1, 1))
 
   const handleSubmit = async () => {
+    if (!selectedService) { setSubmitError("Please select a ceremony/service."); setStep(1); return }
     if (formData.bookingType === "blitz" && availablePujaris !== null && availablePujaris.length === 0) {
-      setSubmitError(NO_PUJARI_MESSAGE)
-      return
+      setSubmitError(NO_PUJARI_MESSAGE); return
     }
-    if (
-      formData.bookingType === "blitz" &&
-      availablePujaris !== null &&
-      formData.pujariId &&
-      !availablePujaris.some((p) => p.id === formData.pujariId)
-    ) {
-      setSubmitError("The selected pujari is no longer available. Please choose another pujari.")
-      return
+    if (formData.bookingType === "blitz" && !formData.pujariId) {
+      setSubmitError("Please select an available pujari for Blitz mode."); setStep(1); return
     }
     setSubmitError(null)
     setIsLoading(true)
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    setIsLoading(false)
-    const chosenPujari = mockPujaris.find(
-      p => p.id === (formData.pujariId || initialData?.pujariId)
-    )
-    const _booking = createBooking({
-      ceremony: selectedService?.name || "Puja Ceremony",
-      date: formData.selectedDate || formData.selectedMuhurtha || "To be scheduled",
-      pujari: chosenPujari?.name || "Verified Pujari",
-      pujariId: chosenPujari?.id || "p1",
-      customerName: formData.name || "Devotee",
+    const todayIso = new Date().toISOString().slice(0, 10)
+    const bookingDate = formData.bookingType === "blitz" ? (formData.selectedDate || todayIso) : (formData.selectedDate || todayIso)
+    const bookingTime = formData.selectedTimeSlot || (formData.selectedMuhurtha ? formData.selectedMuhurtha.split("-")[0].trim() : undefined)
+    const chosen = (availablePujaris || []).find((p) => p.id === formData.pujariId) || mockPujaris.find((p) => p.id === formData.pujariId)
+    const isRealPujariId = Boolean(formData.pujariId) && !/^\d+$/.test(formData.pujariId)
+    const booking = createBooking({
+      ceremony: selectedService.name,
+      date: bookingDate,
+      time: bookingTime,
+      pujari: chosen?.name || "Verified Pujari",
+      pujariId: isRealPujariId ? formData.pujariId : "",
+      customerName: formData.name.trim() || user?.name || "Devotee",
+      customerId: user?.id,
+      serviceId: selectedService.dbId || selectedService.id,
       amount: totalPrice,
+      location: [formData.address.trim(), formData.city.trim(), formData.pincode.trim()].filter(Boolean).join(", "),
     })
-    // Navigate to customer dashboard after booking
-    if (typeof window !== "undefined") {
-      router.push("/dashboard/bookings?booked=1")
+    // Payment: attempt Razorpay for card/UPI. If not configured/cancelled, booking
+    // stays created with PENDING payment and the user can pay later.
+    let paymentNote: string | null = null
+    if (formData.paymentMethod === "card" || formData.paymentMethod === "upi") {
+      try {
+        await startRazorpayCheckout({ amount: totalPrice, name: formData.name.trim() || user?.name || "Customer", email: formData.email.trim() || user?.email, phone: formData.phone.trim() || user?.phone, description: selectedService.name, bookingId: booking.id })
+      } catch (e) {
+        paymentNote = e instanceof Error ? e.message : "Payment could not be completed"
+      }
+    } else if (formData.paymentMethod === "wallet") {
+      paymentNote = "Wallet payment will be adjusted from your PujaQuick wallet balance."
     }
+    setIsLoading(false)
+    if (paymentNote && paymentNote !== "Wallet payment will be adjusted from your PujaQuick wallet balance.") {
+      setSubmitError("Booking placed. Payment not completed (" + paymentNote + "). You can complete payment later from your bookings.")
+      setTimeout(() => router.push("/dashboard/bookings?booked=1"), 2500)
+      return
+    }
+    router.push("/dashboard/bookings?booked=1")
   }
 
   const steps = [
@@ -289,7 +368,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
 
               {/* Service Selection */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {mockServices.map((service) => (
+                {serviceOpts.map((service) => (
                   <motion.button
                     key={service.id}
                     onClick={() => handleChange("serviceId", service.id)}

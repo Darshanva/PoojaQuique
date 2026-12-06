@@ -150,8 +150,8 @@ export function SignupClient() {
         <Button
           className="w-full gap-2 shadow-sm"
           type="button"
-          onClick={() => { if (formData.phone.length === 10) setOtpSent(true); }}
-          disabled={formData.phone.length !== 10 || otpLoading}
+          onClick={() => { setActiveTab("email"); setError("Phone OTP signup is not enabled yet. Please use Email signup.") }}
+          disabled={otpLoading}
         >
           {otpLoading ? (
             <>
@@ -502,8 +502,8 @@ export function SignupClient() {
                 <Button
                   className="w-full gap-2 shadow-sm"
                   type="button"
-                  onClick={() => { if (formData.phone.length === 10) setOtpSent(true); }}
-                  disabled={formData.phone.length !== 10 || otpLoading}
+                  onClick={() => { setActiveTab("email"); setError("Phone OTP signup is not enabled yet. Please use Email signup.") }}
+                  disabled={otpLoading}
                 >
                   {otpLoading ? (
                     <>

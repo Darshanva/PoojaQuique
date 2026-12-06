@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma"
 import { hashPassword } from "@/lib/password"
 import { Role } from "@prisma/client"
 import { setSessionCookie } from "@/lib/auth-session"
+import { sendWelcomeEmail } from "@/lib/email"
 
 const bodySchema = z.object({
   name: z.string().min(2).max(120),
@@ -110,6 +111,13 @@ export async function POST(req: NextRequest) {
         },
       },
     })
+
+    // Welcome email (non-blocking for signup success)
+    if (emailNorm) {
+      sendWelcomeEmail(emailNorm, name.trim()).catch((e) => {
+        console.error("[auth] welcome email failed:", e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300))
+      })
+    }
 
     const sessionUser = publicUser(user)
     await setSessionCookie({ id: sessionUser.id, name: sessionUser.name, email: sessionUser.email, phone: sessionUser.phone, role: sessionUser.role as "devotee" | "pujari" | "admin" })

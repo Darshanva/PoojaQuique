@@ -17,6 +17,7 @@ interface BookingPageProps {
     service?: string
     date?: string
     pujariId?: string
+    pujari?: string
   }>
 }
 
@@ -43,7 +44,7 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
   const initialData = {
     serviceId: params.service ? (serviceNameToId[params.service] || params.service) : undefined,
     selectedDate: params.date || undefined,
-    pujariId: params.pujariId || undefined,
+    pujariId: params.pujariId || params.pujari || undefined,
     city: params.city || undefined,
   }
 

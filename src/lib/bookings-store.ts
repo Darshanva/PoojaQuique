@@ -26,7 +26,7 @@ interface BookingsState {
   bookings: Booking[]
   hydrated: boolean
   hydrate: () => Promise<void>
-  createBooking: (input: { ceremony: string; date: string; time?: string; pujari: string; pujariId: string; customerName: string; customerId?: string; amount: number; location?: string }) => Booking
+  createBooking: (input: { ceremony: string; date: string; time?: string; pujari: string; pujariId: string; customerName: string; customerId?: string; serviceId?: string; amount: number; location?: string }) => Booking
   updateBookingStatus: (id: string, status: BookingStatus) => void
   cancelBooking: (id: string) => void
   rescheduleBooking: (id: string, date: string, time?: string) => void
@@ -55,6 +55,32 @@ function mapBooking(b: Record<string, unknown>): Booking {
   }
 }
 
+function toApiDateTime(date?: string, time?: string): string | undefined {
+  if (!date) return undefined
+  // Already ISO datetime
+  if (/^\d{4}-\d{2}-\d{2}T/.test(date)) {
+    const d = new Date(date)
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
+  }
+  const m = date.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) {
+    const d = new Date(date)
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
+  }
+  let hh = 9, mm = 0
+  if (time) {
+    const tm = time.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i)
+    if (tm) {
+      hh = parseInt(tm[1], 10); mm = parseInt(tm[2], 10)
+      const ap = (tm[3] || "").toUpperCase()
+      if (ap === "PM" && hh < 12) hh += 12
+      if (ap === "AM" && hh === 12) hh = 0
+    }
+  }
+  const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:00`)
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
+}
+
 async function apiPatchBooking(payload: Record<string, unknown>) {
   try { await fetch('/api/bookings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: "include", body: JSON.stringify(payload) }) } catch {}
 }
@@ -74,7 +100,32 @@ export const useBookingsStore = create<BookingsState>()((set, get) => ({
     const booking: Booking = { ...input, id: `b_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, status: "pending", createdAt: new Date().toISOString() }
     set((state) => ({ bookings: [booking, ...state.bookings] }))
     try { useNotificationsStore.getState().add({ title: "Booking placed", body: `${input.ceremony} with ${input.pujari} on ${input.date}`, kind: "booking", href: "/dashboard/bookings" }) } catch {}
-    void fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ customerId: input.customerId || 'demo_customer', ceremony: input.ceremony, scheduledTime: input.date ? new Date(input.date + (input.time ? 'T' + input.time : 'T09:00')).toISOString() : undefined, address: input.location, fare: input.amount, notes: input.ceremony }) }).catch(() => null)
+    void (async () => {
+      try {
+        const scheduledTime = toApiDateTime(input.date, input.time)
+        const res = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            ...(input.customerId ? { customerId: input.customerId } : {}),
+            ...(input.pujariId && !/^\d+$/.test(input.pujariId) ? { pujariId: input.pujariId } : {}),
+            ...(input.serviceId ? { serviceId: input.serviceId } : {}),
+            ceremony: input.ceremony,
+            ...(scheduledTime ? { scheduledTime } : {}),
+            address: input.location,
+            fare: input.amount,
+            notes: input.ceremony,
+          }),
+        })
+        const data = await res.json().catch(() => null) as { booking?: { id?: string } } | null
+        const realId = data?.booking?.id
+        if (res.ok && realId) {
+          useBookingsStore.setState((s) => ({ bookings: s.bookings.map((b) => b.id === booking.id ? { ...b, id: realId } : b) }))
+          booking.id = realId
+        }
+      } catch { /* optimistic local booking kept; will sync on hydrate */ }
+    })()
     emitRealtime("booking:update", { type: "created", booking })
     return booking
   },
