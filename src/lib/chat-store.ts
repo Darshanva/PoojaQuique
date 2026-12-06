@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { emitRealtime, getRealtimeSocket } from "@/lib/realtime"
 
 export interface ChatMessage { id: string; conversationId: string; senderId: string; senderName: string; text: string; image?: string; createdAt: string; read: boolean }
 export interface Conversation { id: string; participants: string[]; titles: Record<string, string>; updatedAt: string; unread: Record<string, number> }
@@ -21,11 +22,14 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       if (s.conversations.some((c) => c.id === id)) return s
       return { conversations: [{ id, participants: [me, them], titles: { [me]: theirName, [them]: myName }, updatedAt: new Date().toISOString(), unread: { [me]: 0, [them]: 0 } }, ...s.conversations] }
     })
+    const socket = getRealtimeSocket()
+    socket?.emit("join", id)
   },
   send: (conversationId, me, myName, text, image) => {
     if (!text.trim() && !image) return
     const msg: ChatMessage = { id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, conversationId, senderId: me, senderName: myName, text: text.trim(), image, createdAt: new Date().toISOString(), read: false }
     set((s) => ({ messages: [...s.messages, msg], conversations: s.conversations.map((c) => c.id === conversationId ? { ...c, updatedAt: msg.createdAt } : c) }))
+    emitRealtime("chat:message", msg)
   },
   markRead: (conversationId, me) => {
     set((s) => ({ messages: s.messages.map((m) => m.conversationId === conversationId && m.senderId !== me ? { ...m, read: true } : m), conversations: s.conversations.map((c) => c.id === conversationId ? { ...c, unread: { ...c.unread, [me]: 0 } } : c) }))
@@ -33,3 +37,18 @@ export const useChatStore = create<ChatState>()((set, get) => ({
   getMessages: (conversationId) => get().messages.filter((m) => m.conversationId === conversationId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
   getUnread: (conversationId, me) => get().messages.filter((m) => m.conversationId === conversationId && m.senderId !== me && !m.read).length,
 }))
+
+
+let chat_socket_bound = false
+if (typeof window !== "undefined" && !chat_socket_bound) {
+  chat_socket_bound = true
+  const socket = getRealtimeSocket()
+  socket?.on("chat:message", (payload: unknown) => {
+    const msg = payload as ChatMessage | null
+    if (!msg || !msg.id || !msg.conversationId) return
+    useChatStore.setState((s) => {
+      if (s.messages.some((m) => m.id === msg.id)) return s
+      return { messages: [...s.messages, msg], conversations: s.conversations.map((c) => c.id === msg.conversationId ? { ...c, updatedAt: msg.createdAt } : c) }
+    })
+  })
+}

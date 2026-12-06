@@ -207,7 +207,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
     const chosenPujari = mockPujaris.find(
       p => p.id === (formData.pujariId || initialData?.pujariId)
     )
-    const booking = createBooking({
+    const _booking = createBooking({
       ceremony: selectedService?.name || "Puja Ceremony",
       date: formData.selectedDate || formData.selectedMuhurtha || "To be scheduled",
       pujari: chosenPujari?.name || "Verified Pujari",

@@ -1,3 +1,4 @@
+import { emitRealtime, getRealtimeSocket } from "@/lib/realtime"
 /**
  * PujaQuick - Pujari Availability (server-backed)
  */
@@ -23,6 +24,7 @@ export function setMyAvailability(online: boolean): void {
     credentials: "include",
     body: JSON.stringify({ isOnline: online, acceptingBookings: online }),
   }).catch(() => null)
+  emitRealtime("availability:update", { isOnline: online, acceptingBookings: online, at: Date.now() })
 }
 
 export async function refreshMyAvailability(): Promise<boolean> {
@@ -72,4 +74,18 @@ export function getAvailabilitySnapshot(): string {
 }
 export function getServerAvailabilitySnapshot(): string {
   return "server"
+}
+
+
+let availability_socket_bound = false
+if (typeof window !== "undefined" && !availability_socket_bound) {
+  availability_socket_bound = true
+  const socket = getRealtimeSocket()
+  socket?.on("availability:update", (payload: unknown) => {
+    const p = payload as { isOnline?: boolean } | null
+    if (!p || typeof p.isOnline !== "boolean") return
+    cachedOnline = p.isOnline
+    cacheAt = Date.now()
+    try { window.dispatchEvent(new CustomEvent("pujaquick:availability", { detail: p })) } catch {}
+  })
 }

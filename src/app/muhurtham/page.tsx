@@ -8,7 +8,7 @@ export default function MuhurthamPage() {
   const [location, setLocation] = React.useState("Mumbai")
   const [event, setEvent] = React.useState("Ganesh Puja")
   const [dateFrom, setDateFrom] = React.useState(new Date().toISOString().slice(0,10))
-  const [dateTo, setDateTo] = React.useState(new Date(Date.now()+7*86400000).toISOString().slice(0,10))
+  const [dateTo, setDateTo] = React.useState(() => new Date(Date.now()+7*86400000).toISOString().slice(0,10))
   const [slots, setSlots] = React.useState<Array<{date:string;time:string;score:number;reason:string}>>([])
   const [loading, setLoading] = React.useState(false)
 

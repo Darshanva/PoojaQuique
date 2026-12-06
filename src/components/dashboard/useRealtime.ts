@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { emitRealtime, onRealtime } from "@/lib/realtime"
 
 /**
  * useRealtime
@@ -30,7 +31,7 @@ export interface RealtimeOptions<T> {
 export function useRealtime<T>({
   initial,
   fetcher,
-  intervalMs = 15000,
+  intervalMs = 60000,
   channelName = "pujaquick-realtime",
 }: RealtimeOptions<T>) {
   const [data, setData] = React.useState<T>(initial)
@@ -78,7 +79,7 @@ export function useRealtime<T>({
     }
   }, [refresh, intervalMs])
 
-  // Cross-tab broadcast + storage sync
+  // Cross-tab broadcast + socket sync
   React.useEffect(() => {
     let channel: BroadcastChannel | null = null
     try {
@@ -90,14 +91,15 @@ export function useRealtime<T>({
       channel = null
     }
 
-    const onStorage = (e: StorageEvent) => {
-      if (e.key?.startsWith("pujaquick_")) void refresh()
-    }
-    window.addEventListener("storage", onStorage)
+    const offBooking = onRealtime("booking:update", () => void refresh())
+    const offAvailability = onRealtime("availability:update", () => void refresh())
+    const offTracking = onRealtime("tracking:update", () => void refresh())
+    const offChat = onRealtime("chat:message", () => void refresh())
+    const offNotification = onRealtime("notification:new", () => void refresh())
 
     return () => {
       channel?.close()
-      window.removeEventListener("storage", onStorage)
+      offBooking(); offAvailability(); offTracking(); offChat(); offNotification()
     }
   }, [channelName, refresh])
 
@@ -112,7 +114,7 @@ export function useRealtime<T>({
         ch.postMessage({ type: "refresh", at: Date.now() })
         ch.close()
       }
-      // Also nudge storage listeners with a harmless key update.
+      emitRealtime("booking:update", { channel: channelName, at: Date.now() })
     } catch {
       /* ignore */
     }

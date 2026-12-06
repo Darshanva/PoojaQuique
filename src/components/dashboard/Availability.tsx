@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { onRealtime } from "@/lib/realtime"
 import { Wifi, WifiOff } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -34,7 +35,7 @@ export function Availability() {
   const [status, setStatus] = React.useState<AvailabilityStatus>("offline")
   const [hydrated, setHydrated] = React.useState(false)
 
-  // Load persisted availability and subscribe to realtime cross-tab updates.
+  // Load persisted availability and subscribe to realtime updates.
   React.useEffect(() => {
     const read = () => {
       setStatus(getMyAvailability() ? "online" : "offline")
@@ -52,14 +53,14 @@ export function Availability() {
       bc = null
     }
 
-    const onStorage = (e: StorageEvent) => {
-      if (e.key && e.key.startsWith("pujaquick_")) read()
-    }
-    window.addEventListener("storage", onStorage)
+    const onLocal = () => read()
+    window.addEventListener("pujaquick:availability", onLocal as EventListener)
+    const offSocket = onRealtime("availability:update", () => read())
 
     return () => {
       bc?.close()
-      window.removeEventListener("storage", onStorage)
+      window.removeEventListener("pujaquick:availability", onLocal as EventListener)
+      offSocket()
     }
   }, [])
 

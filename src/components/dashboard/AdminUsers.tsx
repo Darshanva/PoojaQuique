@@ -22,7 +22,6 @@ const SEED: User[] = [
   { id: "6", name: "New User", email: "new@pujaquick.com", role: "customer", status: "pending", joinDate: "2026-11-20", bookings: 0 },
 ]
 
-const STORAGE_KEY = "pujaquick_admin_users"
 
 function load(): User[] {
   if (typeof window === "undefined") return SEED
