@@ -14,6 +14,27 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 -- User
 ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "emailVerifiedAt" TIMESTAMP(3);
 
+-- Wallet tables (may be missing)
+CREATE TABLE IF NOT EXISTS "Wallet" (
+  "id" TEXT NOT NULL,
+  "userId" TEXT NOT NULL,
+  "balance" DECIMAL(12,2) NOT NULL DEFAULT 0,
+  "currency" TEXT NOT NULL DEFAULT 'INR',
+  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "Wallet_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "Wallet_userId_key" ON "Wallet"("userId");
+CREATE TABLE IF NOT EXISTS "WalletTransaction" (
+  "id" TEXT NOT NULL,
+  "walletId" TEXT NOT NULL,
+  "amount" DECIMAL(12,2) NOT NULL,
+  "type" TEXT NOT NULL,
+  "description" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "WalletTransaction_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "WalletTransaction_walletId_idx" ON "WalletTransaction"("walletId");
+
 -- Pujari
 ALTER TABLE "Pujari" ADD COLUMN IF NOT EXISTS "isOnline" BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE "Pujari" ADD COLUMN IF NOT EXISTS "acceptingBookings" BOOLEAN NOT NULL DEFAULT true;
@@ -25,7 +46,18 @@ ALTER TABLE "Service" ADD COLUMN IF NOT EXISTS "imageUrl" TEXT;
 -- Booking
 ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "refundRequested" BOOLEAN NOT NULL DEFAULT false;
 
--- Notification
+-- Notification (may not exist in all DBs)
+CREATE TABLE IF NOT EXISTS "Notification" (
+  "id" TEXT NOT NULL,
+  "userId" TEXT NOT NULL,
+  "title" TEXT NOT NULL,
+  "body" TEXT,
+  "read" BOOLEAN NOT NULL DEFAULT false,
+  "link" TEXT,
+  "kind" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "Notification_pkey" PRIMARY KEY ("id")
+);
 ALTER TABLE "Notification" ADD COLUMN IF NOT EXISTS "kind" TEXT;
 
 -- PujariService

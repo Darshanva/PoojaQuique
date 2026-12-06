@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
+import { redisGet, redisSet } from "@/lib/redis"
 
 const createSchema = z.object({
   slug: z.string().min(2),
@@ -15,11 +16,14 @@ const createSchema = z.object({
 
 export async function GET() {
   try {
+    const cached = await redisGet("cache:services:all")
+    if (cached) return NextResponse.json({ success: true, services: JSON.parse(cached), cached: true })
     const services = await prisma.service.findMany({ orderBy: { popular: "desc" } })
+    await redisSet("cache:services:all", JSON.stringify(services), 120)
     return NextResponse.json({ success: true, services })
   } catch (err) {
     console.error("[api/services GET]", err)
-    return NextResponse.json({ success: false, error: "Database unavailable", services: [] }, { status: 503 })
+    return NextResponse.json({ success: false, error: "Could not fetch services" }, { status: 500 })
   }
 }
 

@@ -141,6 +141,6 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ success: false, error: "Invalid action" }, { status: 400 })
   } catch (err) {
     console.error("[api/bookings PATCH]", err)
-    return NextResponse.json({ success: false, error: "Could not update booking" }, { status: 503 })
+    return NextResponse.json({ success: false, error: "Could not update booking" }, { status: 500 })
   }
 }

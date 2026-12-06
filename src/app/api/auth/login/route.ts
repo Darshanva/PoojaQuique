@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { rateLimit } from "@/lib/redis"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { verifyPassword } from "@/lib/password"
@@ -33,6 +34,9 @@ function publicUser(u: {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = req.headers.get("x-forwarded-for") || "unknown"
+    const rl = await rateLimit(`login:${ip}`, 20, 600)
+    if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Please try again later." }, { status: 429 })
     const json = await req.json()
     const parsed = bodySchema.safeParse(json)
     if (!parsed.success) {
@@ -82,8 +86,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: "Database unavailable. Use demo login in the UI.",
-        demoFallback: true,
+        error: "Authentication service unavailable.",
+        
       },
       { status: 503 }
     )

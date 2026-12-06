@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { rateLimit } from "@/lib/redis"
 import crypto from "crypto"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
@@ -13,6 +14,9 @@ function sign(payload: string) {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = req.headers.get("x-forwarded-for") || "unknown"
+    const rl = await rateLimit(`reset:${ip}`, 10, 600)
+    if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Please try again later." }, { status: 429 })
     const body = await req.json()
     const parsed = schema.safeParse(body)
     if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid payload" }, { status: 400 })

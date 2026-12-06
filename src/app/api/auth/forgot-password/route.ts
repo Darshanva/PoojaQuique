@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
+import { rateLimit } from "@/lib/redis"
 import crypto from "crypto"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
+import { sendPasswordResetEmail } from "@/lib/email"
 
 const schema = z.object({ email: z.string().email() })
 const SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "pujaquick-dev-secret-change-me"
@@ -12,6 +14,9 @@ function sign(payload: string) {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = req.headers.get("x-forwarded-for") || "unknown"
+    const rl = await rateLimit(`forgot:${ip}`, 5, 600)
+    if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Please try again later." }, { status: 429 })
     const body = await req.json()
     const parsed = schema.safeParse(body)
     if (!parsed.success) return NextResponse.json({ success: false, error: "Valid email required" }, { status: 400 })
@@ -29,11 +34,15 @@ export async function POST(req: NextRequest) {
     const base = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin
     const resetLink = `${base}/auth/reset-password?token=${encodeURIComponent(token)}`
 
-    // No email provider wired in this env; return link for dev/test.
-    console.log("[auth] password reset link:", resetLink)
+    try {
+      await sendPasswordResetEmail(email, resetLink)
+    } catch (e) {
+      console.error("[auth] reset email failed", e)
+      // Do not expose email delivery details
+    }
     return NextResponse.json({
       success: true,
-      message: "If an account exists, a reset link was generated.",
+      message: "If an account exists, a reset link was sent.",
       ...(process.env.NODE_ENV !== "production" ? { devResetLink: resetLink } : {}),
     })
   } catch (err) {
