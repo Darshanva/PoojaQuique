@@ -287,12 +287,12 @@ export function SignupClient() {
             <Input
               id="password"
               type={showPassword ? "text" : "password"}
-              placeholder="Create a password (min 8 chars)"
+              placeholder="Create a password (min 6 chars)"
               value={formData.password}
               onChange={e => handleChange("password", e.target.value)}
               className="pl-12 pr-12"
               required
-              minLength={8}
+              minLength={6}
             />
             <Button
               variant="ghost"
@@ -433,7 +433,7 @@ export function SignupClient() {
         <p className="text-muted-foreground">Join 100,000+ families booking ceremonies with PujaQuick</p>
       </motion.div>
 
-      {error && <div className="mb-4 rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div>}
+      {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 font-medium">{error}</div>}
 
       {/* Auth Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mb-6">
