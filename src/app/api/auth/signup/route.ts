@@ -49,10 +49,10 @@ export async function POST(req: NextRequest) {
     const json = await req.json()
     const parsed = bodySchema.safeParse(json)
     if (!parsed.success) {
-      return NextResponse.json(
-        { success: false, error: parsed.error.flatten() },
-        { status: 400 }
-      )
+      const flat = parsed.error.flatten();
+      const fieldMsgs = Object.entries(flat.fieldErrors||{}).flatMap(([k,v])=> (Array.isArray(v)?v:[]).map((m)=>String(k)+': '+String(m)));
+      const msg = [...flat.formErrors, ...fieldMsgs].join('. ') || 'Invalid input.';
+      return NextResponse.json({ success: false, error: msg }, { status: 400 })
     }
 
     const { name, email, password, phone, role } = parsed.data
