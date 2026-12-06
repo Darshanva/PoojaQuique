@@ -98,3 +98,49 @@ export async function POST(req: NextRequest) {
     )
   }
 }
+
+
+const patchSchema = z.object({
+  id: z.string().min(1),
+  action: z.enum(["cancel", "reschedule", "refund", "status"]),
+  status: z.nativeEnum(BookingStatus).optional(),
+  scheduledTime: z.string().datetime().optional(),
+  date: z.string().optional(),
+  time: z.string().optional(),
+})
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const json = await req.json()
+    const parsed = patchSchema.safeParse(json)
+    if (!parsed.success) {
+      return NextResponse.json({ success: false, error: parsed.error.flatten() }, { status: 400 })
+    }
+    const { id, action, status, scheduledTime, date, time } = parsed.data
+    const existing = await prisma.booking.findUnique({ where: { id } })
+    if (!existing) return NextResponse.json({ success: false, error: "Booking not found" }, { status: 404 })
+
+    if (action === "cancel") {
+      const booking = await prisma.booking.update({ where: { id }, data: { status: BookingStatus.CANCELLED, notes: [existing.notes, "Cancelled by user"].filter(Boolean).join(" | ") } })
+      return NextResponse.json({ success: true, booking })
+    }
+    if (action === "reschedule") {
+      const when = scheduledTime ? new Date(scheduledTime) : (date ? new Date(date + (time ? "T" + time : "T09:00")) : existing.scheduledTime)
+      const booking = await prisma.booking.update({ where: { id }, data: { scheduledTime: when, status: BookingStatus.PENDING, notes: [existing.notes, "Rescheduled"].filter(Boolean).join(" | ") } })
+      return NextResponse.json({ success: true, booking })
+    }
+    if (action === "refund") {
+      const booking = await prisma.booking.update({ where: { id }, data: { notes: [existing.notes, "Refund requested"].filter(Boolean).join(" | ") } })
+      await prisma.payment.updateMany({ where: { bookingId: id }, data: { status: "PENDING" } }).catch(() => null)
+      return NextResponse.json({ success: true, booking, refundRequested: true })
+    }
+    if (action === "status" && status) {
+      const booking = await prisma.booking.update({ where: { id }, data: { status } })
+      return NextResponse.json({ success: true, booking })
+    }
+    return NextResponse.json({ success: false, error: "Invalid action" }, { status: 400 })
+  } catch (err) {
+    console.error("[api/bookings PATCH]", err)
+    return NextResponse.json({ success: false, error: "Could not update booking" }, { status: 503 })
+  }
+}
