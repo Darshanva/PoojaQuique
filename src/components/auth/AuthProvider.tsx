@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setStatus("authenticated")
         return { ok: true, user: data.user }
       }
-      return { ok: false, error: data.error || "Login failed." }
+      return { ok: false, error: typeof data.error === "string" ? data.error : "Login failed." }
     } catch {
       return { ok: false, error: "Login failed. Please try again." }
     }
@@ -87,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setStatus("authenticated")
         return { ok: true, user: data.user }
       }
-      return { ok: false, error: data.error || "Signup failed." }
+      return { ok: false, error: typeof data.error === "string" ? data.error : "Signup failed." }
     } catch {
       return { ok: false, error: "Signup failed. Please try again." }
     }

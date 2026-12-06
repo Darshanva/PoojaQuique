@@ -27,7 +27,7 @@ function dashboardPathForRole(role: string) {
 export function LoginClient() {
   const { login, loginWithOtp } = useAuth()
 
-  const [activeTab, setActiveTab] = React.useState<"phone" | "email">("phone")
+  const [activeTab, setActiveTab] = React.useState<"phone" | "email">("email")
   const [phone, setPhone] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
