@@ -46,7 +46,15 @@ export async function POST(req: NextRequest) {
     const ip = req.headers.get("x-forwarded-for") || "unknown"
     const rl = await rateLimit(`signup:${ip}`, 10, 600)
     if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Please try again later." }, { status: 429 })
-    const json = await req.json()
+    const raw = await req.json().catch(() => ({})) as Record<string, unknown>
+    const json: Record<string, unknown> = { ...raw }
+    if (typeof json.name === "string") json.name = json.name.trim()
+    if (typeof json.email === "string") json.email = json.email.trim()
+    if (typeof json.phone === "string") {
+      const p = json.phone.trim()
+      if (!p) delete json.phone
+      else json.phone = p.replace(/\D/g, "")
+    }
     const parsed = bodySchema.safeParse(json)
     if (!parsed.success) {
       const flat = parsed.error.flatten();
