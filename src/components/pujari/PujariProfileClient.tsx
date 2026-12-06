@@ -144,6 +144,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
   const pujari = mockPujariData[pujariId] || mockPujariData["1"]
   const [activeTab, setActiveTab] = React.useState("about")
   const [showBookingModal, setShowBookingModal] = React.useState(false)
+  const [showAllReviews, setShowAllReviews] = React.useState(false)
 
   return (
     <div className="min-h-screen">
@@ -446,7 +447,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
 
                 {/* Reviews List */}
                 <div className="space-y-4">
-                  {pujari.reviewsList.map((review: { id: number; name: string; date: string; rating: number; service: string; text: string; verified: boolean }, index: number) => (
+                  {(showAllReviews ? pujari.reviewsList : pujari.reviewsList.slice(0, 3)).map((review: { id: number; name: string; date: string; rating: number; service: string; text: string; verified: boolean }, index: number) => (
                     <motion.article
                       key={review.id}
                       className="glass p-6 rounded-2xl border border-border"
@@ -484,9 +485,9 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                 </div>
 
                 <div className="text-center">
-                  <Button variant="outline" size="lg" className="gap-2">
-                    View All Reviews
-                    <ChevronRight className="size-4" />
+                  <Button variant="outline" size="lg" className="gap-2" onClick={() => setShowAllReviews((v) => !v)}>
+                    {showAllReviews ? "Show fewer reviews" : `View all ${pujari.reviewsList.length} reviews`}
+                    <ChevronRight className={`size-4 transition-transform ${showAllReviews ? "rotate-90" : ""}`} />
                   </Button>
                 </div>
               </div>
@@ -647,7 +648,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {day.slots.map((slot: string) => (
-                          <Button key={slot} variant="outline" size="sm" className="px-3 py-1.5">
+                          <Button key={slot} variant="outline" size="sm" className="px-3 py-1.5" onClick={() => { setShowBookingModal(true) }}>
                             {slot}
                           </Button>
                         ))}

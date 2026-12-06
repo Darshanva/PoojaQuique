@@ -26,7 +26,7 @@ export function ReferralsPanel() {
   const apply = () => {
     const amt = Number(amount) || 0
     const r = applyCoupon(code, amt)
-    r.ok ? toast.success(r.message) : toast.error(r.message)
+    if (r.ok) toast.success(r.message); else toast.error(r.message)
   }
 
   return (
@@ -66,7 +66,7 @@ export function ReferralsPanel() {
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">{c.label}</p>
                 <p className="text-xs text-muted-foreground mt-1">Min booking ?{c.minAmount.toLocaleString("en-IN")}</p>
-                <Button size="sm" variant="outline" className="mt-3" onClick={() => { setCode(c.code); const rr = applyCoupon(c.code, Number(amount)||2500); rr.ok ? toast.success(rr.message) : toast.error(rr.message) }}>Apply code</Button>
+                <Button size="sm" variant="outline" className="mt-3" onClick={() => { setCode(c.code); const rr = applyCoupon(c.code, Number(amount)||2500); if (rr.ok) toast.success(rr.message); else toast.error(rr.message) }}>Apply code</Button>
               </div>
             )
           })}
