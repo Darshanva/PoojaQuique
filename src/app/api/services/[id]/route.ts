@@ -1,0 +1,38 @@
+import { NextRequest, NextResponse } from "next/server"
+import { prisma } from "@/lib/prisma"
+import { z } from "zod"
+
+const patchSchema = z.object({
+  name: z.string().min(2).optional(),
+  description: z.string().optional(),
+  durationMin: z.number().int().positive().optional(),
+  basePrice: z.number().int().nonnegative().optional(),
+  category: z.string().optional(),
+  popular: z.boolean().optional(),
+  imageUrl: z.string().url().optional(),
+})
+
+export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await ctx.params
+    const body = await req.json()
+    const parsed = patchSchema.safeParse(body)
+    if (!parsed.success) return NextResponse.json({ success: false, error: parsed.error.flatten() }, { status: 400 })
+    const service = await prisma.service.update({ where: { id }, data: parsed.data })
+    return NextResponse.json({ success: true, service })
+  } catch (err) {
+    console.error("[api/services/:id PATCH]", err)
+    return NextResponse.json({ success: false, error: "Could not update service" }, { status: 503 })
+  }
+}
+
+export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await ctx.params
+    await prisma.service.delete({ where: { id } })
+    return NextResponse.json({ success: true })
+  } catch (err) {
+    console.error("[api/services/:id DELETE]", err)
+    return NextResponse.json({ success: false, error: "Could not delete service" }, { status: 503 })
+  }
+}
