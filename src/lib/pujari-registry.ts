@@ -88,14 +88,9 @@ export const PUJARI_POOL: PujariCandidate[] = [
   },
 ]
 
-export function isPoolPujariOnline(id: string): boolean {
-  if (typeof window === "undefined") return false
-  if (id === "1") {
-    const raw = window.localStorage.getItem("pujaquick_availability")
-    return raw === null ? true : raw === "1"
-  }
-  const raw = window.localStorage.getItem(`pujaquick_pujari_availability_${id}`)
-  return raw === null ? true : raw === "1"
+export function isPoolPujariOnline(_id: string): boolean {
+  // Server-backed availability is authoritative; default to available until API reports otherwise.
+  return true
 }
 
 export interface MatchOptions {

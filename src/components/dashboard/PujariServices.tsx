@@ -21,39 +21,38 @@ export interface PujariService {
   on: boolean
 }
 
-const STORAGE_KEY = "pujaquick_pujari_services"
 
-const seed: PujariService[] = [
-  { id: "s1", name: "Satyanarayan Puja", price: 3500, priceType: "fixed", duration: "3 hrs", description: "Satyanarayan katha and puja for prosperity and well-being.", image: "https://images.unsplash.com/photo-1604601638406-edc29b54b632?auto=format&fit=crop&w=800&q=80", bookings: 42, rating: 4.9, on: true },
-  { id: "s2", name: "Lakshmi Puja", price: 2800, priceType: "range", minPrice: 2500, maxPrice: 5000, duration: "2 hrs", description: "Lakshmi puja for wealth and abundance.", image: "https://images.unsplash.com/photo-1606293926075-69a00dbfde81?auto=format&fit=crop&w=800&q=80", bookings: 31, rating: 4.8, on: true },
-  { id: "s3", name: "Griha Pravesh", price: 4200, priceType: "fixed", duration: "3 hrs", description: "Housewarming ceremony for a new home.", image: "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=800&q=80", bookings: 18, rating: 4.9, on: true },
-  { id: "s4", name: "Navgraha Shanti", price: 5500, priceType: "fixed", duration: "3 hrs", description: "Planetary peace puja to reduce doshas.", image: "https://images.unsplash.com/photo-1532968961962-8a0cb3a2d4f5?auto=format&fit=crop&w=800&q=80", bookings: 9, rating: 4.7, on: false },
-]
+const seed: PujariService[] = []
 
-function load(): PujariService[] {
-  if (typeof window === "undefined") return seed
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return seed
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : seed
-  } catch { return seed }
-}
-
-function persist(items: PujariService[]) {
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items)) } catch {}
+async function fetchServices(): Promise<PujariService[]> {
+  const res = await fetch('/api/services', { cache: 'no-store', credentials: 'include' })
+  const data = await res.json() as { services?: Array<Record<string, unknown>> }
+  const list = Array.isArray(data.services) ? data.services : []
+  return list.map((s) => ({
+    id: String(s.id || ''),
+    name: String(s.name || ''),
+    price: Number(s.basePrice || 0),
+    priceType: 'fixed' as const,
+    duration: String(s.durationMin ? s.durationMin + ' min' : '90 min'),
+    description: String(s.description || ''),
+    image: String(s.imageUrl || ''),
+    bookings: 0,
+    rating: 5.0,
+    on: true,
+  }))
 }
 
 const emptyForm = { name: "", price: "", minPrice: "", maxPrice: "", priceType: "fixed" as "fixed" | "range", duration: "", description: "", image: "", on: true }
 
 export function PujariServices() {
-  const [services, setServices] = React.useState<PujariService[]>(() => load())
+  const [services, setServices] = React.useState<PujariService[]>(seed)
+  React.useEffect(() => { fetchServices().then(setServices).catch(() => null) }, [])
   const [editingId, setEditingId] = React.useState<string | null>(null)
   const [showForm, setShowForm] = React.useState(false)
   const [form, setForm] = React.useState(emptyForm)
   const [notice, setNotice] = React.useState<string | null>(null)
 
-  const saveAll = (next: PujariService[]) => { setServices(next); persist(next) }
+  const saveAll = (next: PujariService[]) => { setServices(next) }
   const flash = (msg: string) => { setNotice(msg); window.setTimeout(() => setNotice(null), 2500) }
 
   const resetForm = () => { setForm(emptyForm); setEditingId(null); setShowForm(false) }
