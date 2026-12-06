@@ -46,6 +46,7 @@ export function SignupClient() {
   const [isLoading, setIsLoading] = React.useState(false)
   const [otpSent, setOtpSent] = React.useState(false)
   const [otpLoading, setOtpLoading] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
 
   const handlePhoneSubmit = async () => {
     if (!formData.phone || formData.phone.length !== 10) return
@@ -431,6 +432,8 @@ export function SignupClient() {
         <h1 className="font-heading text-3xl font-bold mb-2">Create Your Account</h1>
         <p className="text-muted-foreground">Join 100,000+ families booking ceremonies with PujaQuick</p>
       </motion.div>
+
+      {error && <div className="mb-4 rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div>}
 
       {/* Auth Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mb-6">

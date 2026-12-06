@@ -10,9 +10,21 @@ export function getRealtimeSocket() {
   socket = io(SOCKET_URL, {
     path: process.env.NEXT_PUBLIC_SOCKET_PATH || "/socket.io",
     transports: ["websocket", "polling"],
-    autoConnect: true,
+    autoConnect: typeof navigator === "undefined" ? true : navigator.onLine,
     withCredentials: true,
+    reconnection: true,
+    reconnectionAttempts: 5,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 10000,
+    timeout: 10000,
   })
+  socket.on("connect_error", () => {
+    // keep silent in console; app works without realtime
+  })
+  if (typeof window !== "undefined") {
+    window.addEventListener("online", () => { if (!socket?.connected) socket?.connect() })
+    window.addEventListener("offline", () => { socket?.disconnect() })
+  }
   return socket
 }
 
