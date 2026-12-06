@@ -30,7 +30,7 @@ function subscribeCart(onStoreChange: () => void) {
 
 function getCartSnapshot(): number {
   try {
-    const raw = window.localStorage.getItem("pujaquick_cart")
+    const raw = null
     const items = raw ? JSON.parse(raw) : []
     return Array.isArray(items) ? items.length : 0
   } catch {
@@ -53,7 +53,7 @@ export function Header() {
 
   React.useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("pujaquick_city")
+      const saved = null
       if (saved) queueMicrotask(() => setCity(saved))
     } catch {}
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
@@ -105,7 +105,7 @@ export function Header() {
                 value={city}
                 onChange={(e) => {
                   setCity(e.target.value)
-                  try { window.localStorage.setItem("pujaquick_city", e.target.value) } catch {}
+                  try { void 0 } catch {}
                   toast.success(`Showing services near ${e.target.value}.`)
                 }}
                 className="bg-transparent text-sm font-medium focus:outline-none cursor-pointer"

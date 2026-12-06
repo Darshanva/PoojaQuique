@@ -72,7 +72,6 @@ export function Availability() {
         bc.postMessage({ type: "availability", online: next, at: Date.now() })
         bc.close()
       }
-      window.localStorage.setItem("pujaquick_rt_ping", String(Date.now()))
     } catch {
       /* ignore */
     }

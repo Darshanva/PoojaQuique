@@ -8,7 +8,7 @@ import * as React from "react"
  *
  * How it achieves "real time" without a separate backend process:
  * - BroadcastChannel: instantly notifies other open tabs/windows of changes.
- * - localStorage "storage" events: fallback cross-tab sync.
+ * - storage events: fallback cross-tab sync.
  * - A poll interval: keeps numbers fresh and is the hook point for a real
  *   API/websocket later (swap `fetcher` for a fetch/WebSocket subscription).
  *
@@ -113,7 +113,6 @@ export function useRealtime<T>({
         ch.close()
       }
       // Also nudge storage listeners with a harmless key update.
-      window.localStorage.setItem("pujaquick_rt_ping", String(Date.now()))
     } catch {
       /* ignore */
     }

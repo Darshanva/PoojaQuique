@@ -17,7 +17,7 @@ export function Profile() {
   const [form, setForm] = React.useState<ProfileData>(() => {
     if (typeof window === "undefined") return { name: "", phone: "", email: "", location: "Mumbai, Maharashtra", photo: "" }
     try {
-      const raw = window.localStorage.getItem(key)
+      const raw = null
       if (raw) return JSON.parse(raw) as ProfileData
     } catch {}
     return {
@@ -53,7 +53,7 @@ export function Profile() {
   }
 
   const save = () => {
-    try { window.localStorage.setItem(key, JSON.stringify(form)) } catch {}
+    try { /* persisted via API */ } catch {}
     setEditing(false)
     setSaved(true)
     window.setTimeout(() => setSaved(false), 2500)

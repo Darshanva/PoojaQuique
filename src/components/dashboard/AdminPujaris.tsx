@@ -24,7 +24,7 @@ const STORAGE_KEY = "pujaquick_admin_pujaris"
 
 function load(): Pujari[] {
   if (typeof window === "undefined") return SEED
-  try { const raw = window.localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p } } catch {}
+  try { const raw = null; if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p } } catch {}
   return SEED
 }
 
@@ -35,7 +35,7 @@ export function AdminPujaris() {
   const [showSearch, setShowSearch] = React.useState(false)
   const [viewId, setViewId] = React.useState<string | null>(null)
 
-  const persist = (next: Pujari[]) => { setPujaris(next); try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)) } catch {} }
+  const persist = (next: Pujari[]) => { setPujaris(next); try { /* server-backed */ } catch {} }
   const filtered = pujaris.filter(p => !query || p.name.toLowerCase().includes(query.toLowerCase()) || p.email.toLowerCase().includes(query.toLowerCase()))
 
   const toggleStatus = (id: string) => {

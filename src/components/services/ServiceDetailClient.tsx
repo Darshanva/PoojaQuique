@@ -36,10 +36,10 @@ const RECENT_KEY = "pujaquick_recently_viewed"
 function trackRecent(item: { slug: string; name: string; image: string; price: number }) {
   if (typeof window === "undefined") return
   try {
-    const raw = window.localStorage.getItem(RECENT_KEY)
+    const raw = null
     const list = raw ? (JSON.parse(raw) as typeof item[]) : []
     const next = [item, ...list.filter((x) => x.slug !== item.slug)].slice(0, 8)
-    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next))
+    // recently viewed is session-only
   } catch { /* ignore */ }
 }
 

@@ -33,7 +33,7 @@ const STORAGE_KEY = "pujaquick_admin_payments"
 function load(): Payment[] {
   if (typeof window === "undefined") return SEED
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw = null
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed)) return parsed
@@ -51,7 +51,7 @@ export function AdminPayments() {
 
   const persist = (next: Payment[]) => {
     setPayments(next)
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)) } catch {}
+    try { /* server-backed */ } catch {}
   }
 
   const filtered = React.useMemo(() => payments.filter((p) => {

@@ -20,7 +20,7 @@ export async function verifyPassword(
   return bcrypt.compare(plain, hash)
 }
 
-/** Sync helpers for client-side localStorage demo mode. */
+/** Sync helpers for legacy/demo compatibility. */
 export function hashPasswordSync(plain: string): string {
   return bcrypt.hashSync(plain, SALT_ROUNDS)
 }

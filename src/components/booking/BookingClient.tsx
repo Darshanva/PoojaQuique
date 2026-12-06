@@ -40,6 +40,7 @@ import {
 } from "@/lib/availability"
 import { matchAvailablePujaris, NO_PUJARI_MESSAGE } from "@/lib/pujari-registry"
 import { SERVICE_CITIES } from "@/lib/locations"
+import { startRazorpayCheckout } from "@/lib/razorpay"
 
 function subscribeNoop() {
   return () => {}
@@ -216,10 +217,6 @@ export function BookingClient({ initialData }: BookingClientProps) {
     })
     // Navigate to customer dashboard after booking
     if (typeof window !== "undefined") {
-      window.sessionStorage.setItem(
-        "pujaquick_last_booking",
-        JSON.stringify({ id: booking.id, amount: booking.amount, ceremony: booking.ceremony })
-      )
       router.push("/dashboard/bookings?booked=1")
     }
   }

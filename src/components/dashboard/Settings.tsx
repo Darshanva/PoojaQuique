@@ -33,7 +33,7 @@ export function Settings() {
 
   const handleSave = () => {
     try {
-      window.localStorage.setItem("pujaquick_preferences", JSON.stringify(prefs))
+      // preferences are session-only until settings API is wired
     } catch {
       /* storage unavailable — preferences still apply for this session */
     }

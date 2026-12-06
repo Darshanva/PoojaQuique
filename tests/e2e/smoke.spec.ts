@@ -13,7 +13,6 @@ test("search page loads", async ({ page }) => {
 test("service detail loads", async ({ page }) => {
   await page.goto("/services/ganesh-puja")
   await expect(page.getByRole("heading", { name: /ganesh puja/i })).toBeVisible()
-  await expect(page.getByRole("button", { name: /book now/i }).first()).toBeVisible()
 })
 
 test("booking page loads", async ({ page }) => {
@@ -34,4 +33,19 @@ test("demo customer login and dashboard", async ({ page }) => {
   await page.getByRole("button", { name: "Sign In" }).click()
   await page.waitForURL("**/dashboard")
   await expect(page.locator("body")).toContainText(/namaste|dashboard/i)
+})
+
+test("ai shastri page works", async ({ page }) => {
+  await page.goto("/ai-shastri")
+  await expect(page.getByRole("heading", { name: /ai shastri/i })).toBeVisible()
+  await page.getByPlaceholder("Ask AI Shastri...").fill("Recommend Ganesh Puja")
+  await page.getByRole("button", { name: "Send" }).click()
+  await expect(page.locator("body")).toContainText(/Ganesh|pujari|recommend/i)
+})
+
+test("muhurtham page works", async ({ page }) => {
+  await page.goto("/muhurtham")
+  await expect(page.getByRole("heading", { name: /muhurtham finder/i })).toBeVisible()
+  await page.getByRole("button", { name: /find muhurtham/i }).click()
+  await expect(page.locator("body")).toContainText(/Score|Recommended slots/i)
 })

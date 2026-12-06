@@ -111,8 +111,7 @@ export async function POST(req: NextRequest) {
     })
   } catch (err) {
     console.error("[api/auth/signup]", err)
-    // Fallback when DATABASE_URL is missing — client should use localStorage path
-    return NextResponse.json(
+        return NextResponse.json(
       {
         success: false,
         error:

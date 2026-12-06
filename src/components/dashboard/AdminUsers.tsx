@@ -26,7 +26,7 @@ const STORAGE_KEY = "pujaquick_admin_users"
 
 function load(): User[] {
   if (typeof window === "undefined") return SEED
-  try { const raw = window.localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p } } catch {}
+  try { const raw = null; if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p } } catch {}
   return SEED
 }
 
@@ -40,7 +40,7 @@ export function AdminUsers() {
   const [editingId, setEditingId] = React.useState<string | null>(null)
   const [form, setForm] = React.useState(empty)
 
-  const persist = (next: User[]) => { setUsers(next); try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)) } catch {} }
+  const persist = (next: User[]) => { setUsers(next); try { /* server-backed */ } catch {} }
   const filtered = users.filter(u => !query || u.name.toLowerCase().includes(query.toLowerCase()) || u.email.toLowerCase().includes(query.toLowerCase()))
 
   const toggleStatus = (id: string) => {

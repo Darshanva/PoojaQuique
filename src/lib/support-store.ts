@@ -1,40 +1,33 @@
 import { create } from "zustand"
-import { persist } from "zustand/middleware"
 
 export type TicketStatus = "open" | "in_progress" | "resolved" | "closed"
 export type TicketPriority = "low" | "medium" | "high"
-export interface Ticket {
-  id: string
-  subject: string
-  category: string
-  message: string
-  status: TicketStatus
-  priority: TicketPriority
-  createdAt: string
-  updatedAt: string
-}
+export interface Ticket { id: string; subject: string; category: string; message: string; status: TicketStatus; priority: TicketPriority; createdAt: string; updatedAt: string }
 
 interface SupportState {
   tickets: Ticket[]
+  hydrated: boolean
+  hydrate: () => Promise<void>
   createTicket: (input: { subject: string; category: string; message: string; priority: TicketPriority }) => Ticket
   updateStatus: (id: string, status: TicketStatus) => void
 }
 
-const seed: Ticket[] = [
-  { id: "t_seed_1", subject: "Reschedule help", category: "Booking", message: "I need help rescheduling my Griha Pravesh booking.", status: "resolved", priority: "medium", createdAt: new Date(Date.now()-86400000*2).toISOString(), updatedAt: new Date(Date.now()-86400000).toISOString() },
-]
-
-export const useSupportStore = create<SupportState>()(
-  persist(
-    (set) => ({
-      tickets: seed,
-      createTicket: (input) => {
-        const t: Ticket = { ...input, id: "t_" + Date.now(), status: "open", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
-        set((s) => ({ tickets: [t, ...s.tickets] }))
-        return t
-      },
-      updateStatus: (id, status) => set((s) => ({ tickets: s.tickets.map((t) => t.id === id ? { ...t, status, updatedAt: new Date().toISOString() } : t) })),
-    }),
-    { name: "pujaquick-support" }
-  )
-)
+export const useSupportStore = create<SupportState>()((set) => ({
+  tickets: [],
+  hydrated: false,
+  hydrate: async () => {
+    try {
+      const res = await fetch('/api/support-tickets', { credentials: 'include', cache: 'no-store' })
+      const data = await res.json() as { tickets?: Array<Record<string, unknown>> }
+      const tickets = (data.tickets || []).map((t) => ({ id: String(t.id), subject: String(t.subject), category: String(t.category), message: String(t.message), status: String(t.status).toLowerCase() as TicketStatus, priority: String(t.priority).toLowerCase() as TicketPriority, createdAt: String(t.createdAt), updatedAt: String(t.updatedAt) }))
+      set({ tickets, hydrated: true })
+    } catch { set({ hydrated: true }) }
+  },
+  createTicket: (input) => {
+    const t: Ticket = { ...input, id: `t_${Date.now()}`, status: "open", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+    set((s) => ({ tickets: [t, ...s.tickets] }))
+    void fetch('/api/support-tickets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ ...input, priority: input.priority.toUpperCase() }) }).catch(() => null)
+    return t
+  },
+  updateStatus: (id, status) => set((s) => ({ tickets: s.tickets.map((t) => t.id === id ? { ...t, status, updatedAt: new Date().toISOString() } : t) })),
+}))
