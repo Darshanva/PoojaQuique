@@ -1,4 +1,4 @@
-import { create } from "zustand"
+﻿import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
 export type BookingStatus = "pending" | "accepted" | "ongoing" | "completed" | "cancelled"
@@ -17,6 +17,8 @@ export interface Booking {
   location?: string
   notes?: string
   createdAt: string
+  refundRequested?: boolean
+  rescheduledFrom?: string
 }
 
 interface BookingsState {
@@ -34,6 +36,8 @@ interface BookingsState {
   }) => Booking
   updateBookingStatus: (id: string, status: BookingStatus) => void
   cancelBooking: (id: string) => void
+  rescheduleBooking: (id: string, date: string, time?: string) => void
+  requestRefund: (id: string) => void
   getForCustomer: (nameOrId: string) => Booking[]
   getForPujari: (nameOrId: string) => Booking[]
   getPendingForPujari: (nameOrId: string) => Booking[]
@@ -51,7 +55,7 @@ const seedBookings: Booking[] = [
     customerId: "u_darshan",
     status: "accepted",
     amount: 3500,
-    location: "At home · Family",
+    location: "At home - Family",
     createdAt: new Date().toISOString(),
   },
   {
@@ -145,6 +149,18 @@ export const useBookingsStore = create<BookingsState>()(
         set((state) => ({
           bookings: state.bookings.map((b) =>
             b.id === id ? { ...b, status: "cancelled" } : b
+          ),
+        })),
+      rescheduleBooking: (id, date, time) =>
+        set((state) => ({
+          bookings: state.bookings.map((b) =>
+            b.id === id ? { ...b, rescheduledFrom: b.date, date, time: time ?? b.time, status: "pending" } : b
+          ),
+        })),
+      requestRefund: (id) =>
+        set((state) => ({
+          bookings: state.bookings.map((b) =>
+            b.id === id ? { ...b, refundRequested: true } : b
           ),
         })),
       getForCustomer: (nameOrId) =>

@@ -1098,27 +1098,56 @@ function PujariMap({
 }: {
   pujaris: typeof mockPujaris
 }) {
+  const router = useRouter()
+  const grouped = React.useMemo(() => {
+    const byLocation: Record<string, typeof mockPujaris> = {}
+    for (const p of pujaris) {
+      const key = p.location
+      if (!byLocation[key]) byLocation[key] = []
+      byLocation[key].push(p)
+    }
+    return Object.entries(byLocation).sort((a, b) => b[1].length - a[1].length)
+  }, [pujaris])
+
   return (
-    <div className="aspect-video rounded-2xl overflow-hidden glass border border-border relative">
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="text-center p-8">
-          <MapPin className="size-16 text-primary/30 mx-auto mb-4" />
-          <h3 className="font-heading text-xl font-semibold text-foreground mb-2">Map View</h3>
-          <p className="text-muted-foreground mb-6">
-            Interactive map showing {pujaris.length} Pujaris near you.
-            Full map integration coming soon with Google Maps.
-          </p>
-          <div className="grid grid-cols-2 gap-4 max-w-md mx-auto text-sm">
-            {pujaris.slice(0, 4).map((p) => (
-              <div key={p.id} className="glass p-3 rounded-xl text-left">
-                <p className="font-medium text-foreground">{p.name}</p>
-                <p className="text-muted-foreground">{p.location}</p>
-                <p className="text-primary text-sm font-semibold">{p.distance}</p>
-              </div>
-            ))}
-          </div>
+    <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 className="font-heading text-xl font-semibold text-foreground">Pujaris by location</h3>
+          <p className="text-sm text-muted-foreground">{pujaris.length} pujari{pujaris.length === 1 ? "" : "s"} across {grouped.length} location{grouped.length === 1 ? "" : "s"}</p>
         </div>
+        <Badge variant="secondary" className="gap-1"><MapPin className="size-3" />Live availability</Badge>
       </div>
+      {grouped.length === 0 ? (
+        <p className="text-sm text-muted-foreground py-8 text-center">No pujaris match the current filters.</p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {grouped.map(([location, items]) => (
+            <div key={location} className="rounded-xl border border-line bg-canvas p-4">
+              <div className="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <p className="font-medium text-foreground flex items-center gap-1.5"><MapPin className="size-4 text-primary" />{location}</p>
+                  <p className="text-xs text-muted-foreground">{items.length} available</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {items.map((p) => (
+                  <div key={p.id} className="flex items-center justify-between gap-2 rounded-lg bg-surface border border-line px-3 py-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">{p.name}</p>
+                      <p className="text-xs text-muted-foreground truncate">{p.distance} · ★ {p.rating} · {p.priceRange}</p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => router.push(`/pujari/${p.id}`)}>View</Button>
+                      <Button size="sm" className="h-7 px-2 text-xs" onClick={() => router.push(`/booking?pujari=${p.id}`)}>Book</Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

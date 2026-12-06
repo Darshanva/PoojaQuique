@@ -31,11 +31,27 @@ const reviews = [
   { name: "Anita Patel", rating: 4, date: "2026-10-28", text: "Beautiful ceremony and professional pujari. Would book again through PujaQuick." },
 ]
 
+const RECENT_KEY = "pujaquick_recently_viewed"
+
+function trackRecent(item: { slug: string; name: string; image: string; price: number }) {
+  if (typeof window === "undefined") return
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY)
+    const list = raw ? (JSON.parse(raw) as typeof item[]) : []
+    const next = [item, ...list.filter((x) => x.slug !== item.slug)].slice(0, 8)
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next))
+  } catch { /* ignore */ }
+}
+
 export function ServiceDetailClient({ slug }: Props) {
   const service = getServiceBySlug(slug)
   const { items, addItem, removeItem } = useWishlistStore()
   const [savedMsg, setSavedMsg] = React.useState<string | null>(null)
   const [activeImage, setActiveImage] = React.useState(0)
+
+  React.useEffect(() => {
+    if (service) trackRecent({ slug: service.slug, name: service.name, image: service.image, price: service.price })
+  }, [service])
 
   if (!service) {
     notFound()

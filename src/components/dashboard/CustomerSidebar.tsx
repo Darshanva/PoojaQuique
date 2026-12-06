@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CalendarDays, Heart, Star, Users, Wallet, Settings as SettingsIcon, Bell, Home, MessageSquare } from "lucide-react"
+import { CalendarDays, Heart, Star, Users, Wallet, Settings as SettingsIcon, Bell, Home, MessageSquare, LifeBuoy, Gift } from "lucide-react"
 import { DashboardSidebar, type DashboardNavItem } from "@/components/dashboard/DashboardSidebar"
 
 const items: DashboardNavItem[] = [
@@ -13,6 +13,8 @@ const items: DashboardNavItem[] = [
   { href: "/dashboard/family", label: "Family Profiles", icon: <Users className="size-4" /> },
   { href: "/dashboard/reviews", label: "Reviews", icon: <Star className="size-4" /> },
   { href: "/dashboard/loyalty", label: "Loyalty", icon: <Star className="size-4" /> },
+  { href: "/dashboard/referrals", label: "Referrals & Offers", icon: <Gift className="size-4" /> },
+  { href: "/dashboard/support", label: "Support", icon: <LifeBuoy className="size-4" /> },
   { href: "/dashboard/settings", label: "Settings", icon: <SettingsIcon className="size-4" /> },
   { href: "/dashboard/notifications", label: "Notifications", icon: <Bell className="size-4" />, badge: "3" },
 ]
