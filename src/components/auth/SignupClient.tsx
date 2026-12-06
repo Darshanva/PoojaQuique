@@ -67,14 +67,19 @@ export function SignupClient() {
   }
 
   const handleEmailSubmit = async () => {
+    setError(null)
+    if (!formData.name.trim()) { setError('Please enter your full name.'); return }
+    if (!formData.email.trim()) { setError('Please enter your email address.'); return }
+    if (formData.password.length < 6) { setError('Password must be at least 6 characters.'); return }
+    if (formData.password !== formData.confirmPassword) { setError('Passwords do not match.'); return }
     if (!formData.email || !formData.password || formData.password !== formData.confirmPassword) return
     if (!termsAccepted) return
     setIsLoading(true)
     const res = await signup({
-      name: formData.name,
-      email: formData.email,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
       password: formData.password,
-      phone: formData.phone,
+      phone: formData.phone.trim() || undefined,
       role: formData.role,
     })
     setIsLoading(false)
