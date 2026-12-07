@@ -75,70 +75,6 @@ interface PujariData {
   }
 }
 
-const mockPujariData: Record<string, PujariData> = {
-  "1": {
-    id: "1",
-    name: "Pandit Rajesh Sharma",
-    image: null,
-    rating: 4.9,
-    reviews: 234,
-    languages: ["Hindi", "English", "Sanskrit"],
-    sects: ["Smarta", "Shaiva"],
-    priceRange: "₹2,100 - ₹5,500",
-    distance: "2.3 km",
-    specialties: ["Ganesh Puja", "Satyanarayan Katha", "Griha Pravesh", "Navagraha Shanti"],
-    experience: "15 years",
-    education: "Shastri, Varanasi",
-    verified: true,
-    trustScore: 96,
-    availableNow: true,
-    nextAvailable: "Today 2:00 PM",
-    location: "Andheri West, Mumbai",
-    phone: "+91 98765 43210",
-    email: "rajesh.sharma@pujaquick.com",
-    about: "Pandit Rajesh Sharma comes from a lineage of Vedic scholars spanning five generations. He completed his Shastri degree from the prestigious Banaras Hindu University, Varanasi, specializing in Karmakanda (ritual procedures) and Jyotish (astrology). With over 15 years of experience conducting ceremonies across Mumbai, he is known for his precise pronunciation, deep understanding of ritual significance, and compassionate approach to guiding families through important life events.",
-    certificates: [
-      { name: "Shastri (Vedic Studies)", issuer: "Banaras Hindu University", year: "2008" },
-      { name: "Karmakanda Certification", issuer: "All India Vedic Academy", year: "2010" },
-      { name: "Jyotish Praveena", issuer: "Bharatiya Vidya Bhavan", year: "2012" },
-      { name: "Background Verification", issuer: "PujaQuick Trust & Safety", year: "2024" },
-      { name: "Police Clearance Certificate", issuer: "Mumbai Police", year: "2024" },
-    ],
-    reviewsList: [
-      { id: 1, name: "Priya Sharma", date: "2024-11-15", rating: 5, service: "Ganesh Puja", text: "Booked a Ganesh Puja for my son's birthday at 6 PM, and Pujari ji arrived by 8:30 PM with all samagri! The ceremony was beautiful, and he explained every mantra's meaning. The Blitz mode is truly magical.", verified: true },
-      { id: 2, name: "Rajesh & Anita Patel", date: "2024-10-28", rating: 5, service: "Wedding Ceremony", text: "Our wedding Pujari was incredible — he guided us through every ritual with such patience and wisdom. The AI matching found someone who spoke Gujarati fluently and knew our community traditions perfectly. Worth every rupee.", verified: true },
-      { id: 3, name: "Dr. Venkatesh Iyer", date: "2024-10-10", rating: 5, service: "Griha Pravesh", text: "Moved into our new home and needed a Griha Pravesh urgently. PujaQuick delivered a verified Pujari within 2.5 hours! He brought all materials, performed the Vastu Puja beautifully, and even blessed our home office. Exceptional service.", verified: true },
-      { id: 4, name: "Meera Krishnan", date: "2024-09-22", rating: 5, service: "Navagraha Shanti", text: "Was skeptical about booking online, but the Trust Score system gave me confidence. My Pujari had 4.9 rating with 200+ reviews. He performed Navagraha Shanti for my father's health — the dedication was palpable. Highly recommend.", verified: true },
-      { id: 5, name: "Amit & Sunita Singh", date: "2024-09-05", rating: 5, service: "Satyanarayan Katha", text: "Booked for our anniversary Satyanarayan Katha. The Pujari arrived early, set up everything, and the katha was so engaging our teenage kids actually listened! Digital invoice, rating, and photos all in the app. Modern meets traditional perfectly.", verified: true },
-    ],
-    services: [
-      { name: "Ganesh Puja", price: 2100, duration: "1.5 hrs", popular: true },
-      { name: "Satyanarayan Katha", price: 4200, duration: "3 hrs", popular: true },
-      { name: "Griha Pravesh", price: 5500, duration: "3 hrs", popular: true },
-      { name: "Navagraha Shanti", price: 6500, duration: "3 hrs", popular: true },
-      { name: "Rudrabhishek", price: 5100, duration: "2.5 hrs", popular: false },
-      { name: "Mundan Ceremony", price: 3100, duration: "1.5 hrs", popular: false },
-      { name: "Namkaran Sanskar", price: 2800, duration: "1.5 hrs", popular: false },
-      { name: "Vastu Shanti", price: 4500, duration: "2.5 hrs", popular: false },
-    ],
-    availability: [
-      { date: "2024-12-15", slots: ["09:00 AM", "11:00 AM", "04:00 PM", "06:00 PM"] },
-      { date: "2024-12-16", slots: ["10:00 AM", "02:00 PM", "05:00 PM"] },
-      { date: "2024-12-17", slots: ["09:30 AM", "12:00 PM", "04:30 PM"] },
-      { date: "2024-12-18", slots: ["08:00 AM", "11:00 AM", "03:00 PM", "06:30 PM"] },
-      { date: "2024-12-19", slots: ["10:00 AM", "01:00 PM", "05:00 PM"] },
-      { date: "2024-12-20", slots: ["09:00 AM", "11:30 AM", "04:00 PM"] },
-    ],
-    trustScoreBreakdown: {
-      verification: 98,
-      ratings: 95,
-      experience: 90,
-      responsiveness: 97,
-      completionRate: 99,
-    },
-  },
-}
-
 export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
   const router = useRouter()
   const [dbPujari, setDbPujari] = React.useState<Record<string, unknown> | null>(null)
@@ -157,7 +93,13 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
     }).catch(() => null)
     return () => { cancelled = true }
   }, [pujariId])
-  const base = mockPujariData[pujariId] || mockPujariData["1"]
+  const base: PujariData = {
+    id: pujariId, name: "", image: null, rating: 0, reviews: 0, languages: [], sects: [],
+    priceRange: "", distance: "", specialties: [], experience: "", education: "",
+    verified: false, trustScore: 0, availableNow: false, nextAvailable: "", location: "",
+    phone: "", email: "", about: "", certificates: [], reviewsList: [], services: [], availability: [],
+    trustScoreBreakdown: { verification: 0, ratings: 0, experience: 0, responsiveness: 0, completionRate: 0 },
+  }
   const serviceRows = (dbPujari?.serviceRows as Array<{ name?: string; fixedPrice?: number | null; minPrice?: number | null; durationMin?: number | null }> | undefined) || []
   const availRows = (dbPujari?.availability as Array<{ dayOfWeek?: number; startTime?: string; isActive?: boolean }> | undefined) || []
   const generatedAvailability = Array.from({ length: 6 }).map((_, i) => {
@@ -179,7 +121,8 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
     availableNow: Boolean(dbPujari.isOnline),
     nextAvailable: dbPujari.isOnline ? "Available now" : "By appointment",
     location: String(dbPujari.city || "India"),
-    about: String(dbPujari.bio || dbPujari.shopName || base.about),
+    about: String(dbPujari.bio || ""),
+    certificates: [], education: "", sects: [], trustScoreBreakdown: { verification: Number(dbPujari.trustScore || 0), ratings: Number(dbPujari.ratingAvg || 0) * 20, experience: Number(dbPujari.trustScore || 0), responsiveness: Number(dbPujari.trustScore || 0), completionRate: Number(dbPujari.trustScore || 0) },
     reviewsList: realReviews,
     services: serviceRows.map((sr) => ({ name: String(sr.name || "Puja"), price: Number(sr.fixedPrice ?? sr.minPrice ?? 0), duration: sr.durationMin ? String(sr.durationMin) + " min" : base.services[0]?.duration || "90 min", popular: false })),
     availability: generatedAvailability,
@@ -190,7 +133,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
   if (!dbLoaded) {
     return <div className="min-h-[40vh] flex items-center justify-center text-sm text-muted-foreground">Loading pujari profile...</div>
   }
-  if (!dbPujari && pujariId !== "1") {
+  if (!dbPujari) {
     return <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3 text-sm text-muted-foreground"><p>Pujari not found.</p><a className="text-primary hover:underline font-medium" href="/search">Find pujaris</a></div>
   }
 
