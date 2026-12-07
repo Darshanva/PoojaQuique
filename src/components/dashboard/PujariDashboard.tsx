@@ -19,8 +19,8 @@ export function PujariDashboard() {
   const router = useRouter()
   const { bookings, updateBookingStatus, getPendingForPujari, getForPujari } = useBookingsStore()
   const [toast, setToast] = React.useState<string | null>(null)
-  const [month, setMonth] = React.useState(11) // Dec
-  const [year, setYear] = React.useState(2026)
+  const [month, setMonth] = React.useState(() => new Date().getMonth())
+  const [year, setYear] = React.useState(() => new Date().getFullYear())
   const [services, setServices] = React.useState<Array<{ id: string; name: string; price: number; bookings: number; rating: number; on: boolean }>>([])
   React.useEffect(() => {
     let cancelled = false

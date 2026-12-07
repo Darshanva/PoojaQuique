@@ -8,50 +8,95 @@ import { Button } from "@/components/ui/button"
 import { CalendarX, CheckCircle, Trash, Clock2 } from "lucide-react"
 
 export { AdminBookings as Bookings }
+
+type BookingStatusKey = "pending" | "accepted" | "ongoing" | "completed" | "cancelled"
+type BookingRow = {
+  id: string
+  userName: string
+  pujariName: string
+  ceremony: string
+  date: string
+  amount: number
+  status: BookingStatusKey
+  createdAt: string
+}
+
+const STATUS_DEFS: Array<{ key: BookingStatusKey; label: string }> = [
+  { key: "pending", label: "Pending" },
+  { key: "accepted", label: "Accepted" },
+  { key: "ongoing", label: "Ongoing" },
+  { key: "completed", label: "Completed" },
+  { key: "cancelled", label: "Cancelled" },
+]
+
+function toRow(b: Record<string, unknown>): BookingRow {
+  const customer = b.customer as { name?: string } | undefined
+  const pujariRel = b.pujari as { user?: { name?: string } } | undefined
+  const service = b.service as { name?: string } | undefined
+  return {
+    id: String(b.id),
+    userName: customer?.name || "Customer",
+    pujariName: pujariRel?.user?.name || "Unassigned",
+    ceremony: service?.name || String(b.notes || "Puja booking"),
+    date: b.scheduledTime ? String(b.scheduledTime).slice(0, 10) : "To be scheduled",
+    amount: Number(b.fare ?? 0),
+    status: String(b.status || "PENDING").toLowerCase() as BookingRow["status"],
+    createdAt: String(b.createdAt || "").slice(0, 10),
+  }
+}
+
 export function AdminBookings() {
-  const [bookings, setBookings] = React.useState<Array<{
-    id: string
-    userName: string
-    pujariName: string
-    ceremony: string
-    date: string
-    amount: number
-    status: "pending" | "accepted" | "on_the_way" | "started" | "completed" | "cancelled"
-    createdAt: string
-  }>>([
-    { id: "1", userName: "Rahul Sharma", pujariName: "Pandit Ravi Sharma", ceremony: "Ganesh Puja", date: "2026-11-25", amount: 5200, status: "completed", createdAt: "2026-11-20" },
-    { id: "2", userName: "Priya Patel", pujariName: "Priya Singh", ceremony: "Wedding Ceremony", date: "2026-12-10", amount: 15000, status: "on_the_way", createdAt: "2026-12-05" },
-    { id: "3", userName: "Amit Singh", pujariName: "Vikram Patel", ceremony: "Housewarming", date: "2026-12-15", amount: 5500, status: "started", createdAt: "2026-12-10" },
-    { id: "4", userName: "Sunita Sharma", pujariName: "Pandit Venkatesh", ceremony: "Lakshmi Puja", date: "2026-11-30", amount: 3800, status: "cancelled", createdAt: "2026-11-25" },
-    { id: "5", userName: "Karan Patel", pujariName: "Pandit Ravi Sharma", ceremony: "Ganesh Puja", date: "2026-12-20", amount: 5200, status: "pending", createdAt: "2026-12-15" },
-    { id: "6", userName: "Pooja Singh", pujariName: "Priya Singh", ceremony: "Mundan Ceremony", date: "2027-01-05", amount: 3100, status: "pending", createdAt: "2026-12-20" },
-  ])
+  const [bookings, setBookings] = React.useState<BookingRow[]>([])
+  const [loading, setLoading] = React.useState(true)
+  const [loadError, setLoadError] = React.useState<string | null>(null)
+  const [statusFilter, setStatusFilter] = React.useState<"all" | BookingStatusKey>("all")
+  const [showFilter, setShowFilter] = React.useState(false)
+  const [busy, setBusy] = React.useState<string | null>(null)
 
-  const statuses = [
-    { key: "pending", label: "Pending", color: "yellow" },
-    { key: "accepted", label: "Accepted", color: "green" },
-    { key: "on_the_way", label: "On The Way", color: "blue" },
-    { key: "started", label: "Started", color: "purple" },
-    { key: "completed", label: "Completed", color: "green" },
-    { key: "cancelled", label: "Cancelled", color: "red" },
-  ]
+  const reload = React.useCallback(async () => {
+    setLoading(true); setLoadError(null)
+    try {
+      const res = await fetch("/api/bookings", { credentials: "include", cache: "no-store" })
+      const data = await res.json().catch(() => null) as { success?: boolean; bookings?: Array<Record<string, unknown>>; error?: string } | null
+      if (!res.ok || !data?.success) { setLoadError(data?.error || "Could not load bookings."); setBookings([]); return }
+      setBookings((data.bookings || []).map(toRow))
+    } catch {
+      setLoadError("Could not load bookings. Please try again.")
+    } finally { setLoading(false) }
+  }, [])
 
-  const handleStatusChange = (id: string, newStatus: "pending" | "accepted" | "on_the_way" | "started" | "completed" | "cancelled") => {
-    setBookings(prev => prev.map(b => b.id === id ? { ...b, status: newStatus } : b))
+  React.useEffect(() => { queueMicrotask(() => { void reload() }) }, [reload])
+
+  const patch = async (id: string, payload: Record<string, unknown>, apply: (b: BookingRow) => BookingRow) => {
+    setBusy(id)
+    const res = await fetch("/api/bookings", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id, ...payload }) }).catch(() => null)
+    setBusy(null)
+    if (!res || !res.ok) { toast.error("Could not update booking."); return }
+    setBookings((prev) => prev.map((b) => (b.id === id ? apply(b) : b)))
+    toast.success("Booking updated.")
   }
 
+  const filtered = statusFilter === "all" ? bookings : bookings.filter((b) => b.status === statusFilter)
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-    >
+    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
       <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <h3 className="font-heading text-xl font-bold">All Bookings</h3>
-          <Button variant="outline" size="sm" onClick={() => toast.info("Showing all bookings. Review each booking via the actions column.")}><CalendarX className="size-4 mr-2" /> Filter</Button>
+          <Button variant="outline" size="sm" onClick={() => setShowFilter((v) => !v)}><CalendarX className="size-4 mr-2" /> Filter</Button>
         </div>
+
+        {showFilter && (
+          <div className="mb-5 flex items-center gap-2">
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | BookingStatusKey)} className="h-10 px-3 rounded-xl border border-line bg-surface text-sm" aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              {STATUS_DEFS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+            </select>
+            <Button variant="outline" size="sm" onClick={() => setStatusFilter("all")}>Clear</Button>
+          </div>
+        )}
+
+        {loadError && <div className="mb-4 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">{loadError}</div>}
 
         <div className="overflow-x-auto">
           <table className="data-table w-full rounded-xl border border-border">
@@ -68,7 +113,9 @@ export function AdminBookings() {
               </tr>
             </thead>
             <tbody>
-              {bookings.map((booking) => (
+              {loading && <tr><td colSpan={8} className="p-8 text-center text-sm text-muted-foreground">Loading bookings...</td></tr>}
+              {!loading && filtered.length === 0 && <tr><td colSpan={8} className="p-8 text-center text-sm text-muted-foreground">No bookings found</td></tr>}
+              {filtered.map((booking) => (
                 <tr key={booking.id} className="border-b border-border hover:bg-primary/5">
                   <td className="font-medium">{booking.userName}</td>
                   <td className="font-medium">{booking.pujariName}</td>
@@ -76,39 +123,25 @@ export function AdminBookings() {
                   <td>{booking.date}</td>
                   <td className="font-medium">₹{booking.amount.toLocaleString("en-IN")}</td>
                   <td>
-                    <span
-                      className={cn("px-2 py-1 rounded text-xs font-medium", "bg-primary/10 text-primary")}
-                    >
+                    <span className={cn("px-2 py-1 rounded text-xs font-medium", "bg-primary/10 text-primary")}>
                       {booking.status}
                     </span>
                   </td>
                   <td className="text-sm text-muted-foreground">{booking.createdAt}</td>
                   <td>
                     <div className="flex gap-2">
-                      {["pending", "accepted", "on_the_way", "started"].includes(booking.status) && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleStatusChange(booking.id, "completed")}
-                        >
+                      {booking.status !== "completed" && booking.status !== "cancelled" && (
+                        <Button variant="ghost" size="sm" disabled={busy === booking.id} onClick={() => void patch(booking.id, { action: "status", status: "COMPLETED" }, (b) => ({ ...b, status: "completed" }))}>
                           <CheckCircle className="size-3" /> Complete
                         </Button>
                       )}
                       {booking.status !== "cancelled" && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleStatusChange(booking.id, "cancelled")}
-                        >
+                        <Button variant="ghost" size="sm" disabled={busy === booking.id} onClick={() => void patch(booking.id, { action: "cancel" }, (b) => ({ ...b, status: "cancelled" }))}>
                           <Trash className="size-3" /> Cancel
                         </Button>
                       )}
-                      {booking.status !== "pending" && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleStatusChange(booking.id, "pending")}
-                        >
+                      {booking.status !== "pending" && booking.status !== "cancelled" && (
+                        <Button variant="ghost" size="sm" disabled={busy === booking.id} onClick={() => void patch(booking.id, { action: "status", status: "PENDING" }, (b) => ({ ...b, status: "pending" }))}>
                           <Clock2 className="size-3" /> Reset
                         </Button>
                       )}
@@ -122,12 +155,10 @@ export function AdminBookings() {
 
         <div className="mt-8 pt-6 border-t border-border">
           <h4 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Status Distribution</h4>
-          <div className="grid grid-cols-6 gap-2">
-            {statuses.map((s) => (
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {STATUS_DEFS.map((s) => (
               <div key={s.key} className="flex items-center gap-2">
-                <span
-                  className={cn("px-2 py-1 rounded text-xs font-medium", "bg-primary/10 text-primary")}
-                >
+                <span className={cn("px-2 py-1 rounded text-xs font-medium", "bg-primary/10 text-primary")}>
                   {s.label}
                 </span>
                 <span className="text-xs font-medium">{bookings.filter(b => b.status === s.key).length}</span>
