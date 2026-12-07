@@ -184,15 +184,15 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
     services: serviceRows.map((sr) => ({ name: String(sr.name || "Puja"), price: Number(sr.fixedPrice ?? sr.minPrice ?? 0), duration: sr.durationMin ? String(sr.durationMin) + " min" : base.services[0]?.duration || "90 min", popular: false })),
     availability: generatedAvailability,
   } : base
+  const [activeTab, setActiveTab] = React.useState("about")
+  const [showBookingModal, setShowBookingModal] = React.useState(false)
+  const [showAllReviews, setShowAllReviews] = React.useState(false)
   if (!dbLoaded) {
     return <div className="min-h-[40vh] flex items-center justify-center text-sm text-muted-foreground">Loading pujari profile...</div>
   }
   if (!dbPujari && pujariId !== "1") {
     return <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3 text-sm text-muted-foreground"><p>Pujari not found.</p><a className="text-primary hover:underline font-medium" href="/search">Find pujaris</a></div>
   }
-  const [activeTab, setActiveTab] = React.useState("about")
-  const [showBookingModal, setShowBookingModal] = React.useState(false)
-  const [showAllReviews, setShowAllReviews] = React.useState(false)
 
   return (
     <div className="min-h-screen">

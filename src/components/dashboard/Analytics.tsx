@@ -28,7 +28,7 @@ export function Analytics() {
     } finally { setLoading(false) }
   }, [])
 
-  React.useEffect(() => { void load() }, [load])
+  React.useEffect(() => { queueMicrotask(() => { void load() }) }, [load])
 
   const monthly = React.useMemo(() => {
     const buckets = new Map<string, { booked: number; revenue: number }>()

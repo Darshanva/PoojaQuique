@@ -26,7 +26,7 @@ export function AdminPujaris() {
     const data = await res.json().catch(() => null) as { pujaris?: Pujari[] } | null
     if (data?.pujaris) setPujaris(data.pujaris)
   }, [])
-  React.useEffect(() => { void reload() }, [reload])
+  React.useEffect(() => { queueMicrotask(() => { void reload() }) }, [reload])
   const persist = (next: Pujari[]) => { setPujaris(next) }
   const filtered = pujaris.filter(p => !query || p.name.toLowerCase().includes(query.toLowerCase()) || p.email.toLowerCase().includes(query.toLowerCase()))
 

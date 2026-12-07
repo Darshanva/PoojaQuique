@@ -2,44 +2,56 @@
 
 import * as React from "react"
 import { Star } from "lucide-react"
+import { useBookingsStore } from "@/lib/bookings-store"
+import { useWalletStore } from "@/lib/wallet-store"
+import { toast } from "@/lib/toast-store"
 
 export function LoyaltyPoints() {
-  const [points] = React.useState(450)
+  const bookings = useBookingsStore((s) => s.bookings)
+  const addFunds = useWalletStore((s) => s.addFunds)
   const [redeemed, setRedeemed] = React.useState(false)
 
+  const completed = bookings.filter((b) => b.status === "completed").length
+  // 100 points per completed ceremony (derived from real bookings)
+  const points = completed * 100
+  const progress = Math.min(100, Math.round((points / 1000) * 100))
+
   const redeem = () => {
+    if (points < 100) { toast.error("You need at least 100 points to redeem."); return }
+    addFunds(100)
     setRedeemed(true)
-    // points redemption → wallet credit (UI level for now)
+    toast.success("₹100 wallet credit added.")
   }
 
   return (
     <div className="max-w-2xl">
       <div className="rounded-2xl border border-line bg-surface p-6 shadow-soft">
         <h1 className="text-[26px] font-extrabold tracking-tight">Loyalty Points</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">Earn and redeem on every puja.</p>
+        <p className="text-[13px] text-muted-foreground mt-1">Earn 100 points for every completed ceremony. Redeem 100 points for ₹100 wallet credit.</p>
 
         <div className="mt-6 flex items-end gap-3">
-          <span className="text-[56px] font-extrabold tracking-tight text-primary leading-none">{points}</span>
-          <span className="text-[13px] text-muted-foreground pb-2">points</span>
+          <span className="text-[56px] font-extrabold tracking-tight text-primary leading-none">{points.toLocaleString("en-IN")}</span>
+          <span className="text-[13px] text-muted-foreground pb-2">points ({completed} completed booking{completed === 1 ? "" : "s"})</span>
         </div>
 
         <div className="mt-4">
           <div className="h-2 bg-muted rounded-full overflow-hidden">
-            <div className="h-full w-[45%] rounded-full bg-primary" />
+            <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1.5">550 pts to Platinum tier</p>
+          <p className="text-[11px] text-muted-foreground mt-1.5">{points >= 1000 ? "Platinum tier achieved" : `${1000 - points} pts to Platinum tier`}</p>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">
           <button
             onClick={redeem}
-            disabled={redeemed}
+            disabled={redeemed || points < 100}
             className="h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-white text-[13px] font-semibold disabled:opacity-50"
           >
-            {redeemed ? "Redeemed ✓" : "Redeem 100 pts"}
+            {redeemed ? "Redeemed" : "Redeem 100 pts"}
           </button>
         </div>
-        {redeemed && <p className="mt-3 text-[12px] text-success font-medium">₹100 wallet credit added.</p>}
+        {redeemed && <p className="mt-3 text-[12px] text-success font-medium">₹100 wallet credit added to your wallet.</p>}
+        {points < 100 && <p className="mt-3 text-[12px] text-muted-foreground">Complete a ceremony to earn your first 100 points.</p>}
       </div>
 
       <div className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-soft">

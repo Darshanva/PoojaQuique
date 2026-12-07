@@ -1,6 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { useBookingsStore } from "@/lib/bookings-store"
+import { useWalletStore } from "@/lib/wallet-store"
+import { useWishlistStore } from "@/lib/wishlist-store"
+import { useNotificationsStore } from "@/lib/notifications-store"
+import { useSupportStore } from "@/lib/support-store"
+import { useChatStore } from "@/lib/chat-store"
 
 export type UserRole = "devotee" | "pujari" | "admin"
 
@@ -103,9 +109,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const logout = React.useCallback(() => {
+    // Clear all per-user client state so the next account never sees prior data
+    try {
+      useBookingsStore.setState({ bookings: [], hydrated: false })
+      useWalletStore.setState({ balance: 0, transactions: [], hydrated: false })
+      useWishlistStore.setState({ items: [], hydrated: false })
+      useNotificationsStore.setState({ items: [], hydrated: false })
+      useSupportStore.setState({ tickets: [], hydrated: false })
+      useChatStore.setState({ conversations: [], messages: [] })
+    } catch { /* stores may not be initialized yet */ }
     setUser(null)
     setStatus("unauthenticated")
-    void fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => null)
+    void fetch("/api/auth/logout", { method: "POST", credentials: "include" })
+      .catch(() => null)
+      .finally(() => {
+        // Full navigation guarantees the dashboard gate unmounts cleanly
+        // (no blank-screen race between gate redirect and router push).
+        if (typeof window !== "undefined") window.location.assign("/auth/login")
+      })
   }, [])
 
   const value = React.useMemo(() => ({ user, status, login, signup, loginWithOtp, logout }), [user, status, login, signup, loginWithOtp, logout])

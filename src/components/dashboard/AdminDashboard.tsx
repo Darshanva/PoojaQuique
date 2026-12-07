@@ -34,12 +34,13 @@ export function AdminDashboard() {
   const payments = adminPayments.slice(0, 5).map((p) => ({ tx: p.transactionId.slice(0, 18), amount: "₹" + Number(p.amount || 0).toLocaleString("en-IN"), type: "Booking", status: p.status === "success" ? "Paid" : p.status === "pending" ? "Pending" : p.status === "refunded" ? "Refunded" : "Failed" }))
   const disputes = bookings.filter((b) => b.refundRequested).slice(0, 5).map((b) => ({ user: b.customerName, amount: "₹" + Number(b.amount || 0).toLocaleString("en-IN"), reason: b.notes || "Refund requested", status: "Open" }))
   const activities = bookings.slice(0, 4).map((b) => ({ title: "Booking " + b.status, detail: b.ceremony + " · " + b.customerName, time: b.date || "", color: "#10B981" }))
+  const [nowTs] = React.useState(() => Date.now())
   const chartBars = React.useMemo(() => {
-    const now = Date.now(); const buckets = [0, 0, 0, 0, 0]
+    const now = nowTs; const buckets = [0, 0, 0, 0, 0]
     for (const b of bookings) { const t = new Date(b.createdAt).getTime(); if (Number.isNaN(t)) continue; const weeksAgo = Math.floor((now - t) / (7 * 86400000)); if (weeksAgo < 0) buckets[4]++; else if (weeksAgo < 5) buckets[4 - weeksAgo]++ }
     const max = Math.max(...buckets, 1)
     return buckets.map((v) => Math.max(4, Math.round((v / max) * 100)))
-  }, [bookings])
+  }, [bookings, nowTs])
   const resolveDispute = async (bookingId: string) => {
     toast.success("Dispute review noted for booking " + bookingId.slice(0, 8) + ". Refund status is managed in Payments.")
   }

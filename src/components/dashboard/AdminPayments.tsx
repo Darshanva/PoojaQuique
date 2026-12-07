@@ -36,7 +36,7 @@ export function AdminPayments() {
     setPayments(rows)
     return rows
   }, [])
-  React.useEffect(() => { void reload() }, [reload])
+  React.useEffect(() => { queueMicrotask(() => { void reload() }) }, [reload])
 
   const filtered = React.useMemo(() => payments.filter((p) => {
     const q = query.toLowerCase()

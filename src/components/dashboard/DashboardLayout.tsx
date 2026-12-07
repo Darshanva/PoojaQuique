@@ -2,9 +2,9 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/AuthProvider"
+import { useNotificationsStore } from "@/lib/notifications-store"
 import { Bell, ArrowLeft, LogOut } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -26,7 +26,7 @@ function initials(name?: string) {
 
 export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
   const { user, logout } = useAuth()
-  const router = useRouter()
+  const unread = useNotificationsStore((s) => s.items.filter((i) => !i.read).length)
 
   const notificationsHref =
     user?.role === "devotee"
@@ -36,8 +36,8 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
         : "/dashboard/admin"
 
   const handleSignOut = () => {
+    // logout() clears state, calls the API, then navigates to /auth/login
     logout()
-    router.push("/")
   }
 
   return (
@@ -79,9 +79,11 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
                 aria-label="Notifications"
               >
                 <Bell className="size-5" />
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-premium text-white text-[10px] font-bold flex items-center justify-center">
-                  3
-                </span>
+                {unread > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-premium text-white text-[10px] font-bold flex items-center justify-center">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
               </Link>
               <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm">
                 {initials(user?.name)}

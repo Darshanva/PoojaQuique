@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useBookingsStore } from "@/lib/bookings-store"
 import { useWalletStore } from "@/lib/wallet-store"
+import { useWishlistStore } from "@/lib/wishlist-store"
 
 function statusPill(status: string) {
   const map: Record<string, string> = {
@@ -37,6 +38,8 @@ export function CustomerDashboard() {
   const addFunds = useWalletStore((s) => s.addFunds)
   const withdrawFunds = useWalletStore((s) => s.withdraw)
   const walletTx = useWalletStore((s) => s.transactions)
+  const [weekAgo] = React.useState(() => new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10))
+  const wishlistCount = useWishlistStore((s) => s.items.length)
   const [toast, setToast] = React.useState<string | null>(null)
 
   const [serviceOpts, setServiceOpts] = React.useState<Array<{ name: string; price: number }>>([])
@@ -141,8 +144,12 @@ export function CustomerDashboard() {
             <span className="w-9 h-9 rounded-lg bg-primary/10 text-primary grid place-items-center">📅</span>
           </div>
           <div className="flex items-center gap-2 mt-3">
-            <span className="pill bg-emerald-50 text-emerald-600">Next: 5 Dec</span>
-            <span className="text-[11px] text-muted-foreground">Satyanarayan Puja</span>
+            {upcoming[0] ? (<>
+              <span className="pill bg-emerald-50 text-emerald-600">Next: {upcoming[0].date}</span>
+              <span className="text-[11px] text-muted-foreground">{upcoming[0].ceremony}</span>
+            </>) : (
+              <span className="text-[11px] text-muted-foreground">No upcoming bookings</span>
+            )}
           </div>
         </div>
         <div className="card p-5">
@@ -154,7 +161,7 @@ export function CustomerDashboard() {
             <span className="w-9 h-9 rounded-lg bg-secondary/10 text-secondary grid place-items-center">💳</span>
           </div>
           <div className="flex items-center gap-1.5 mt-3">
-            <span className="text-[11px] font-semibold text-success">₹1,200</span>
+            <span className="text-[11px] font-semibold text-success">₹{walletTx.filter((t) => t.type === "credit" && t.date >= weekAgo).reduce((s, t) => s + Number(t.amount || 0), 0).toLocaleString("en-IN")}</span>
             <span className="text-[11px] text-muted-foreground">added this week</span>
           </div>
         </div>
@@ -162,27 +169,27 @@ export function CustomerDashboard() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Loyalty points</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">450</p>
+              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">{(myBookings.filter((b) => b.status === "completed").length * 100).toLocaleString("en-IN")}</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-premium/10 text-premium grid place-items-center">⭐</span>
           </div>
           <div className="mt-3">
             <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-              <div className="h-full w-[45%] rounded-full bg-premium" />
+              <div className="h-full rounded-full bg-premium" style={{ width: `${Math.min(100, Math.round((myBookings.filter((b) => b.status === "completed").length * 100) / 10))}%` }} />
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1.5">550 pts to Platinum</p>
+            <p className="text-[11px] text-muted-foreground mt-1.5">{Math.max(0, 1000 - myBookings.filter((b) => b.status === "completed").length * 100)} pts to Platinum</p>
           </div>
         </div>
         <div className="card p-5">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Wishlist</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">05</p>
+              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">{String(wishlistCount).padStart(2, "0")}</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-warning/10 text-warning grid place-items-center">♥</span>
           </div>
           <div className="flex items-center gap-2 mt-3">
-            <span className="text-[11px] text-muted-foreground">3 saved services</span>
+            <span className="text-[11px] text-muted-foreground">{wishlistCount} saved service{wishlistCount === 1 ? "" : "s"}</span>
           </div>
         </div>
       </section>

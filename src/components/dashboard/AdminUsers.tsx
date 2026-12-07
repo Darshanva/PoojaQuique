@@ -29,7 +29,7 @@ export function AdminUsers() {
     const data = await res.json().catch(() => null) as { users?: User[] } | null
     if (data?.users) setUsers(data.users)
   }, [])
-  React.useEffect(() => { void reload() }, [reload])
+  React.useEffect(() => { queueMicrotask(() => { void reload() }) }, [reload])
   const persist = (next: User[]) => { setUsers(next) }
   const filtered = users.filter(u => !query || u.name.toLowerCase().includes(query.toLowerCase()) || u.email.toLowerCase().includes(query.toLowerCase()))
 

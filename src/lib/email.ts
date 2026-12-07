@@ -43,6 +43,24 @@ export async function sendWelcomeEmail(to: string, name: string) {
   })
 }
 
+export async function sendBookingEmail(to: string, opts: { name: string; ceremony: string; statusLabel: string; date?: string; amount?: number }) {
+  const amountText = typeof opts.amount === "number" ? `<p style="margin:4px 0"><strong>Amount:</strong> \u20B9${opts.amount.toLocaleString("en-IN")}</p>` : ""
+  const dateText = opts.date ? `<p style="margin:4px 0"><strong>Date:</strong> ${opts.date}</p>` : ""
+  return sendEmail({
+    to,
+    subject: `PujaQuick booking ${opts.statusLabel.toLowerCase()}: ${opts.ceremony}`,
+    html: `<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>Booking ${opts.statusLabel}</h2><p>Dear ${opts.name || "Devotee"},</p><p>Your booking <strong>${opts.ceremony}</strong> is <strong>${opts.statusLabel}</strong>.</p>${dateText}${amountText}<p><a href="https://pujaquick.vercel.app/dashboard/bookings" style="display:inline-block;padding:10px 16px;background:#5847D6;color:#fff;text-decoration:none;border-radius:8px">View booking</a></p></div>`,
+  })
+}
+
+export async function sendPujariVerificationEmail(to: string, name: string) {
+  return sendEmail({
+    to,
+    subject: "Your PujaQuick pujari account is verified",
+    html: `<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>Your pujari account is verified</h2><p>Dear ${name || "Pujari"},</p><p>An admin has verified your PujaQuick pujari account. You can now appear in search and receive bookings. Set your availability to online from your dashboard to start receiving requests.</p><p><a href="https://pujaquick.vercel.app/dashboard/pujari" style="display:inline-block;padding:10px 16px;background:#5847D6;color:#fff;text-decoration:none;border-radius:8px">Open pujari dashboard</a></p></div>`,
+  })
+}
+
 export async function sendVerificationEmail(to: string, verifyLink: string) {
   return sendEmail({
     to,

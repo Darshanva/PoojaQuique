@@ -116,7 +116,7 @@ export function SignupClient() {
   }
 
   const handleGoogleSignup = async () => {
-    setError("Google sign-in is not configured yet. Please use email signup.")
+    window.location.href = "/api/auth/google?role=" + encodeURIComponent(formData.role)
   }
 
   const handleChange = (field: string, value: string) => {

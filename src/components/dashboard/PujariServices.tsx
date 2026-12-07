@@ -69,7 +69,7 @@ export function PujariServices() {
     } finally { setLoading(false) }
   }, [])
 
-  React.useEffect(() => { void reload() }, [reload])
+  React.useEffect(() => { queueMicrotask(() => { void reload() }) }, [reload])
 
   const flash = (msg: string) => { setNotice(msg); window.setTimeout(() => setNotice(null), 2500) }
 

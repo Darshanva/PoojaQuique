@@ -75,8 +75,18 @@ export function LoginClient() {
   }
 
   const handleGoogleLogin = async () => {
-    setError("Google sign-in is not configured yet. Please sign in with email and password.")
+    window.location.href = "/api/auth/google?role=devotee"
   }
+
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const err = params.get("error")
+    if (!err) return
+    queueMicrotask(() => {
+      if (err === "google_not_configured") setError("Google sign-in is not configured yet. Please sign in with email and password.")
+      else setError("Google sign-in failed. Please try again or use email sign-in.")
+    })
+  }, [])
 
   const renderPhoneTab = () => (
     <form onSubmit={e => { e.preventDefault(); handlePhoneSubmit(); }}>

@@ -3,6 +3,26 @@ import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { BookingStatus } from "@prisma/client"
 import { getSessionUser } from "@/lib/auth-session"
+import { sendBookingEmail } from "@/lib/email"
+
+async function notifyBookingCustomer(bookingId: string, statusLabel: string) {
+  try {
+    const booking = await prisma.booking.findUnique({
+      where: { id: bookingId },
+      include: { customer: { select: { name: true, email: true } }, service: { select: { name: true } } },
+    })
+    if (!booking?.customer?.email) return
+    await sendBookingEmail(booking.customer.email, {
+      name: booking.customer.name,
+      ceremony: booking.service?.name || booking.notes || "Puja booking",
+      statusLabel,
+      date: booking.scheduledTime ? booking.scheduledTime.toISOString().slice(0, 10) : undefined,
+      amount: Number(booking.fare || 0),
+    })
+  } catch (e) {
+    console.error("[bookings] email failed:", e instanceof Error ? e.message.slice(0, 250) : String(e).slice(0, 250))
+  }
+}
 
 const createSchema = z.object({
   customerId: z.string().min(1),
@@ -123,6 +143,7 @@ export async function POST(req: NextRequest) {
       include: { payment: true, service: true },
     })
 
+    await notifyBookingCustomer(booking.id, "Confirmed")
     return NextResponse.json({ success: true, booking }, { status: 201 })
   } catch (err) {
     console.error("[api/bookings POST]", err)
@@ -170,6 +191,7 @@ export async function PATCH(req: NextRequest) {
 
     if (action === "cancel") {
       const booking = await prisma.booking.update({ where: { id }, data: { status: BookingStatus.CANCELLED, notes: [existing.notes, "Cancelled by user"].filter(Boolean).join(" | ") } })
+      await notifyBookingCustomer(id, "Cancelled")
       return NextResponse.json({ success: true, booking })
     }
     if (action === "reschedule") {
@@ -180,10 +202,14 @@ export async function PATCH(req: NextRequest) {
     if (action === "refund") {
       const booking = await prisma.booking.update({ where: { id }, data: { notes: [existing.notes, "Refund requested"].filter(Boolean).join(" | ") } })
       await prisma.payment.updateMany({ where: { bookingId: id }, data: { status: "PENDING" } }).catch(() => null)
+      await notifyBookingCustomer(id, "Refund Requested")
       return NextResponse.json({ success: true, booking, refundRequested: true })
     }
     if (action === "status" && status) {
       const booking = await prisma.booking.update({ where: { id }, data: { status } })
+      if (status === BookingStatus.ACCEPTED) await notifyBookingCustomer(id, "Accepted")
+      else if (status === BookingStatus.CANCELLED) await notifyBookingCustomer(id, "Cancelled")
+      else if (status === BookingStatus.COMPLETED) await notifyBookingCustomer(id, "Completed")
       return NextResponse.json({ success: true, booking })
     }
     return NextResponse.json({ success: false, error: "Invalid action" }, { status: 400 })

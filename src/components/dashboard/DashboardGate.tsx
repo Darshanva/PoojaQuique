@@ -32,13 +32,13 @@ export function DashboardGate({
   }, [status, user, allowedRoles, router])
 
   if (status === "loading") {
-    return <div className="min-h-screen bg-background" aria-hidden="true" />
+    return <div className="min-h-screen bg-background flex items-center justify-center text-sm text-muted-foreground">Loading your dashboard...</div>
   }
   if (status === "unauthenticated" || !user) {
-    return <div className="min-h-screen bg-background" aria-hidden="true" />
+    return <div className="min-h-screen bg-background flex items-center justify-center text-sm text-muted-foreground">Redirecting to sign in...</div>
   }
   if (!allowedRoles.includes(user.role)) {
-    return <div className="min-h-screen bg-background" aria-hidden="true" />
+    return <div className="min-h-screen bg-background flex items-center justify-center text-sm text-muted-foreground">Redirecting to your dashboard...</div>
   }
 
   return <>{children}</>

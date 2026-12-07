@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
+import { sendPujariVerificationEmail } from "@/lib/email"
 
 async function requireAdmin() {
   const session = await getSessionUser()
@@ -44,6 +45,14 @@ export async function PATCH(req: NextRequest) {
     data: { isVerified: parsed.data.isVerified, ...(parsed.data.isVerified ? { acceptingBookings: true } : {}) },
   }).catch(() => null)
   if (!updated) return NextResponse.json({ success: false, error: "Pujari not found" }, { status: 404 })
+  if (parsed.data.isVerified) {
+    const u = await prisma.user.findUnique({ where: { id: updated.userId }, select: { name: true, email: true } }).catch(() => null)
+    if (u?.email) {
+      await sendPujariVerificationEmail(u.email, u.name).catch((e) => {
+        console.error("[admin/pujaris] verification email failed:", e instanceof Error ? e.message.slice(0, 250) : String(e).slice(0, 250))
+      })
+    }
+  }
   return NextResponse.json({ success: true, pujari: { id: updated.id, isVerified: updated.isVerified } })
 }
 
