@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   const { subject, category, message, priority } = parsed.data
   const id = `t_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
   await prisma.$executeRawUnsafe(
-    `INSERT INTO "SupportTicket" ("id","userId","subject","category","message","status","priority","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,'OPEN',$6,NOW(),NOW())`,
+    `INSERT INTO "SupportTicket" ("id","userId","subject","category","message","status","priority","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,'OPEN'::"TicketStatus",$6::"TicketPriority",NOW(),NOW())`,
     id, session.id, subject, category, message, priority
   )
   const rows = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(`SELECT * FROM "SupportTicket" WHERE "id" = $1 LIMIT 1`, id)
