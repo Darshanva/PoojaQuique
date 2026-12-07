@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma"
 import { hashPassword } from "@/lib/password"
 import { Role } from "@prisma/client"
 import { setSessionCookie } from "@/lib/auth-session"
-import { sendWelcomeEmail } from "@/lib/email"
+import { sendWelcomeEmail, sendEmailVerificationEmail } from "@/lib/email"
+import { makeAuthToken } from "@/lib/auth-tokens"
 
 const bodySchema = z.object({
   name: z.string().min(2).max(120),
@@ -125,11 +126,26 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    // Welcome email (non-blocking for signup success)
+    // Welcome + verification emails (awaited; failures logged honestly,
+    // account creation itself does not fail because of email delivery)
+    let welcomeSent = false
+    let verificationSent = false
     if (emailNorm) {
-      sendWelcomeEmail(emailNorm, name.trim()).catch((e) => {
+      try {
+        await sendWelcomeEmail(emailNorm, name.trim())
+        welcomeSent = true
+      } catch (e) {
         console.error("[auth] welcome email failed:", e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300))
-      })
+      }
+      try {
+        const token = makeAuthToken({ uid: user.id, email: emailNorm, purp: "verify", ttlMs: 1000 * 60 * 60 * 24 })
+        const link = `${req.nextUrl.origin}/api/auth/verify-email?token=${encodeURIComponent(token)}`
+        await sendEmailVerificationEmail(emailNorm, link)
+        verificationSent = true
+        await prisma.user.update({ where: { id: user.id }, data: { verificationSentAt: new Date() } }).catch(() => null)
+      } catch (e) {
+        console.error("[auth] verification email failed:", e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300))
+      }
     }
 
     const sessionUser = publicUser(user)
@@ -137,6 +153,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       user: sessionUser,
+      email: { welcomeSent, verificationSent },
     })
   } catch (err) {
     console.error("[api/auth/signup]", err)

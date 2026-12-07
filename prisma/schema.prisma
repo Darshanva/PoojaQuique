@@ -63,6 +63,7 @@ model User {
   passwordHash String?
   image        String?
   emailVerifiedAt DateTime?
+  verificationSentAt DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

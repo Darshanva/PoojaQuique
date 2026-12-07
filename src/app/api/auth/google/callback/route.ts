@@ -44,6 +44,7 @@ export async function GET(req: NextRequest) {
         email,
         image: info?.picture || null,
         role: isPujari ? Role.PUJARI : Role.CUSTOMER,
+        emailVerifiedAt: new Date(),
         // Google-authenticated accounts have no local password
         passwordHash: null,
         ...(isPujari ? { pujariProfile: { create: { shopName: name, isVerified: false, trustScore: 0, isOnline: false, acceptingBookings: false } } } : {}),

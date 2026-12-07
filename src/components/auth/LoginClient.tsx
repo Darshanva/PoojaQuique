@@ -61,17 +61,32 @@ export function LoginClient() {
     window.location.href = dashboardPathForRole(res.user.role)
   }
 
+  const [needsVerification, setNeedsVerification] = React.useState(false)
   const handleEmailSubmit = async () => {
     if (!email || !password) return
     setError(null)
+    setNeedsVerification(false)
     setIsLoading(true)
     const res = await login(email, password)
     setIsLoading(false)
     if (!res.ok || !res.user) {
       setError(res.error || "Login failed. Please try again.")
+      if (res.needsVerification) setNeedsVerification(true)
       return
     }
     window.location.href = dashboardPathForRole(res.user.role)
+  }
+
+  const resendVerification = async () => {
+    setError(null)
+    try {
+      const res = await fetch("/api/auth/resend-verification", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim() }) })
+      const data = await res.json().catch(() => null) as { success?: boolean; message?: string; error?: string } | null
+      if (res.ok && data?.success) setError(data.message || "Verification email sent. Please check your inbox.")
+      else setError(data?.error || "Verification email could not be sent. Please try again later.")
+    } catch {
+      setError("Verification email could not be sent. Please try again later.")
+    }
   }
 
   const handleGoogleLogin = async () => {
@@ -274,7 +289,10 @@ export function LoginClient() {
 
         {error && (
           <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-            {error}
+            <p>{error}</p>
+            {needsVerification && (
+              <button type="button" onClick={() => void resendVerification()} className="mt-1 font-semibold underline">Resend verification email</button>
+            )}
           </div>
         )}
 

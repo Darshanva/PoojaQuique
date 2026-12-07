@@ -75,6 +75,15 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // Email verification gate: only when a verification email was actually sent
+    // (accounts created while email was unavailable are not locked out).
+    if (!user.emailVerifiedAt && user.verificationSentAt) {
+      return NextResponse.json(
+        { success: false, needsVerification: true, error: "Please verify your email first. Check your inbox for the verification link, or resend it below." },
+        { status: 403 }
+      )
+    }
+
     const sessionUser = publicUser(user)
     await setSessionCookie({ id: sessionUser.id, name: sessionUser.name, email: sessionUser.email, phone: sessionUser.phone, role: sessionUser.role as "devotee" | "pujari" | "admin" })
     return NextResponse.json({

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
+import { sendEmail } from "@/lib/email"
 
 const createSchema = z.object({
   subject: z.string().min(2),
@@ -36,5 +37,12 @@ export async function POST(req: NextRequest) {
     id, session.id, subject, category, message, priority
   )
   const rows = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(`SELECT * FROM "SupportTicket" WHERE "id" = $1 LIMIT 1`, id)
+  if (session.email) {
+    await sendEmail({
+      to: session.email,
+      subject: `PujaQuick support ticket received: ${subject}`,
+      html: `<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>We received your support ticket</h2><p><strong>Subject:</strong> ${subject}</p><p><strong>Category:</strong> ${category}</p><p>Our team will respond shortly. Ticket reference: ${id}</p></div>`,
+    }).catch((e) => console.error("[support] confirmation email failed:", e instanceof Error ? e.message.slice(0, 250) : String(e).slice(0, 250)))
+  }
   return NextResponse.json({ success: true, ticket: rows[0] ?? { id, subject, category, message, priority, status: "OPEN" } }, { status: 201 })
 }

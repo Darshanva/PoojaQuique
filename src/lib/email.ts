@@ -1,6 +1,9 @@
 const BREVO_API_KEY = process.env.BREVO_API_KEY
-const BREVO_SENDER_EMAIL = process.env.BREVO_SENDER_EMAIL || "no-reply@pujaquick.com"
-const BREVO_SENDER_NAME = process.env.BREVO_SENDER_NAME || "PujaQuick"
+const RAW_SENDER = process.env.BREVO_SENDER_EMAIL || "no-reply@pujaquick.com"
+// Accept "Name <email@example.com>" or plain "<email@example.com>" / "email@example.com"
+const SENDER_MATCH = RAW_SENDER.match(/^\s*(?:([^<]+?)\s*)?<([^>]+)>\s*$/) || RAW_SENDER.match(/^\s*([\w.+-]+@[\w.-]+\.[\w]+)\s*$/)
+const BREVO_SENDER_EMAIL = SENDER_MATCH ? (SENDER_MATCH[2] || SENDER_MATCH[1]).trim() : RAW_SENDER.trim()
+const BREVO_SENDER_NAME = (SENDER_MATCH && SENDER_MATCH[2] ? SENDER_MATCH[1]?.trim().replace(/^"|"$/g, "") : "") || process.env.BREVO_SENDER_NAME || "PujaQuick"
 
 interface SendEmailInput {
   to: string
@@ -58,6 +61,14 @@ export async function sendPujariVerificationEmail(to: string, name: string) {
     to,
     subject: "Your PujaQuick pujari account is verified",
     html: `<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>Your pujari account is verified</h2><p>Dear ${name || "Pujari"},</p><p>An admin has verified your PujaQuick pujari account. You can now appear in search and receive bookings. Set your availability to online from your dashboard to start receiving requests.</p><p><a href="https://pujaquick.vercel.app/dashboard/pujari" style="display:inline-block;padding:10px 16px;background:#5847D6;color:#fff;text-decoration:none;border-radius:8px">Open pujari dashboard</a></p></div>`,
+  })
+}
+
+export async function sendEmailVerificationEmail(to: string, verifyLink: string) {
+  return sendEmail({
+    to,
+    subject: "Verify your PujaQuick email",
+    html: `<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>Verify your email</h2><p>Welcome to PujaQuick. Please verify your email to activate your account.</p><p><a href="${verifyLink}" style="display:inline-block;padding:10px 16px;background:#5847D6;color:#fff;text-decoration:none;border-radius:8px">Verify email</a></p><p>This link expires in 24 hours. If the button doesn't work, open this link:</p><p>${verifyLink}</p><p>If you didn't create this account, you can ignore this email.</p></div>`,
   })
 }
 

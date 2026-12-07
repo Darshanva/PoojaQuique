@@ -35,6 +35,8 @@ interface AuthResult {
   ok: boolean
   error?: string
   user?: AuthUser
+  needsVerification?: boolean
+  email?: { welcomeSent: boolean; verificationSent: boolean }
 }
 
 interface AuthContextValue {
@@ -77,13 +79,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = React.useCallback(async (identifier: string, password: string): Promise<AuthResult> => {
     try {
       const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ identifier, password }) })
-      const data = (await res.json()) as { success?: boolean; user?: AuthUser; error?: string }
+      const data = (await res.json()) as { success?: boolean; user?: AuthUser; error?: string; needsVerification?: boolean }
       if (res.ok && data.success && data.user) {
         setUser(data.user)
         setStatus("authenticated")
         return { ok: true, user: data.user }
       }
-      return { ok: false, error: typeof data.error === "string" ? data.error : "Login failed." }
+      return { ok: false, error: typeof data.error === "string" ? data.error : "Login failed.", needsVerification: Boolean(data.needsVerification) }
     } catch {
       return { ok: false, error: "Login failed. Please try again." }
     }
@@ -92,11 +94,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signup = React.useCallback(async (input: SignupInput): Promise<AuthResult> => {
     try {
       const res = await fetch("/api/auth/signup", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(input) })
-      const data = (await res.json()) as { success?: boolean; user?: AuthUser; error?: string }
+      const data = (await res.json()) as { success?: boolean; user?: AuthUser; error?: string; email?: { welcomeSent: boolean; verificationSent: boolean } }
       if (res.ok && data.success && data.user) {
         setUser(data.user)
         setStatus("authenticated")
-        return { ok: true, user: data.user }
+        return { ok: true, user: data.user, email: data.email }
       }
       return { ok: false, error: typeof data.error === "string" ? data.error : "Signup failed." }
     } catch {
