@@ -116,15 +116,7 @@ export function SignupClient() {
   }
 
   const handleGoogleSignup = async () => {
-    setIsLoading(true)
-    const res = await signup({
-      name: "Google User",
-      email: "google_user@pujaquick.com",
-      password: "google-oauth-mock",
-      role: "devotee",
-    })
-    setIsLoading(false)
-    if (res.ok && res.user) window.location.href = dashboardPathForRole(res.user.role)
+    setError("Google sign-in is not configured yet. Please use email signup.")
   }
 
   const handleChange = (field: string, value: string) => {

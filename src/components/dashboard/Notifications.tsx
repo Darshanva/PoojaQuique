@@ -71,7 +71,7 @@ export function NotificationsPanel() {
         ))}
       </div>
 
-      <p className="text-center text-[11px] text-muted-foreground py-8">{items.length === 0 ? "You're all caught up." : "Notifications are stored on this device for demo mode."}</p>
+      <p className="text-center text-[11px] text-muted-foreground py-8">{items.length === 0 ? "You're all caught up." : "Notifications are stored in your account."}</p>
     </div>
   )
 }

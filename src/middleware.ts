@@ -30,7 +30,7 @@ export function middleware(req: NextRequest) {
   const isAuthed = !!role
 
   const isProtected = PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))
-  // If no server session cookie, allow through; client-side DashboardGate handles demo/local sessions.
+  // If no server session cookie, allow through; client-side DashboardGate handles session state.
   if (isProtected && !isAuthed) {
     return NextResponse.next()
   }

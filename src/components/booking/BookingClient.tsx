@@ -77,7 +77,7 @@ function futureMuhurtha() {
     return { date: d.toISOString().slice(0, 10), time: sp.time, nakshatra: sp.nakshatra, quality: sp.quality }
   })
 }
-const mockMuhurtha = futureMuhurtha()
+const upcomingMuhurtha = futureMuhurtha()
 
 const ADDON_OPTIONS = [
   { id: "homam", name: "Homam (Fire Ritual)", description: "Traditional fire ceremony with Vedic mantras", price: 3500, duration: "+1 hour" },
@@ -459,7 +459,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
 
                     <TabsContent value="muhurtha" className="mt-4">
                       <div className="space-y-3">
-                        {mockMuhurtha.map((m, index) => (
+                        {upcomingMuhurtha.map((m, index) => (
                           <motion.button
                             key={m.date}
                             onClick={() => {
