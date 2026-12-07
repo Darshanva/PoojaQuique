@@ -18,6 +18,11 @@ export interface SignupInput {
   password: string
   phone?: string
   role: UserRole
+  city?: string
+  languages?: string[]
+  experienceYrs?: number
+  specialities?: string[]
+  documents?: string[]
 }
 
 interface AuthResult {

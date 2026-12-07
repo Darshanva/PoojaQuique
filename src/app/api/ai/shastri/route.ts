@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { matchAvailablePujaris } from "@/lib/pujari-registry"
+import { prisma } from "@/lib/prisma"
 import { computeMuhurtham } from "@/lib/muhurtham"
 
 const schema = z.object({
@@ -12,7 +12,34 @@ const schema = z.object({
   }).optional(),
 })
 
-function reply(message: string, ctx?: { city?: string; language?: string; budget?: number }) {
+type Ctx = { city?: string; language?: string; budget?: number }
+
+async function findRealPujaris(service?: string, ctx?: Ctx, instantOnly?: boolean) {
+  const rows = await prisma.pujari.findMany({
+    where: {
+      isVerified: true,
+      acceptingBookings: true,
+      ...(instantOnly ? { isOnline: true, emergencyAvailable: true } : {}),
+      ...(ctx?.city ? { city: { equals: ctx.city, mode: "insensitive" } } : {}),
+    },
+    include: {
+      user: { select: { name: true } },
+      services: { where: { isActive: true }, select: { name: true, pricingMode: true, fixedPrice: true, minPrice: true, maxPrice: true } },
+    },
+    take: 20,
+  }).catch(() => [])
+  return rows.filter((p) => {
+    const serviceOk = !service || p.services.some((s) => s.name.toLowerCase() === service.toLowerCase())
+    const langOk = !ctx?.language || p.languages.some((l) => l.toLowerCase() === ctx.language!.toLowerCase())
+    const budgetOk = ctx?.budget == null || p.services.some((s) => {
+      const lo = s.fixedPrice ?? s.minPrice ?? 0
+      return lo <= ctx.budget!
+    })
+    return serviceOk && langOk && budgetOk
+  })
+}
+
+async function reply(message: string, ctx?: Ctx) {
   const m = message.toLowerCase()
   const city = ctx?.city
 
@@ -26,11 +53,16 @@ function reply(message: string, ctx?: { city?: string; language?: string; budget
 
   const service = m.includes("ganesh") ? "Ganesh Puja" : m.includes("lakshmi") ? "Lakshmi Puja" : m.includes("satyanarayan") ? "Satyanarayan Katha" : m.includes("griha") ? "Griha Pravesh" : undefined
   if (m.includes("book") || m.includes("recommend") || m.includes("pujari") || service) {
-    const matches = matchAvailablePujaris(service, { city, language: ctx?.language, maxBudget: ctx?.budget, instantOnly: m.includes("now") || m.includes("urgent") || m.includes("emergency") })
+    const matches = await findRealPujaris(service, ctx, m.includes("now") || m.includes("urgent") || m.includes("emergency"))
     if (matches.length === 0) {
       return { intent: "recommendation", text: `I couldn't find an available pujari right now${service ? ` for ${service}` : ""}${city ? ` in ${city}` : ""}. Try changing date/city/budget or request a custom quote.`, matches: [] }
     }
-    return { intent: "recommendation", text: `Recommended pujari${matches.length > 1 ? "s" : ""}${service ? ` for ${service}` : ""}: ` + matches.map((p) => `${p.name} (★${p.rating}, ${p.distance}, ${p.pricingMode === "FIXED" ? `₹${p.fixedPrice}` : `₹${p.minPrice}-₹${p.maxPrice}`})`).join("; "), matches }
+    const fmt = matches.map((p) => {
+      const svc = p.services.find((s) => !service || s.name.toLowerCase() === service.toLowerCase()) || p.services[0]
+      const price = svc ? (svc.pricingMode === "FIXED" ? `Rs.${svc.fixedPrice ?? 0}` : `Rs.${svc.minPrice ?? 0}-${svc.maxPrice ?? 0}`) : "Price on request"
+      return `${p.user?.name || "Pujari"} (rating ${p.ratingAvg}, ${p.city || "India"}, ${price})`
+    })
+    return { intent: "recommendation", text: `Recommended pujari${matches.length > 1 ? "s" : ""}${service ? ` for ${service}` : ""}: ` + fmt.join("; "), matches: matches.map((p) => ({ id: p.id, name: p.user?.name || "Pujari" })) }
   }
 
   if (m.includes("refund") || m.includes("cancel") || m.includes("reschedule")) {
@@ -44,6 +76,6 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ success: false, error: parsed.error.flatten() }, { status: 400 })
-  const result = reply(parsed.data.message, parsed.data.context)
+  const result = await reply(parsed.data.message, parsed.data.context)
   return NextResponse.json({ success: true, ...result })
 }

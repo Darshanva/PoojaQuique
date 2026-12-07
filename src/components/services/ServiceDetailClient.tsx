@@ -20,16 +20,11 @@ import {
   Sparkles,
   Phone,
 } from "lucide-react"
-import { getServiceBySlug, getRelatedServices } from "@/lib/services-catalog"
+import { SERVICES_CATALOG, getRelatedServices, type CatalogService } from "@/lib/services-catalog"
 import { useWishlistStore } from "@/lib/wishlist-store"
 
 interface Props { slug: string }
 
-const reviews = [
-  { name: "Sunita Sharma", rating: 5, date: "2026-11-20", text: "The pujari was punctual, explained every mantra, and the ceremony felt truly divine. Highly recommended." },
-  { name: "Rahul Verma", rating: 5, date: "2026-11-12", text: "Very smooth booking and authentic ritual. Everything was arranged as promised." },
-  { name: "Anita Patel", rating: 4, date: "2026-10-28", text: "Beautiful ceremony and professional pujari. Would book again through PujaQuick." },
-]
 
 const RECENT_KEY = "pujaquick_recently_viewed"
 
@@ -44,7 +39,25 @@ function trackRecent(item: { slug: string; name: string; image: string; price: n
 }
 
 export function ServiceDetailClient({ slug }: Props) {
-  const service = getServiceBySlug(slug)
+  const [service, setService] = React.useState<CatalogService | null | undefined>(undefined)
+  const [reviews, setReviews] = React.useState<Array<{ name: string; rating: number; date: string; text: string }>>([])
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/services", { cache: "no-store" }).then(async (r) => r.json()).then((d: { services?: Array<Record<string, unknown>> }) => {
+      if (cancelled) return
+      const row = (d.services || []).find((x) => String(x.slug) === slug)
+      if (!row) { setService(null); return }
+      const ed = SERVICES_CATALOG.find((x) => x.slug === slug)
+      const base: CatalogService = ed ? { ...ed } : { id: slug, slug, name: String(row.name || slug), shortName: String(row.name || slug), category: "ceremonies", categoryLabel: String(row.category || "Ceremony"), duration: String(row.durationMin || 90) + " min", price: Number(row.basePrice || 0), popular: Boolean(row.popular), description: String(row.description || ""), significance: String(row.description || ""), image: String(row.imageUrl || ""), gallery: row.imageUrl ? [String(row.imageUrl)] : [], benefits: [], itemsRequired: [], ritualSteps: [], inclusions: [], rating: 0, reviewCount: 0 }
+      setService({ ...base, id: String(row.id || slug), slug, name: String(row.name || base.name), price: Number(row.basePrice ?? base.price), duration: row.durationMin ? String(row.durationMin) + " min" : base.duration, description: String(row.description || base.description), image: String(row.imageUrl || base.image), gallery: row.imageUrl ? [String(row.imageUrl)] : base.gallery, popular: Boolean(row.popular), categoryLabel: String(row.category || base.categoryLabel) })
+    }).catch(() => { if (!cancelled) setService(null) })
+    fetch("/api/reviews", { cache: "no-store" }).then(async (r) => r.json()).then((d: { reviews?: Array<Record<string, unknown>> }) => {
+      if (cancelled || !Array.isArray(d.reviews)) return
+      setReviews(d.reviews.map((r) => ({ name: String((r.user as { name?: string } | undefined)?.name || "Devotee"), rating: Number(r.rating || 5), date: String(r.createdAt || "").slice(0, 10), text: String(r.comment || "") })).filter((r) => r.text))
+    }).catch(() => null)
+    return () => { cancelled = true }
+  }, [slug])
+  const avgRating = reviews.length ? Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length) * 10) / 10 : 0
   const { items, addItem, removeItem } = useWishlistStore()
   const [savedMsg, setSavedMsg] = React.useState<string | null>(null)
   const [activeImage, setActiveImage] = React.useState(0)
@@ -53,6 +66,9 @@ export function ServiceDetailClient({ slug }: Props) {
     if (service) trackRecent({ slug: service.slug, name: service.name, image: service.image, price: service.price })
   }, [service])
 
+  if (service === undefined) {
+    return <div className="min-h-[40vh] flex items-center justify-center text-sm text-muted-foreground">Loading service...</div>
+  }
   if (!service) {
     notFound()
   }
@@ -88,7 +104,7 @@ export function ServiceDetailClient({ slug }: Props) {
             <p className="text-white/90 max-w-2xl text-sm sm:text-base">{service.description}</p>
             <div className="flex flex-wrap items-center gap-4 mt-4 text-white/90 text-sm">
               <span className="flex items-center gap-1.5"><Clock className="size-4" />{service.duration}</span>
-              <span className="flex items-center gap-1.5"><Star className="size-4 fill-warning text-warning" />{service.rating} ({service.reviewCount} reviews)</span>
+              <span className="flex items-center gap-1.5"><Star className="size-4 fill-warning text-warning" />{avgRating || service.rating} ({reviews.length || service.reviewCount} reviews)</span>
               <span className="flex items-center gap-1.5"><Shield className="size-4" />Verified Pujaris</span>
             </div>
           </div>
@@ -160,7 +176,7 @@ export function ServiceDetailClient({ slug }: Props) {
             <Card className="p-6 border-border">
               <div className="flex items-center justify-between gap-4 mb-4">
                 <h2 className="font-heading text-2xl font-bold">Reviews</h2>
-                <div className="flex items-center gap-1 text-sm"><Star className="size-4 fill-warning text-warning" /><span className="font-semibold">{service.rating}</span><span className="text-muted-foreground">({service.reviewCount})</span></div>
+                <div className="flex items-center gap-1 text-sm"><Star className="size-4 fill-warning text-warning" /><span className="font-semibold">{avgRating || service.rating}</span><span className="text-muted-foreground">({reviews.length || service.reviewCount})</span></div>
               </div>
               <div className="space-y-4">
                 {reviews.map((r) => (

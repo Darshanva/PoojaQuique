@@ -21,23 +21,22 @@ export function PujariDashboard() {
   const [toast, setToast] = React.useState<string | null>(null)
   const [month, setMonth] = React.useState(11) // Dec
   const [year, setYear] = React.useState(2026)
-  const [services, setServices] = React.useState([
-    { name: "Satyanarayan Puja", price: 3500, bookings: 42, rating: 4.9, on: true },
-    { name: "Lakshmi Puja", price: 2800, bookings: 31, rating: 4.8, on: true },
-    { name: "Griha Pravesh", price: 4200, bookings: 18, rating: 4.9, on: true },
-    { name: "Navgraha Shanti", price: 5500, bookings: 9, rating: 4.7, on: false },
-  ])
+  const [services, setServices] = React.useState<Array<{ id: string; name: string; price: number; bookings: number; rating: number; on: boolean }>>([])
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/pujari/services", { credentials: "include", cache: "no-store" }).then(async (r) => r.json()).then((d: { services?: Array<Record<string, unknown>>; ratingAvg?: number }) => {
+      if (cancelled || !Array.isArray(d.services)) return
+      setServices(d.services.map((x) => ({ id: String(x.id), name: String(x.name || ""), price: Number(x.fixedPrice ?? x.minPrice ?? 0), bookings: Number(x.bookings || 0), rating: Number(d.ratingAvg || 0), on: Boolean(x.isActive) })))
+    }).catch(() => null)
+    return () => { cancelled = true }
+  }, [])
 
-  const displayName = user?.name || "Shri Sharma Ji"
-  const pending = getPendingForPujari(displayName).length
-    ? getPendingForPujari(displayName)
-    : bookings.filter((b) => b.pujari.includes("Sharma") && b.status === "pending")
-  const myBookings = getForPujari(displayName).length
-    ? getForPujari(displayName)
-    : bookings.filter((b) => b.pujari.includes("Sharma"))
+  const displayName = user?.name || "Pujari"
+  const myBookings = bookings
+  const pending = myBookings.filter((b) => b.status === "pending")
   const earningsThisMonth = myBookings
     .filter((b) => b.status === "accepted" || b.status === "completed")
-    .reduce((s, b) => s + b.amount, 0) || 45500
+    .reduce((s, b) => s + b.amount, 0)
 
   React.useEffect(() => {
     const close = () => {
@@ -60,8 +59,8 @@ export function PujariDashboard() {
 
   const firstDay = new Date(year, month, 1).getDay()
   const daysInMonth = new Date(year, month + 1, 0).getDate()
-  const bookedDays = [5, 9, 12, 18, 24]
-  const today = 3
+  const bookedDays = myBookings.filter((b) => b.date && new Date(b.date + "T00:00:00").getMonth() === month && new Date(b.date + "T00:00:00").getFullYear() === year).map((b) => new Date(b.date + "T00:00:00").getDate())
+  const today = new Date().getDate()
 
   const calCells: React.ReactNode[] = []
   for (let i = 0; i < firstDay; i++) {
@@ -199,11 +198,11 @@ export function PujariDashboard() {
         <div className="card p-5">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-[15px] font-bold">Earnings</h2>
-            <span className="pill bg-emerald-50 text-emerald-600">+12.4%</span>
+            <span className="pill bg-emerald-50 text-emerald-600">{myBookings.filter((b) => b.status === "completed").length} completed</span>
           </div>
           <p className="text-[11px] font-semibold text-muted-foreground">Available for payout</p>
           <p className="text-[30px] font-extrabold tracking-tight leading-none mt-1">
-            ₹12,500<span className="text-[14px] text-muted-foreground font-semibold">.00</span>
+            ₹{earningsThisMonth.toLocaleString("en-IN")}<span className="text-[14px] text-muted-foreground font-semibold">.00</span>
           </p>
           <div className="h-32 flex items-end gap-1.5 mt-5">
             {[58, 82, 66, 100].map((h, i) => (
@@ -221,7 +220,7 @@ export function PujariDashboard() {
             <span>W4</span>
           </div>
           <button onClick={() => { router.push("/dashboard/pujari/payouts") }} className="mt-4 w-full h-10 rounded-xl bg-primary hover:bg-primary-hover text-white text-[12.5px] font-semibold">Request payout</button>
-          <p className="text-[10.5px] text-muted-foreground text-center mt-2">Last payout ₹8,200 · 1 Dec</p>
+          <p className="text-[10.5px] text-muted-foreground text-center mt-2">Completed/accepted bookings total shown above</p>
         </div>
       </section>
 
@@ -301,9 +300,13 @@ export function PujariDashboard() {
                     <td className="px-3 py-3.5">{s.rating} ★</td>
                     <td className="px-5 py-3.5 text-right">
                       <button
-                        onClick={() =>
-                          setServices((prev) => prev.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))
-                        }
+                        onClick={async () => {
+                          const svc = services[i]; if (!svc) return
+                          const next = !svc.on
+                          setServices((prev) => prev.map((x, j) => (j === i ? { ...x, on: next } : x)))
+                          const res = await fetch("/api/pujari/services", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id: svc.id, isActive: next }) }).catch(() => null)
+                          if (!res || !res.ok) { setServices((prev) => prev.map((x, j) => (j === i ? { ...x, on: svc.on } : x))); setToast("Could not update service. Please try again."); window.setTimeout(() => setToast(null), 3000) }
+                        }}
                         className={`w-9 h-5 rounded-full relative transition ${s.on ? "bg-success" : "bg-muted"}`}
                       >
                         <span

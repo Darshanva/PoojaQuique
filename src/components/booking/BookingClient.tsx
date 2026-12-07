@@ -38,7 +38,7 @@ import {
   getAvailabilitySnapshot,
   getServerAvailabilitySnapshot,
 } from "@/lib/availability"
-import { matchAvailablePujaris, NO_PUJARI_MESSAGE } from "@/lib/pujari-registry"
+import { NO_PUJARI_MESSAGE } from "@/lib/pujari-registry"
 import { SERVICE_CITIES } from "@/lib/locations"
 import { startRazorpayCheckout } from "@/lib/razorpay"
 import { useAuth } from "@/components/auth/AuthProvider"
@@ -63,22 +63,7 @@ interface BookingClientProps {
   }
 }
 
-const mockServices = [
-  { id: "ganesh-puja", name: "Ganesh Puja", duration: "1.5 hrs", price: 2100, popular: true },
-  { id: "lakshmi-puja", name: "Lakshmi Puja", duration: "2 hrs", price: 3500, popular: true },
-  { id: "satyanarayan-katha", name: "Satyanarayan Katha", duration: "3 hrs", price: 4200, popular: true },
-  { id: "griha-pravesh", name: "Griha Pravesh", duration: "3 hrs", price: 5500, popular: true },
-  { id: "navagraha-shanti", name: "Navagraha Shanti", duration: "3 hrs", price: 6500, popular: true },
-  { id: "wedding", name: "Wedding Ceremony", duration: "4+ hrs", price: 15000, popular: false },
-  { id: "mundan", name: "Mundan Ceremony", duration: "1.5 hrs", price: 3100, popular: false },
-  { id: "namkaran", name: "Namkaran Sanskar", duration: "1.5 hrs", price: 2800, popular: false },
-]
 
-const mockPujaris = [
-  { id: "1", name: "Pandit Rajesh Sharma", rating: 4.9, distance: "2.3 km", specialties: ["Ganesh Puja", "Satyanarayan Katha"], trustScore: 96 },
-  { id: "2", name: "Pandit Venkatesh Iyer", rating: 4.8, distance: "4.1 km", specialties: ["Lakshmi Puja", "Wedding Ceremony"], trustScore: 94 },
-  { id: "3", name: "Pandit Amit Patel", rating: 4.9, distance: "1.8 km", specialties: ["Ganesh Puja", "Mundan Ceremony"], trustScore: 97 },
-]
 
 function futureMuhurtha() {
   const specs = [
@@ -94,7 +79,7 @@ function futureMuhurtha() {
 }
 const mockMuhurtha = futureMuhurtha()
 
-const mockAddons = [
+const ADDON_OPTIONS = [
   { id: "homam", name: "Homam (Fire Ritual)", description: "Traditional fire ceremony with Vedic mantras", price: 3500, duration: "+1 hour" },
   { id: "video", name: "Video Recording", description: "Full ceremony recording with highlights", price: 1500, duration: "Included" },
   { id: "early-delivery", name: "Early Samagri Delivery", description: "Materials delivered 24 hours before ceremony", price: 500, duration: "24 hrs prior" },
@@ -128,7 +113,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
 
   // Real services from DB (fallback to static catalog only if API empty/unreachable)
   type ServiceOpt = { id: string; dbId?: string; name: string; duration: string; price: number; popular?: boolean }
-  const [serviceOpts, setServiceOpts] = React.useState<ServiceOpt[]>(mockServices.map((x) => ({ ...x })))
+  const [serviceOpts, setServiceOpts] = React.useState<ServiceOpt[]>([])
   React.useEffect(() => {
     let cancelled = false
     fetch("/api/services", { cache: "no-store" })
@@ -190,18 +175,12 @@ export function BookingClient({ initialData }: BookingClientProps) {
   const availablePujaris = React.useMemo(() => {
     if (!mounted) return null
     void availabilityVersion
-    if (realPujaris && realPujaris.length > 0) {
-      return realPujaris.filter((p) => !selectedService?.name || p.specialties.length === 0 || p.specialties.includes(selectedService.name))
-    }
-    if (realPujaris !== null && realPujaris.length === 0) {
-      // DB returned none yet: fall back to registry pool so booking remains possible
-      return matchAvailablePujaris(selectedService?.name)
-    }
-    return matchAvailablePujaris(selectedService?.name)
+    if (realPujaris === null) return null
+    return realPujaris.filter((p) => !selectedService?.name || p.specialties.length === 0 || p.specialties.includes(selectedService.name))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, availabilityVersion, selectedService?.name, realPujaris])
 
-  const addonTotal = mockAddons
+  const addonTotal = ADDON_OPTIONS
     .filter(a => formData.selectedAddons.includes(a.id))
     .reduce((sum, a) => sum + a.price, 0)
 
@@ -265,7 +244,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
     const todayIso = new Date().toISOString().slice(0, 10)
     const bookingDate = formData.bookingType === "blitz" ? (formData.selectedDate || todayIso) : (formData.selectedDate || todayIso)
     const bookingTime = formData.selectedTimeSlot || (formData.selectedMuhurtha ? formData.selectedMuhurtha.split("-")[0].trim() : undefined)
-    const chosen = (availablePujaris || []).find((p) => p.id === formData.pujariId) || mockPujaris.find((p) => p.id === formData.pujariId)
+    const chosen = (availablePujaris || []).find((p) => p.id === formData.pujariId)
     const isRealPujariId = Boolean(formData.pujariId) && !/^\d+$/.test(formData.pujariId)
     const booking = createBooking({
       ceremony: selectedService.name,
@@ -367,6 +346,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
               </div>
 
               {/* Service Selection */}
+              {serviceOpts.length === 0 && <p className="text-sm text-muted-foreground rounded-xl border border-line bg-card p-4">No ceremonies available yet. Pujaris add services from their dashboard; check back soon.</p>}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {serviceOpts.map((service) => (
                   <motion.button
@@ -632,7 +612,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
               <div>
                 <h3 className="font-heading text-lg font-semibold mb-4">Add-ons</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {mockAddons.map((addon) => (
+                  {ADDON_OPTIONS.map((addon) => (
                     <motion.label
                       key={addon.id}
                       className={cn(
@@ -678,7 +658,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                   >
                     <h4 className="font-heading font-semibold mb-2">Selected Add-ons ({formData.selectedAddons.length})</h4>
                     <div className="space-y-2 mb-3">
-                      {mockAddons.filter(a => formData.selectedAddons.includes(a.id)).map((addon) => (
+                      {ADDON_OPTIONS.filter(a => formData.selectedAddons.includes(a.id)).map((addon) => (
                         <div key={addon.id} className="flex justify-between text-sm">
                           <span className="text-muted-foreground">{addon.name}</span>
                           <span className="font-medium">₹{addon.price.toLocaleString("en-IN")}</span>
@@ -845,7 +825,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
 
                   {formData.selectedAddons.length > 0 && (
                     <div className="space-y-2">
-                      {mockAddons.filter(a => formData.selectedAddons.includes(a.id)).map((addon) => (
+                      {ADDON_OPTIONS.filter(a => formData.selectedAddons.includes(a.id)).map((addon) => (
                         <div key={addon.id} className="flex items-center justify-between text-sm py-2">
                           <div className="flex items-center gap-2">
                             <Package className="size-4 text-muted-foreground" />

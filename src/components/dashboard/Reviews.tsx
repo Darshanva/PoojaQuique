@@ -6,11 +6,13 @@ import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/lib/toast-store"
 import { Star } from "lucide-react"
+import { useAuth } from "@/components/auth/AuthProvider"
 
 type ReviewItem = { id: string; userName: string; rating: number; title: string; comment: string; date: string; ceremony: string }
 type BookingOption = { id: string; label: string; pujariId: string }
 
 export function Reviews() {
+  const { user } = useAuth()
   const [reviews, setReviews] = React.useState<ReviewItem[]>([])
   const [bookings, setBookings] = React.useState<BookingOption[]>([])
   const [bookingId, setBookingId] = React.useState("")
@@ -20,15 +22,16 @@ export function Reviews() {
   React.useEffect(() => {
     ;(async () => {
       try {
+        const reviewsPath = user?.id ? "/api/reviews?userId=" + encodeURIComponent(user.id) : "/api/reviews"
         const [rRes, bRes] = await Promise.all([
-          fetch("/api/reviews", { credentials: "include", cache: "no-store" }),
+          fetch(reviewsPath, { credentials: "include", cache: "no-store" }),
           fetch("/api/bookings", { credentials: "include", cache: "no-store" }),
         ])
         const rData = await rRes.json() as { reviews?: Array<Record<string, unknown>> }
         const bData = await bRes.json() as { bookings?: Array<Record<string, unknown>> }
         setReviews((rData.reviews || []).map((r) => ({
           id: String(r.id),
-          userName: "You",
+          userName: String((r.user as { name?: string } | undefined)?.name || user?.name || "You"),
           rating: Number(r.rating || 5),
           title: "Review",
           comment: String(r.comment || ""),
@@ -42,7 +45,7 @@ export function Reviews() {
       } catch {}
       finally { setLoading(false) }
     })()
-  }, [])
+  }, [user])
 
   const handleSubmit = async () => {
     if (!newReview.comment.trim()) { toast.error("Please write a comment before submitting."); return }

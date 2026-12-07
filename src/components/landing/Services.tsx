@@ -8,7 +8,20 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Sparkles, Heart, Home, Moon, Clock, IndianRupee, Star, ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { SERVICES_CATALOG, type ServiceCategory } from "@/lib/services-catalog"
+import { SERVICES_CATALOG, type CatalogService, type ServiceCategory } from "@/lib/services-catalog"
+
+function toCatalog(d: { slug: string; name: string; description?: string; durationMin?: number; basePrice?: number; category?: string; popular?: boolean; imageUrl?: string }): CatalogService {
+  return {
+    id: d.slug, slug: d.slug, name: d.name, shortName: d.name,
+    category: d.popular ? "popular" : "ceremonies", categoryLabel: d.category || "Ceremony",
+    duration: d.durationMin ? d.durationMin + " min" : "90 min",
+    price: Number(d.basePrice || 0), popular: Boolean(d.popular),
+    description: d.description || "", significance: d.description || "",
+    image: d.imageUrl || "", gallery: d.imageUrl ? [d.imageUrl] : [],
+    benefits: [], itemsRequired: [], ritualSteps: [], inclusions: [], rating: 0, reviewCount: 0,
+  }
+}
+
 
 const categories: { id: "all" | ServiceCategory; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "all", label: "All", icon: Sparkles },
@@ -19,8 +32,10 @@ const categories: { id: "all" | ServiceCategory; label: string; icon: React.Comp
 ]
 
 export function Services() {
+  const [catalog, setCatalog] = React.useState<CatalogService[]>([])
+  React.useEffect(() => { let cancelled = false; fetch("/api/services", { cache: "no-store" }).then(async (r) => r.json()).then((d: { services?: Array<Record<string, unknown>> }) => { if (cancelled || !Array.isArray(d.services)) return; const editorial = new Map(SERVICES_CATALOG.map((x) => [x.slug, x])); setCatalog(d.services.map((row) => { const slug = String(row.slug || ""); const ed = editorial.get(slug); const base = toCatalog({ slug, name: String(row.name || slug), description: String(row.description || ""), durationMin: Number(row.durationMin || 90), basePrice: Number(row.basePrice || 0), category: String(row.category || ""), popular: Boolean(row.popular), imageUrl: String(row.imageUrl || "") }); return ed ? { ...ed, ...base, image: base.image || ed.image, gallery: base.gallery.length ? base.gallery : ed.gallery, description: base.description || ed.description } : base })) }).catch(() => null); return () => { cancelled = true } }, [])
   const [activeCategory, setActiveCategory] = React.useState<"all" | ServiceCategory>("all")
-  const filtered = (activeCategory === "all" ? SERVICES_CATALOG : SERVICES_CATALOG.filter((s) => s.category === activeCategory)).slice(0, 8)
+  const filtered = (activeCategory === "all" ? catalog : catalog.filter((s) => s.category === activeCategory)).slice(0, 8)
 
   return (
     <section id="services" className="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">

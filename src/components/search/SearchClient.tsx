@@ -41,192 +41,29 @@ import {
 import { cn } from "@/lib/utils"
 import { toneText, toneTint } from "@/lib/tone"
 
-const mockPujaris = [
-  {
-    id: 1,
-    name: "Pandit Rajesh Sharma",
-    image: null,
-    rating: 4.9,
-    reviews: 234,
-    languages: ["Hindi", "English", "Sanskrit"],
-    sects: ["Smarta", "Shaiva"],
-    priceRange: "₹2,100 - ₹5,500",
-    minPrice: 2100,
-    maxPrice: 5500,
-    distance: "2.3 km",
-    specialties: ["Ganesh Puja", "Satyanarayan Katha", "Griha Pravesh", "Navagraha Shanti"],
-    experience: "15 years",
-    education: "Shastri, Varanasi",
-    verified: true,
-    trustScore: 96,
-    availableNow: true,
-    nextAvailable: "Today 2:00 PM",
-    location: "Andheri West, Mumbai",
-    phone: "+91 98765 43210",
-    email: "rajesh.sharma@pujaquick.com",
-  },
-  {
-    id: 2,
-    name: "Pandit Venkatesh Iyer",
-    image: null,
-    rating: 4.8,
-    reviews: 189,
-    languages: ["Tamil", "English", "Sanskrit", "Hindi"],
-    sects: ["Smarta", "Vaishnava"],
-    priceRange: "₹3,500 - ₹8,500",
-    minPrice: 3500,
-    maxPrice: 8500,
-    distance: "4.1 km",
-    specialties: ["Lakshmi Puja", "Wedding Ceremony", "Navagraha Shanti", "Rudrabhishek"],
-    experience: "22 years",
-    education: "Veda Pundit, Kanchi",
-    verified: true,
-    trustScore: 94,
-    availableNow: true,
-    nextAvailable: "Today 3:30 PM",
-    location: "Bandra West, Mumbai",
-    phone: "+91 98765 43211",
-    email: "venkatesh.iyer@pujaquick.com",
-  },
-  {
-    id: 3,
-    name: "Pandit Amit Patel",
-    image: null,
-    rating: 4.9,
-    reviews: 156,
-    languages: ["Gujarati", "Hindi", "English", "Sanskrit"],
-    sects: ["Shaiva", "Shakta"],
-    priceRange: "₹2,800 - ₹6,200",
-    minPrice: 2800,
-    maxPrice: 6200,
-    distance: "1.8 km",
-    specialties: ["Ganesh Puja", "Mundan Ceremony", "Namkaran Sanskar", "Vastu Shanti"],
-    experience: "12 years",
-    education: "Acharya, Somnath",
-    verified: true,
-    trustScore: 97,
-    availableNow: false,
-    nextAvailable: "Tomorrow 9:00 AM",
-    location: "Dadar, Mumbai",
-    phone: "+91 98765 43212",
-    email: "amit.patel@pujaquick.com",
-  },
-  {
-    id: 4,
-    name: "Pandit Suresh Nair",
-    image: null,
-    rating: 4.7,
-    reviews: 98,
-    languages: ["Malayalam", "English", "Hindi", "Sanskrit"],
-    sects: ["Smarta", "Ganapatya"],
-    priceRange: "₹3,200 - ₹7,800",
-    minPrice: 3200,
-    maxPrice: 7800,
-    distance: "5.2 km",
-    specialties: ["Ganesh Puja", "Housewarming", "Bhoomi Puja", "Office Opening"],
-    experience: "18 years",
-    education: "Shastri, Guruvayur",
-    verified: true,
-    trustScore: 92,
-    availableNow: true,
-    nextAvailable: "Today 4:00 PM",
-    location: "Powai, Mumbai",
-    phone: "+91 98765 43213",
-    email: "suresh.nair@pujaquick.com",
-  },
-  {
-    id: 5,
-    name: "Pandit Krishnan Subramaniam",
-    image: null,
-    rating: 4.8,
-    reviews: 201,
-    languages: ["Tamil", "Telugu", "English", "Sanskrit", "Hindi"],
-    sects: ["Vaishnava", "Shaiva"],
-    priceRange: "₹4,500 - ₹12,000",
-    minPrice: 4500,
-    maxPrice: 12000,
-    distance: "3.7 km",
-    specialties: ["Wedding Ceremony", "Navagraha Shanti", "Kaal Sarp Dosh", "Rudrabhishek"],
-    experience: "25 years",
-    education: "Veda Pundit, Srirangam",
-    verified: true,
-    trustScore: 95,
-    availableNow: false,
-    nextAvailable: "Tomorrow 10:00 AM",
-    location: "Juhu, Mumbai",
-    phone: "+91 98765 43214",
-    email: "krishnan.subramaniam@pujaquick.com",
-  },
-  {
-    id: 6,
-    name: "Pandit Ramesh Joshi",
-    image: null,
-    rating: 4.6,
-    reviews: 87,
-    languages: ["Marathi", "Hindi", "English", "Sanskrit"],
-    sects: ["Smarta", "Shaiva"],
-    priceRange: "₹2,500 - ₹5,800",
-    minPrice: 2500,
-    maxPrice: 5800,
-    distance: "1.2 km",
-    specialties: ["Satyanarayan Katha", "Griha Pravesh", "Mundan", "Namkaran"],
-    experience: "14 years",
-    education: "Acharya, Nashik",
-    verified: true,
-    trustScore: 90,
-    availableNow: true,
-    nextAvailable: "Today 1:00 PM",
-    location: "Thane West, Mumbai",
-    phone: "+91 98765 43215",
-    email: "ramesh.joshi@pujaquick.com",
-  },
-  {
-    id: 7,
-    name: "Pandit Deepak Tiwari",
-    image: null,
-    rating: 4.9,
-    reviews: 312,
-    languages: ["Hindi", "English", "Sanskrit", "Bengali"],
-    sects: ["Shakta", "Vaishnava"],
-    priceRange: "₹3,800 - ₹9,500",
-    minPrice: 3800,
-    maxPrice: 9500,
-    distance: "4.8 km",
-    specialties: ["Lakshmi Puja", "Durga Puja", "Kali Puja", "Navagraha Shanti"],
-    experience: "20 years",
-    education: "Shastri, Kolkata",
-    verified: true,
-    trustScore: 98,
-    availableNow: true,
-    nextAvailable: "Today 5:00 PM",
-    location: "Borivali West, Mumbai",
-    phone: "+91 98765 43216",
-    email: "deepak.tiwari@pujaquick.com",
-  },
-  {
-    id: 8,
-    name: "Pandit Manoj Kumar",
-    image: null,
-    rating: 4.7,
-    reviews: 134,
-    languages: ["Hindi", "English", "Sanskrit", "Punjabi"],
-    sects: ["Smarta", "Ganapatya"],
-    priceRange: "₹2,200 - ₹4,900",
-    minPrice: 2200,
-    maxPrice: 4900,
-    distance: "0.8 km",
-    specialties: ["Ganesh Puja", "Daily Pujas", "Havan", "Vastu Consultation"],
-    experience: "16 years",
-    education: "Acharya, Haridwar",
-    verified: true,
-    trustScore: 93,
-    availableNow: true,
-    nextAvailable: "Today 12:00 PM",
-    location: "Goregaon East, Mumbai",
-    phone: "+91 98765 43217",
-    email: "manoj.kumar@pujaquick.com",
-  },
-]
+export interface PujariItem {
+  id: string
+  name: string
+  image: string | null
+  rating: number
+  reviews: number
+  languages: string[]
+  sects: string[]
+  priceRange: string
+  minPrice: number
+  maxPrice: number
+  distance: string
+  specialties: string[]
+  experience: string
+  education: string
+  verified: boolean
+  trustScore: number
+  availableNow: boolean
+  nextAvailable: string
+  location: string
+  phone: string
+  email: string
+}
 
 const languages = ["Hindi", "English", "Sanskrit", "Tamil", "Telugu", "Bengali", "Marathi", "Gujarati", "Malayalam", "Kannada", "Punjabi"]
 const sects = ["Smarta", "Shaiva", "Vaishnava", "Shakta", "Ganapatya", "Kaumara", "Surya"]
@@ -250,8 +87,8 @@ export function SearchClient() {
   const [viewMode, setViewMode] = React.useState<"grid" | "list">("grid")
   const [sortBy, setSortBy] = React.useState<"rating" | "distance" | "price-low" | "price-high" | "reviews" | "trust">("rating")
   const [activeTab, setActiveTab] = React.useState<"list" | "map">("list")
-  const [selectedPujari, setSelectedPujari] = React.useState<typeof mockPujaris[0] | null>(null)
-  const [pujariList, setPujariList] = React.useState<typeof mockPujaris>(mockPujaris)
+  const [selectedPujari, setSelectedPujari] = React.useState<PujariItem | null>(null)
+  const [pujariList, setPujariList] = React.useState<PujariItem[]>([])
 
   React.useEffect(() => {
     let cancelled = false
@@ -264,7 +101,7 @@ export function SearchClient() {
           const minPrice = prices.length ? Math.min(...prices) : (p.basePrice || 2000)
           const maxPrice = prices.length ? Math.max(...prices) : (p.basePrice || 8000)
           return {
-            id: p.id as unknown as number,
+            id: p.id,
             name: p.name || "Pujari",
             image: null,
             rating: Number(p.ratingAvg || 0) || 4.8,
@@ -285,7 +122,7 @@ export function SearchClient() {
             phone: "", email: "",
           }
         })
-        setPujariList(mapped as unknown as typeof mockPujaris)
+        setPujariList(mapped)
       })
       .catch(() => null)
     return () => { cancelled = true }
@@ -949,9 +786,9 @@ function PujariList({
   viewMode,
   onSelectPujari,
 }: {
-  pujaris: typeof mockPujaris
+  pujaris: PujariItem[]
   viewMode: "grid" | "list"
-  onSelectPujari: (p: typeof mockPujaris[0]) => void
+  onSelectPujari: (p: PujariItem) => void
 }) {
   if (viewMode === "list") {
     return (
@@ -987,9 +824,9 @@ function PujariCard({
   index,
   onClick,
 }: {
-  pujari: typeof mockPujaris[0]
+  pujari: PujariItem
   index: number
-  onClick: (p: typeof mockPujaris[0]) => void
+  onClick: (p: PujariItem) => void
 }) {
   return (
     <motion.article
@@ -1063,9 +900,9 @@ function PujariListCard({
   index,
   onClick,
 }: {
-  pujari: typeof mockPujaris[0]
+  pujari: PujariItem
   index: number
-  onClick: (p: typeof mockPujaris[0]) => void
+  onClick: (p: PujariItem) => void
 }) {
   return (
     <motion.article
@@ -1135,11 +972,11 @@ function PujariListCard({
 function PujariMap({
   pujaris,
 }: {
-  pujaris: typeof mockPujaris
+  pujaris: PujariItem[]
 }) {
   const router = useRouter()
   const grouped = React.useMemo(() => {
-    const byLocation: Record<string, typeof mockPujaris> = {}
+    const byLocation: Record<string, PujariItem[]> = {}
     for (const p of pujaris) {
       const key = p.location
       if (!byLocation[key]) byLocation[key] = []
@@ -1211,7 +1048,7 @@ function PujariDetailModal({
   pujari,
   onClose,
 }: {
-  pujari: typeof mockPujaris[0]
+  pujari: PujariItem
   onClose: () => void
 }) {
   const router = useRouter()

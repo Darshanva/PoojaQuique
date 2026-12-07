@@ -8,77 +8,32 @@ import { Star, ChevronLeft, ChevronRight, Quote } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toneText, toneTint } from "@/lib/tone"
 
-const testimonials = [
-  {
-    id: 1,
-    name: "Priya Sharma",
-    location: "Mumbai, Maharashtra",
-    service: "Ganesh Puja",
-    rating: 5,
-    text: "Booked a Ganesh Puja for my son's birthday at 6 PM, and Pujari ji arrived by 8:30 PM with all samagri! The ceremony was beautiful, and he explained every mantra's meaning. The Blitz mode is truly magical.",
-    avatar: "PS",
-    verified: true,
-  },
-  {
-    id: 2,
-    name: "Rajesh & Anita Patel",
-    location: "Ahmedabad, Gujarat",
-    service: "Wedding Ceremony",
-    rating: 5,
-    text: "Our wedding Pujari was incredible — he guided us through every ritual with such patience and wisdom. The AI matching found someone who spoke Gujarati fluently and knew our community traditions perfectly. Worth every rupee.",
-    avatar: "RP",
-    verified: true,
-  },
-  {
-    id: 3,
-    name: "Dr. Venkatesh Iyer",
-    location: "Bangalore, Karnataka",
-    service: "Griha Pravesh",
-    rating: 5,
-    text: "Moved into our new home and needed a Griha Pravesh urgently. PujaQuick delivered a verified Pujari within 2.5 hours! He brought all materials, performed the Vastu Puja beautifully, and even blessed our home office. Exceptional service.",
-    avatar: "VI",
-    verified: true,
-  },
-  {
-    id: 4,
-    name: "Meera Krishnan",
-    location: "Chennai, Tamil Nadu",
-    service: "Navagraha Shanti",
-    rating: 5,
-    text: "Was skeptical about booking online, but the Trust Score system gave me confidence. My Pujari had 4.9 rating with 200+ reviews. He performed Navagraha Shanti for my father's health — the dedication was palpable. Highly recommend.",
-    avatar: "MK",
-    verified: true,
-  },
-  {
-    id: 5,
-    name: "Amit & Sunita Singh",
-    location: "Delhi NCR",
-    service: "Satyanarayan Katha",
-    rating: 5,
-    text: "Booked for our anniversary Satyanarayan Katha. The Pujari arrived early, set up everything, and the katha was so engaging our teenage kids actually listened! Digital invoice, rating, and photos all in the app. Modern meets traditional perfectly.",
-    avatar: "AS",
-    verified: true,
-  },
-  {
-    id: 6,
-    name: "Kavya Reddy",
-    location: "Hyderabad, Telangana",
-    service: "Namkaran Sanskar",
-    rating: 5,
-    text: "For my daughter's naming ceremony, I wanted someone who understood Telugu traditions. The language filter worked perfectly. Pujari garu was so knowledgeable and gentle with the baby. The referral bonus covered my next booking!",
-    avatar: "KR",
-    verified: true,
-  },
-]
+type Testimonial = { id: number; name: string; location: string; service: string; rating: number; text: string; avatar: string; verified: boolean }
 
 function getItemsPerView(width: number) {
   return width >= 1024 ? 3 : width >= 768 ? 2 : 1
 }
 
 export function Testimonials() {
+  const [testimonials, setTestimonials] = React.useState<Testimonial[]>([])
   const [currentIndex, setCurrentIndex] = React.useState(0)
   const [autoPlay, setAutoPlay] = React.useState(true)
   const [itemsPerView, setItemsPerView] = React.useState(3)
+
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/reviews", { cache: "no-store" })
+      .then(async (r) => r.json())
+      .then((d: { reviews?: Array<Record<string, unknown>> }) => {
+        if (cancelled || !Array.isArray(d.reviews)) return
+        setTestimonials(d.reviews.slice(0, 9).map((r, i) => {
+          const name = String((r.user as { name?: string } | undefined)?.name || "Devotee")
+          return { id: i + 1, name, location: "", service: "Puja Service", rating: Number(r.rating || 5), text: String(r.comment || ""), avatar: name.split(" ").map((n) => n[0]).slice(0, 2).join(""), verified: true }
+        }).filter((t) => t.text))
+      })
+      .catch(() => null)
+    return () => { cancelled = true }
+  }, [])
 
   React.useEffect(() => {
     const updateItemsPerView = () => setItemsPerView(getItemsPerView(window.innerWidth))
@@ -88,12 +43,12 @@ export function Testimonials() {
   }, [])
 
   React.useEffect(() => {
-    if (!autoPlay) return
+    if (!autoPlay || testimonials.length === 0) return
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % testimonials.length)
     }, 5000)
     return () => clearInterval(interval)
-  }, [autoPlay])
+  }, [autoPlay, testimonials.length])
 
   const handleMouseEnter = () => setAutoPlay(false)
   const handleMouseLeave = () => setAutoPlay(true)
@@ -105,10 +60,9 @@ export function Testimonials() {
     setCurrentIndex((prev) => (prev + 1) % testimonials.length)
   }
 
-  const visibleTestimonials = Array.from(
-    { length: itemsPerView },
-    (_, i) => testimonials[(currentIndex + i) % testimonials.length]
-  )
+  const visibleTestimonials = testimonials.length
+    ? Array.from({ length: itemsPerView }, (_, i) => testimonials[(currentIndex + i) % testimonials.length]).filter(Boolean)
+    : []
 
   return (
     <section id="testimonials" className="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">
@@ -123,7 +77,7 @@ export function Testimonials() {
         >
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/20 mb-6 text-sm font-medium text-primary">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            Trusted by 100,000+ Families
+            Loved by our devotees
           </span>
           <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-4">
             <span className="text-foreground">Real Stories,</span>{" "}
@@ -215,7 +169,7 @@ export function Testimonials() {
   )
 }
 
-function TestimonialCard({ testimonial, index }: { testimonial: typeof testimonials[0]; index: number }) {
+function TestimonialCard({ testimonial, index }: { testimonial: Testimonial; index: number }) {
   return (
     <motion.article
       className="group"

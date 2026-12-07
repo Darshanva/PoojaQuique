@@ -7,28 +7,8 @@ export async function hashPassword(plain: string): Promise<string> {
   return bcrypt.hash(plain, SALT_ROUNDS)
 }
 
-/** Compare plain password against a stored hash. */
-export async function verifyPassword(
-  plain: string,
-  hash: string
-): Promise<boolean> {
-  if (!plain || !hash) return false
-  // Support legacy plain-text demo values during migration
-  if (!hash.startsWith("$2")) {
-    return plain === hash
-  }
+/** Compare plain password against a bcrypt hash. Non-bcrypt stored values never match. */
+export async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+  if (!plain || !hash || !hash.startsWith("$2")) return false
   return bcrypt.compare(plain, hash)
-}
-
-/** Sync helpers for legacy/demo compatibility. */
-export function hashPasswordSync(plain: string): string {
-  return bcrypt.hashSync(plain, SALT_ROUNDS)
-}
-
-export function verifyPasswordSync(plain: string, hash: string): boolean {
-  if (!plain || !hash) return false
-  if (!hash.startsWith("$2")) {
-    return plain === hash
-  }
-  return bcrypt.compareSync(plain, hash)
 }

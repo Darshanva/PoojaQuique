@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     const keyId = process.env.RAZORPAY_KEY_ID
     const keySecret = process.env.RAZORPAY_KEY_SECRET
     if (!keyId || !keySecret) {
-      return NextResponse.json({ success: false, error: "Razorpay not configured", demoFallback: true }, { status: 503 })
+      return NextResponse.json({ success: false, error: "Razorpay not configured" }, { status: 503 })
     }
     const body = await req.json()
     const parsed = schema.safeParse(body)

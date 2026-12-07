@@ -39,6 +39,10 @@ export function SignupClient() {
     otp: "",
     referralCode: "",
     role: "devotee" as UserRole,
+    city: "",
+    language: "",
+    experience: "",
+    specialization: "",
   })
   const [showPassword, setShowPassword] = React.useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false)
@@ -47,6 +51,7 @@ export function SignupClient() {
   const [otpSent, setOtpSent] = React.useState(false)
   const [otpLoading, setOtpLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  const [pujariFiles, setPujariFiles] = React.useState<File[]>([])
 
   const handlePhoneSubmit = async () => {
     if (!formData.phone || formData.phone.length !== 10) return
@@ -81,9 +86,32 @@ export function SignupClient() {
       password: formData.password,
       phone: formData.phone.trim() || undefined,
       role: formData.role,
+      ...(formData.role === "pujari" ? {
+        city: formData.city.trim() || undefined,
+        languages: formData.language.split(",").map((x) => x.trim()).filter(Boolean),
+        experienceYrs: formData.experience ? Number(formData.experience) : undefined,
+        specialities: formData.specialization.split(",").map((x) => x.trim()).filter(Boolean),
+      } : {}),
     })
     setIsLoading(false)
     if (!res.ok || !res.user) return
+    // Pujari documents: upload now that session cookie exists, then save URLs to profile
+    if (formData.role === "pujari" && pujariFiles.length > 0) {
+      try {
+        const urls: string[] = []
+        for (const f of pujariFiles.slice(0, 5)) {
+          const fd = new FormData()
+          fd.append("file", f)
+          fd.append("folder", "pujaquick/pujari-documents")
+          const up = await fetch("/api/uploads", { method: "POST", body: fd, credentials: "include" })
+          const ud = await up.json().catch(() => null) as { url?: string } | null
+          if (ud?.url) urls.push(ud.url)
+        }
+        if (urls.length > 0) {
+          await fetch("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ documents: urls }) }).catch(() => null)
+        }
+      } catch { /* documents can be re-uploaded from pujari profile later */ }
+    }
     window.location.href = dashboardPathForRole(res.user.role)
   }
 
@@ -644,12 +672,12 @@ export function SignupClient() {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Create a password (min 8 chars)"
+                    placeholder="Create a password (min 6 chars)"
                     value={formData.password}
                     onChange={e => handleChange("password", e.target.value)}
                     className="pl-12 pr-12"
                     required
-                    minLength={8}
+                    minLength={6}
                   />
                   <Button
                     variant="ghost"
@@ -704,6 +732,46 @@ export function SignupClient() {
                   onChange={e => handleChange("referralCode", e.target.value)}
                 />
               </div>
+
+              <div>
+                <Label className="block text-sm font-medium mb-2">I am signing up as</Label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button type="button" onClick={() => setFormData(prev => ({ ...prev, role: "devotee" as UserRole }))} className={`rounded-xl border p-4 text-left transition-all ${formData.role === "devotee" ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border bg-card"}`}>
+                    <span className="font-semibold text-foreground">Customer</span>
+                    <span className="block text-xs text-muted-foreground mt-1">Book pujaris & manage ceremonies</span>
+                  </button>
+                  <button type="button" onClick={() => setFormData(prev => ({ ...prev, role: "pujari" as UserRole }))} className={`rounded-xl border p-4 text-left transition-all ${formData.role === "pujari" ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border bg-card"}`}>
+                    <span className="font-semibold text-foreground">Become a Pujari</span>
+                    <span className="block text-xs text-muted-foreground mt-1">Offer puja services (pending verification)</span>
+                  </button>
+                </div>
+              </div>
+
+              {formData.role === "pujari" && (
+                <div className="space-y-4 rounded-xl border border-border bg-muted/30 p-4">
+                  <div>
+                    <Label htmlFor="p-city" className="block text-sm font-medium mb-1">City</Label>
+                    <Input id="p-city" placeholder="e.g. Mumbai" value={formData.city} onChange={e => handleChange("city", e.target.value)} />
+                  </div>
+                  <div>
+                    <Label htmlFor="p-language" className="block text-sm font-medium mb-1">Languages (comma separated)</Label>
+                    <Input id="p-language" placeholder="Hindi, Sanskrit, English" value={formData.language} onChange={e => handleChange("language", e.target.value)} />
+                  </div>
+                  <div>
+                    <Label htmlFor="p-experience" className="block text-sm font-medium mb-1">Experience (years)</Label>
+                    <Input id="p-experience" type="number" min={0} max={70} placeholder="e.g. 10" value={formData.experience} onChange={e => handleChange("experience", e.target.value)} />
+                  </div>
+                  <div>
+                    <Label htmlFor="p-specialization" className="block text-sm font-medium mb-1">Specialization (comma separated)</Label>
+                    <Input id="p-specialization" placeholder="Ganesh Puja, Lakshmi Puja" value={formData.specialization} onChange={e => handleChange("specialization", e.target.value)} />
+                  </div>
+                  <div>
+                    <Label htmlFor="p-documents" className="block text-sm font-medium mb-1">Documents (ID / certificates)</Label>
+                    <Input id="p-documents" type="file" multiple accept="image/*,.pdf" onChange={e => setPujariFiles(Array.from(e.target.files || []))} />
+                    {pujariFiles.length > 0 && <p className="text-xs text-muted-foreground mt-1">{pujariFiles.length} file(s) selected ? uploaded securely after account creation.</p>}
+                  </div>
+                </div>
+              )}
 
               <div className="flex items-start gap-3">
                 <input

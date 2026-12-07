@@ -4,22 +4,7 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useBookingsStore } from "@/lib/bookings-store"
-
-const CEREMONIES = [
-  "Satyanarayan Puja",
-  "Lakshmi Puja",
-  "Ganesh Chaturthi",
-  "Griha Pravesh",
-  "Durga Puja",
-  "Navgraha Shanti",
-]
-
-const PUJARIS = [
-  { id: "any", name: "Any available" },
-  { id: "pujari_ss", name: "Shri Sharma Ji · 4.9★" },
-  { id: "pujari_sv", name: "Shri Verma Ji · 4.8★" },
-  { id: "pujari_sp", name: "Shri Patel Ji · 4.9★" },
-]
+import { useWalletStore } from "@/lib/wallet-store"
 
 function statusPill(status: string) {
   const map: Record<string, string> = {
@@ -48,19 +33,30 @@ export function CustomerDashboard() {
   const router = useRouter()
   const { bookings, createBooking, getForCustomer } = useBookingsStore()
   const [tab, setTab] = React.useState<"upcoming" | "history">("upcoming")
-  const [walletBalance, setWalletBalance] = React.useState(2500)
+  const walletBalance = useWalletStore((s) => s.balance)
+  const addFunds = useWalletStore((s) => s.addFunds)
+  const withdrawFunds = useWalletStore((s) => s.withdraw)
+  const walletTx = useWalletStore((s) => s.transactions)
   const [toast, setToast] = React.useState<string | null>(null)
 
-  const [ceremony, setCeremony] = React.useState(CEREMONIES[0])
-  const [pujari, setPujari] = React.useState(PUJARIS[0].id)
-  const [dateTime, setDateTime] = React.useState("2026-12-05T18:00")
+  const [serviceOpts, setServiceOpts] = React.useState<Array<{ name: string; price: number }>>([])
+  const [pujariOpts, setPujariOpts] = React.useState<Array<{ id: string; name: string }>>([{ id: "any", name: "Any available" }])
+  const [ceremony, setCeremony] = React.useState("")
+  const [pujari, setPujari] = React.useState("any")
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/services", { cache: "no-store" }).then(async (r) => r.json()).then((d: { services?: Array<{ name: string; basePrice?: number }> }) => { if (cancelled || !Array.isArray(d.services)) return; const opts = d.services.map((x) => ({ name: x.name, price: Number(x.basePrice || 0) })); setServiceOpts(opts); if (opts[0]) setCeremony((prev) => prev || opts[0].name) }).catch(() => null)
+    fetch("/api/pujari/availability", { cache: "no-store", credentials: "include" }).then(async (r) => r.json()).then((d: { availability?: Array<{ id: string; name?: string }> }) => { if (cancelled || !Array.isArray(d.availability)) return; setPujariOpts([{ id: "any", name: "Any available" }, ...d.availability.map((p) => ({ id: p.id, name: p.name || "Pujari" }))]) }).catch(() => null)
+    return () => { cancelled = true }
+  }, [])
+  const [dateTime, setDateTime] = React.useState(() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(18, 0, 0, 0); return d.toISOString().slice(0, 16) })
   const [family, setFamily] = React.useState("Self")
+  const [familyOpts, setFamilyOpts] = React.useState<string[]>([])
+  React.useEffect(() => { let cancelled = false; fetch("/api/family", { credentials: "include", cache: "no-store" }).then(async (r) => r.json()).then((d: { members?: Array<{ name?: string }> }) => { if (!cancelled && Array.isArray(d.members)) setFamilyOpts(d.members.map((m) => String(m.name || "")).filter(Boolean)) }).catch(() => null); return () => { cancelled = true } }, [])
   const [banner, setBanner] = React.useState<string | null>(null)
 
   const displayName = user?.name || "Devotee"
-  const myBookings = getForCustomer(displayName).length
-    ? getForCustomer(displayName)
-    : bookings.filter((b) => b.customerName === "Darshan Patel")
+  const myBookings = bookings.filter((b) => !user?.id || b.customerId === user.id || b.customerName === displayName)
   const upcoming = myBookings.filter((b) => ["pending", "accepted", "ongoing"].includes(b.status))
   const history = myBookings.filter((b) => ["completed", "cancelled"].includes(b.status))
   const shown = tab === "upcoming" ? upcoming : history
@@ -86,16 +82,16 @@ export function CustomerDashboard() {
           minute: "2-digit",
         })
       : undefined
-    const pujariMeta = PUJARIS.find((p) => p.id === pujari) || PUJARIS[0]
+    const pujariMeta = pujariOpts.find((p) => p.id === pujari) || pujariOpts[0] || { id: "any", name: "Any available" }
     createBooking({
       ceremony,
       date,
       time,
       pujari: pujariMeta.name.replace(/ ·.*/, ""),
-      pujariId: pujariMeta.id === "any" ? "pujari_any" : pujariMeta.id,
+      pujariId: pujariMeta.id === "any" ? "" : pujariMeta.id,
       customerName: displayName,
       customerId: user?.id,
-      amount: 3500,
+      amount: serviceOpts.find((s) => s.name === ceremony)?.price || 0,
       location: family,
     })
     setBanner("Booking request submitted! The pujari will respond shortly.")
@@ -270,33 +266,28 @@ export function CustomerDashboard() {
             ₹{walletBalance.toLocaleString("en-IN")}<span className="text-[15px] text-muted-foreground font-semibold">.00</span>
           </p>
           <div className="grid grid-cols-2 gap-2 mt-4">
-            <button onClick={() => { setWalletBalance((b) => b + 500); showToast("₹500 added to wallet") }} className="h-9 rounded-lg bg-primary hover:bg-primary-hover text-white text-[12px] font-semibold">
+            <button onClick={() => { addFunds(500); showToast("₹500 added to wallet") }} className="h-9 rounded-lg bg-primary hover:bg-primary-hover text-white text-[12px] font-semibold">
               Add money
             </button>
-            <button onClick={() => { if (walletBalance >= 200) { setWalletBalance((b) => b - 200); showToast("₹200 withdrawn") } else showToast("Insufficient balance") }} className="h-9 rounded-lg bg-surface border border-line text-[12px] font-semibold hover:bg-muted">
+            <button onClick={() => { if (withdrawFunds(200)) showToast("₹200 withdrawn"); else showToast("Insufficient balance") }} className="h-9 rounded-lg bg-surface border border-line text-[12px] font-semibold hover:bg-muted">
               Withdraw
             </button>
           </div>
           <div className="mt-5 pt-4 border-t border-line">
             <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground mb-3">Recent transactions</p>
             <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 grid place-items-center text-xs">↑</span>
-                <div className="min-w-0">
-                  <p className="text-[12.5px] font-semibold truncate">Wallet top-up</p>
-                  <p className="text-[11px] text-muted-foreground">28 Nov · UPI</p>
+              {walletTx.length === 0 && <p className="text-[12px] text-muted-foreground">No wallet transactions yet.</p>}
+              {walletTx.slice(0, 4).map((t) => (
+                <div key={t.id} className="flex items-center gap-3">
+                  <span className={"w-8 h-8 rounded-lg grid place-items-center text-xs " + (t.type === "credit" ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-danger")}>{t.type === "credit" ? "↑" : "↓"}</span>
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-semibold truncate">{t.description}</p>
+                    <p className="text-[11px] text-muted-foreground">{t.date}</p>
+                  </div>
+                  <p className={"ml-auto text-[12.5px] font-bold " + (t.type === "credit" ? "text-success" : "")}>{t.type === "credit" ? "+" : "−"}₹{Number(t.amount || 0).toLocaleString("en-IN")}</p>
                 </div>
-                <p className="ml-auto text-[12.5px] font-bold text-success">+₹1,200</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-rose-50 text-danger grid place-items-center text-xs">↓</span>
-                <div className="min-w-0">
-                  <p className="text-[12.5px] font-semibold truncate">Satyanarayan Puja</p>
-                  <p className="text-[11px] text-muted-foreground">24 Nov · Booking</p>
-                </div>
-                <p className="ml-auto text-[12.5px] font-bold">−₹850</p>
-              </div>
-            </div>
+              ))}
+                      </div>
           </div>
         </div>
       </section>
@@ -319,8 +310,8 @@ export function CustomerDashboard() {
                 onChange={(e) => setCeremony(e.target.value)}
                 className="mt-1.5 w-full h-10 px-3 rounded-xl border border-line bg-surface text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
-                {CEREMONIES.map((c) => (
-                  <option key={c}>{c}</option>
+                {serviceOpts.map((c) => (
+                  <option key={c.name} value={c.name}>{c.name} — ₹{c.price.toLocaleString("en-IN")}</option>
                 ))}
               </select>
             </label>
@@ -331,7 +322,7 @@ export function CustomerDashboard() {
                 onChange={(e) => setPujari(e.target.value)}
                 className="mt-1.5 w-full h-10 px-3 rounded-xl border border-line bg-surface text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
-                {PUJARIS.map((p) => (
+                {pujariOpts.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
@@ -355,9 +346,7 @@ export function CustomerDashboard() {
                 className="mt-1.5 w-full h-10 px-3 rounded-xl border border-line bg-surface text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
                 <option>Self — {displayName}</option>
-                <option>Mother</option>
-                <option>Father</option>
-                <option>Sister</option>
+                {familyOpts.map((f) => <option key={f}>{f}</option>)}
               </select>
             </label>
           </div>
@@ -366,7 +355,7 @@ export function CustomerDashboard() {
               onClick={handleQuickBook}
               className="h-10 px-5 rounded-xl bg-primary hover:bg-primary-hover text-white text-[13px] font-semibold shadow-lg shadow-primary/20"
             >
-              Confirm booking · ₹3,500
+              Confirm booking · ₹{(serviceOpts.find((s) => s.name === ceremony)?.price || 0).toLocaleString("en-IN")}
             </button>
             <span className="text-[11px] text-muted-foreground ml-auto flex items-center gap-1.5">
               Free reschedule up to 24h

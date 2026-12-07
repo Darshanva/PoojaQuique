@@ -5,6 +5,7 @@ import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Plus, Pencil, Trash2, Save, X, ImageIcon } from "lucide-react"
+import { emitRealtime } from "@/lib/realtime"
 
 export interface PujariService {
   id: string
@@ -22,49 +23,72 @@ export interface PujariService {
 }
 
 
-const seed: PujariService[] = []
-
-async function fetchServices(): Promise<PujariService[]> {
-  const res = await fetch('/api/services', { cache: 'no-store', credentials: 'include' })
-  const data = await res.json() as { services?: Array<Record<string, unknown>> }
+async function fetchServices(): Promise<{ services: PujariService[]; rating: number }> {
+  const res = await fetch('/api/pujari/services', { cache: 'no-store', credentials: 'include' })
+  const data = await res.json() as { success?: boolean; services?: Array<Record<string, unknown>>; ratingAvg?: number; error?: string }
+  if (!res.ok || !data.success) throw new Error(data.error || 'Could not load your services.')
   const list = Array.isArray(data.services) ? data.services : []
-  return list.map((s) => ({
-    id: String(s.id || ''),
-    name: String(s.name || ''),
-    price: Number(s.basePrice || 0),
-    priceType: 'fixed' as const,
-    duration: String(s.durationMin ? s.durationMin + ' min' : '90 min'),
-    description: String(s.description || ''),
-    image: String(s.imageUrl || ''),
-    bookings: 0,
-    rating: 5.0,
-    on: true,
-  }))
+  return {
+    rating: Number(data.ratingAvg || 0),
+    services: list.map((x) => ({
+      id: String(x.id || ''),
+      name: String(x.name || ''),
+      price: Number(x.fixedPrice ?? x.minPrice ?? 0),
+      minPrice: x.minPrice ? Number(x.minPrice) : undefined,
+      maxPrice: x.maxPrice ? Number(x.maxPrice) : undefined,
+      priceType: String(x.pricingMode || 'FIXED') === 'FIXED' ? 'fixed' as const : 'range' as const,
+      duration: String(x.durationMin ? x.durationMin + ' min' : '90 min'),
+      description: String(x.description || ''),
+      image: String(x.imageUrl || ''),
+      bookings: Number(x.bookings || 0),
+      rating: Number(data.ratingAvg || 0),
+      on: Boolean(x.isActive),
+    })),
+  }
 }
 
 const emptyForm = { name: "", price: "", minPrice: "", maxPrice: "", priceType: "fixed" as "fixed" | "range", duration: "", description: "", image: "", on: true }
 
 export function PujariServices() {
-  const [services, setServices] = React.useState<PujariService[]>(seed)
-  React.useEffect(() => { fetchServices().then(setServices).catch(() => null) }, [])
+  const [services, setServices] = React.useState<PujariService[]>([])
+  const [loading, setLoading] = React.useState(true)
+  const [loadError, setLoadError] = React.useState<string | null>(null)
   const [editingId, setEditingId] = React.useState<string | null>(null)
   const [showForm, setShowForm] = React.useState(false)
   const [form, setForm] = React.useState(emptyForm)
   const [notice, setNotice] = React.useState<string | null>(null)
+  const [saving, setSaving] = React.useState(false)
 
-  const saveAll = (next: PujariService[]) => { setServices(next) }
+  const reload = React.useCallback(async () => {
+    setLoading(true); setLoadError(null)
+    try {
+      const { services: rows } = await fetchServices()
+      setServices(rows)
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : 'Could not load your services.')
+    } finally { setLoading(false) }
+  }, [])
+
+  React.useEffect(() => { void reload() }, [reload])
+
   const flash = (msg: string) => { setNotice(msg); window.setTimeout(() => setNotice(null), 2500) }
 
   const resetForm = () => { setForm(emptyForm); setEditingId(null); setShowForm(false) }
-
   const startAdd = () => { resetForm(); setShowForm(true) }
-  const startEdit = (s: PujariService) => {
-    setEditingId(s.id)
-    setForm({ name: s.name, price: String(s.price), minPrice: s.minPrice ? String(s.minPrice) : "", maxPrice: s.maxPrice ? String(s.maxPrice) : "", priceType: s.priceType || "fixed", duration: s.duration, description: s.description, image: s.image, on: s.on })
+  const startEdit = (svc: PujariService) => {
+    setEditingId(svc.id)
+    setForm({ name: svc.name, price: String(svc.price), minPrice: svc.minPrice ? String(svc.minPrice) : "", maxPrice: svc.maxPrice ? String(svc.maxPrice) : "", priceType: svc.priceType || "fixed", duration: svc.duration, description: svc.description, image: svc.image, on: svc.on })
     setShowForm(true)
   }
 
-  const submit = () => {
+  const durationToMin = (v: string): number | undefined => {
+    const m = v.trim().match(/^(\d+)\s*(min|mins|minute|minutes|hr|hrs|hour|hours)?$/i)
+    if (!m) return undefined
+    const n = Number(m[1]); const unit = (m[2] || 'min').toLowerCase()
+    return unit.startsWith('h') ? n * 60 : n
+  }
+
+  const submit = async () => {
     const name = form.name.trim()
     const price = Number(form.price)
     const minPrice = form.minPrice ? Number(form.minPrice) : undefined
@@ -75,27 +99,61 @@ export function PujariServices() {
     } else {
       if (!minPrice || !maxPrice || minPrice <= 0 || maxPrice < minPrice) { flash("A valid min/max price range is required."); return }
     }
-    const resolvedPrice = form.priceType === "fixed" ? price : (minPrice as number)
-    if (editingId) {
-      saveAll(services.map((s) => s.id === editingId ? { ...s, name, price: resolvedPrice, minPrice, maxPrice, priceType: form.priceType, duration: form.duration.trim() || s.duration, description: form.description.trim(), image: form.image.trim(), on: form.on } : s))
-      flash("Service updated.")
-    } else {
-      const item: PujariService = { id: `s_${Date.now()}`, name, price: resolvedPrice, minPrice, maxPrice, priceType: form.priceType, duration: form.duration.trim() || "2 hrs", description: form.description.trim(), image: form.image.trim(), bookings: 0, rating: 5.0, on: form.on }
-      saveAll([item, ...services])
-      flash("Service added.")
+    const payload = {
+      ...(editingId ? { id: editingId } : {}),
+      name,
+      description: form.description.trim() || undefined,
+      pricingMode: form.priceType === 'fixed' ? 'FIXED' as const : 'RANGE' as const,
+      fixedPrice: form.priceType === 'fixed' ? price : undefined,
+      minPrice: form.priceType === 'range' ? minPrice : undefined,
+      maxPrice: form.priceType === 'range' ? maxPrice : undefined,
+      durationMin: durationToMin(form.duration),
+      imageUrl: form.image.trim() || undefined,
+      isActive: form.on,
     }
-    resetForm()
+    setSaving(true)
+    try {
+      const res = await fetch('/api/pujari/services', {
+        method: editingId ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json().catch(() => null) as { success?: boolean; error?: string } | null
+      if (!res.ok || !data?.success) { flash(data?.error || 'Could not save service. Please try again.'); return }
+      emitRealtime("availability:update", { action: editingId ? "service-updated" : "service-added", service: name })
+      flash(editingId ? "Service updated." : "Service added.")
+      resetForm()
+      await reload()
+    } catch {
+      flash("Could not save service. Please try again.")
+    } finally { setSaving(false) }
   }
 
-  const remove = (id: string) => {
-    const s = services.find(x => x.id === id)
-    if (!s) return
-    if (!window.confirm(`Delete "${s.name}"?`)) return
-    saveAll(services.filter((x) => x.id !== id))
+  const remove = async (id: string) => {
+    const svc = services.find(x => x.id === id)
+    if (!svc) return
+    if (!window.confirm("Delete \"" + svc.name + "\"?")) return
+    const res = await fetch('/api/pujari/services', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ id }) }).catch(() => null)
+    if (!res || !res.ok) { flash("Could not delete service. Please try again."); return }
+    emitRealtime("availability:update", { action: "service-removed", service: svc.name })
     flash("Service deleted.")
+    await reload()
   }
 
-  const toggle = (id: string) => saveAll(services.map((s) => s.id === id ? { ...s, on: !s.on } : s))
+  const toggle = async (id: string) => {
+    const svc = services.find((x) => x.id === id)
+    if (!svc) return
+    const next = !svc.on
+    setServices((prev) => prev.map((x) => x.id === id ? { ...x, on: next } : x))
+    const res = await fetch('/api/pujari/services', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ id, isActive: next }) }).catch(() => null)
+    if (!res || !res.ok) {
+      setServices((prev) => prev.map((x) => x.id === id ? { ...x, on: svc.on } : x))
+      flash("Could not update availability. Please try again.")
+      return
+    }
+    emitRealtime("availability:update", { action: "service-toggled", service: svc.name, isActive: next })
+  }
 
   return (
     <div className="max-w-5xl">
@@ -116,7 +174,24 @@ export function PujariServices() {
             <button onClick={resetForm} className="p-2 rounded-lg hover:bg-muted"><X className="size-4" /></button>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
-            <label className="block">
+                          <label className="block">
+                <span className="text-[12px] font-semibold text-foreground">Pricing type</span>
+                <select value={form.priceType} onChange={(e) => setForm(f => ({ ...f, priceType: e.target.value as "fixed" | "range" }))} className="mt-1 w-full h-10 px-3 rounded-xl border border-line bg-surface text-sm">
+                  <option value="fixed">Fixed price</option>
+                  <option value="range">Price range</option>
+                </select>
+              </label>
+              {form.priceType === "range" && (<>
+                <label className="block">
+                  <span className="text-[12px] font-semibold text-foreground">Min price (₹)</span>
+                  <input type="number" min={0} value={form.minPrice} onChange={(e) => setForm(f => ({ ...f, minPrice: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border border-line bg-surface text-sm" placeholder="2500" />
+                </label>
+                <label className="block">
+                  <span className="text-[12px] font-semibold text-foreground">Max price (₹)</span>
+                  <input type="number" min={0} value={form.maxPrice} onChange={(e) => setForm(f => ({ ...f, maxPrice: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border border-line bg-surface text-sm" placeholder="5000" />
+                </label>
+              </>)}
+<label className="block">
               <span className="text-[12px] font-semibold text-foreground">Service name *</span>
               <input value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border border-line bg-surface text-sm" placeholder="e.g. Ganesh Puja" />
             </label>
@@ -142,12 +217,14 @@ export function PujariServices() {
             </label>
           </div>
           <div className="flex gap-3 mt-5">
-            <Button onClick={submit} className="gap-2"><Save className="size-4" />{editingId ? "Save changes" : "Add service"}</Button>
+            <Button onClick={() => void submit()} disabled={saving} className="gap-2"><Save className="size-4" />{saving ? "Saving..." : editingId ? "Save changes" : "Add service"}</Button>
             <Button variant="outline" onClick={resetForm}>Cancel</Button>
           </div>
         </div>
       )}
 
+      {loadError && <div className="mb-4 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">{loadError} <button className="underline font-semibold ml-2" onClick={() => void reload()}>Retry</button></div>}
+      {!loading && !loadError && services.length === 0 && <div className="mb-4 rounded-xl border border-line bg-card px-4 py-6 text-sm text-muted-foreground text-center">No services yet. Click Add Service to create your first offering — it will appear in search and booking once active.</div>}
       <div className="rounded-2xl border border-line bg-card shadow-soft overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">

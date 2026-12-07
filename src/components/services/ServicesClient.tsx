@@ -30,6 +30,19 @@ import {
 import { cn } from "@/lib/utils"
 import { SERVICES_CATALOG, type CatalogService, type ServiceCategory } from "@/lib/services-catalog"
 
+function toCatalog(d: { slug: string; name: string; description?: string; durationMin?: number; basePrice?: number; category?: string; popular?: boolean; imageUrl?: string }): CatalogService {
+  return {
+    id: d.slug, slug: d.slug, name: d.name, shortName: d.name,
+    category: d.popular ? "popular" : "ceremonies", categoryLabel: d.category || "Ceremony",
+    duration: d.durationMin ? d.durationMin + " min" : "90 min",
+    price: Number(d.basePrice || 0), popular: Boolean(d.popular),
+    description: d.description || "", significance: d.description || "",
+    image: d.imageUrl || "", gallery: d.imageUrl ? [d.imageUrl] : [],
+    benefits: [], itemsRequired: [], ritualSteps: [], inclusions: [], rating: 0, reviewCount: 0,
+  }
+}
+
+
 const categories: { id: "all" | ServiceCategory; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "all", label: "All Services", icon: Sparkles },
   { id: "popular", label: "Popular", icon: Sparkles },
@@ -46,6 +59,8 @@ const priceRanges = [
 ]
 
 export function ServicesClient() {
+  const [catalog, setCatalog] = React.useState<CatalogService[]>([])
+  React.useEffect(() => { let cancelled = false; fetch("/api/services", { cache: "no-store" }).then(async (r) => r.json()).then((d: { services?: Array<Record<string, unknown>> }) => { if (cancelled || !Array.isArray(d.services)) return; const editorial = new Map(SERVICES_CATALOG.map((x) => [x.slug, x])); setCatalog(d.services.map((row) => { const slug = String(row.slug || ""); const ed = editorial.get(slug); const base = toCatalog({ slug, name: String(row.name || slug), description: String(row.description || ""), durationMin: Number(row.durationMin || 90), basePrice: Number(row.basePrice || 0), category: String(row.category || ""), popular: Boolean(row.popular), imageUrl: String(row.imageUrl || "") }); return ed ? { ...ed, ...base, image: base.image || ed.image, gallery: base.gallery.length ? base.gallery : ed.gallery, description: base.description || ed.description, significance: ed.significance, benefits: ed.benefits, itemsRequired: ed.itemsRequired, ritualSteps: ed.ritualSteps, inclusions: ed.inclusions } : base })) }).catch(() => null); return () => { cancelled = true } }, [])
   const [activeCategory, setActiveCategory] = React.useState<"all" | ServiceCategory>("all")
   const [viewMode, setViewMode] = React.useState<"grid" | "list">("grid")
   const [searchQuery, setSearchQuery] = React.useState("")
@@ -55,7 +70,7 @@ export function ServicesClient() {
   const [visibleCount, setVisibleCount] = React.useState(12)
 
   const filteredServices = React.useMemo(() => {
-    let result = activeCategory === "all" ? [...SERVICES_CATALOG] : SERVICES_CATALOG.filter((s) => s.category === activeCategory)
+    let result = activeCategory === "all" ? [...catalog] : catalog.filter((s) => s.category === activeCategory)
 
     if (searchQuery) {
       const q = searchQuery.toLowerCase()

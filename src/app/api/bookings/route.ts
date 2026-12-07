@@ -129,8 +129,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: "Could not create booking. Demo mode uses local store.",
-        demoFallback: true,
+        error: "Could not create booking. Please try again.",
       },
       { status: 503 }
     )

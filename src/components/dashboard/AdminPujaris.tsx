@@ -13,38 +13,36 @@ export { AdminPujaris as Pujaris }
 type Status = "active" | "verified" | "suspended" | "pending"
 type Pujari = { id: string; name: string; email: string; phone: string; rating: number; trustScore: number; status: Status; totalBookings: number; totalEarnings: number; joinDate: string }
 
-const SEED: Pujari[] = [
-  { id: "1", name: "Pandit Ravi Sharma", email: "ravi@pujaquick.com", phone: "+91 98765 12345", rating: 4.9, trustScore: 96, status: "verified", totalBookings: 142, totalEarnings: 85000, joinDate: "2025-01-15" },
-  { id: "2", name: "Priya Singh", email: "priya@pujaquick.com", phone: "+91 98765 65432", rating: 4.8, trustScore: 94, status: "verified", totalBookings: 98, totalEarnings: 52000, joinDate: "2025-03-20" },
-  { id: "3", name: "Vikram Patel", email: "vikram@pujaquick.com", phone: "+91 98765 98765", rating: 4.7, trustScore: 92, status: "verified", totalBookings: 76, totalEarnings: 38000, joinDate: "2025-05-10" },
-  { id: "4", name: "New Pujari", email: "newpujari@pujaquick.com", phone: "+91 98765 55555", rating: 0, trustScore: 0, status: "pending", totalBookings: 0, totalEarnings: 0, joinDate: "2026-11-20" },
-]
-
-const STORAGE_KEY = "pujaquick_admin_pujaris"
-
-function load(): Pujari[] {
-  if (typeof window === "undefined") return SEED
-  try { const raw = null; if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p } } catch {}
-  return SEED
-}
-
 export function AdminPujaris() {
   const router = useRouter()
-  const [pujaris, setPujaris] = React.useState<Pujari[]>(() => load())
+  const [pujaris, setPujaris] = React.useState<Pujari[]>([])
   const [query, setQuery] = React.useState("")
   const [showSearch, setShowSearch] = React.useState(false)
   const [viewId, setViewId] = React.useState<string | null>(null)
 
-  const persist = (next: Pujari[]) => { setPujaris(next); try { /* server-backed */ } catch {} }
+  const reload = React.useCallback(async () => {
+    const res = await fetch("/api/admin/pujaris", { credentials: "include", cache: "no-store" }).catch(() => null)
+    if (!res || !res.ok) return
+    const data = await res.json().catch(() => null) as { pujaris?: Pujari[] } | null
+    if (data?.pujaris) setPujaris(data.pujaris)
+  }, [])
+  React.useEffect(() => { void reload() }, [reload])
+  const persist = (next: Pujari[]) => { setPujaris(next) }
   const filtered = pujaris.filter(p => !query || p.name.toLowerCase().includes(query.toLowerCase()) || p.email.toLowerCase().includes(query.toLowerCase()))
 
-  const toggleStatus = (id: string) => {
-    const next = pujaris.map(p => p.id === id ? { ...p, status: (p.status === "verified" || p.status === "active" ? "suspended" : "verified") as Status } : p)
-    persist(next)
-    toast.success("Pujari status updated.")
+  const toggleStatus = async (id: string) => {
+    const current = pujaris.find(p => p.id === id)
+    if (!current) return
+    const nextVerified = current.status !== "verified"
+    const res = await fetch("/api/admin/pujaris", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id, isVerified: nextVerified }) }).catch(() => null)
+    if (!res || !res.ok) { toast.error("Could not update pujari verification."); return }
+    persist(pujaris.map(p => p.id === id ? { ...p, status: nextVerified ? "verified" as Status : "pending" as Status } : p))
+    toast.success(nextVerified ? "Pujari verified." : "Pujari verification removed.")
   }
-  const remove = (id: string) => {
-    if (!window.confirm("Remove this pujari from the platform?")) return
+  const remove = async (id: string) => {
+    if (!window.confirm("Remove this pujari profile from the platform?")) return
+    const res = await fetch("/api/admin/pujaris?id=" + encodeURIComponent(id), { method: "DELETE", credentials: "include" }).catch(() => null)
+    if (!res || !res.ok) { toast.error("Could not remove pujari."); return }
     persist(pujaris.filter(p => p.id !== id))
     toast.success("Pujari removed.")
   }

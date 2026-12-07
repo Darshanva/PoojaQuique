@@ -6,36 +6,43 @@ import { useBookingsStore } from "@/lib/bookings-store"
 
 export function AdminDashboard() {
   const { bookings } = useBookingsStore()
-  const totalBookings = bookings.length || 1842
-  const pendingDisputes = 12
-  const fraudAlerts = 4
-
-  const users = [
-    { name: "Darshan Patel", joined: "Nov 1, 2026", bookings: 14, status: "Active" },
-    { name: "Priya Sharma", joined: "Oct 22, 2026", bookings: 3, status: "Active" },
-    { name: "Ramesh Verma", joined: "Oct 15, 2026", bookings: 7, status: "Pending" },
-    { name: "Anil Kumar", joined: "Sep 30, 2026", bookings: 1, status: "Suspended" },
-  ]
-
-  const payments = [
-    { tx: "Payout · SS", amount: "₹8,200", type: "Payout", status: "Paid" },
-    { tx: "Booking · PS", amount: "₹3,500", type: "Booking", status: "Paid" },
-    { tx: "Wallet top-up", amount: "₹1,200", type: "Wallet", status: "Pending" },
-    { tx: "Refund · RV", amount: "−₹420", type: "Refund", status: "Failed" },
-  ]
-
-  const disputes = [
-    { user: "Priya Sharma", amount: "₹3,500", reason: "Service not delivered", status: "Open" },
-    { user: "Ramesh Verma", amount: "₹1,200", reason: "Pujari late arrival", status: "Reviewing" },
-    { user: "Anil Kumar", amount: "₹2,800", reason: "Payment mismatch", status: "Open" },
-  ]
-
-  const activities = [
-    { title: "New user signup", detail: "Darshan Patel joined", time: "2h ago", color: "#10B981" },
-    { title: "Payout processed", detail: "₹8,200 to Shri Sharma Ji", time: "5h ago", color: "#06B6D4" },
-    { title: "Fraud alert", detail: "Unusual activity flagged", time: "12h ago", color: "#F97316" },
-    { title: "Dispute opened", detail: "Booking ₹1,200 contested", time: "1d ago", color: "#EF4444" },
-  ]
+  const [adminUsers, setAdminUsers] = React.useState<Array<{ id: string; name: string; joinDate: string; bookings: number; role?: string }>>([])
+  const [adminPayments, setAdminPayments] = React.useState<Array<{ id: string; transactionId: string; amount: number; status: string; userName: string; ceremony?: string }>>([])
+  const [pujariCount, setPujariCount] = React.useState(0)
+  React.useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      const [uRes, pRes, puRes] = await Promise.all([
+        fetch("/api/admin/users", { credentials: "include", cache: "no-store" }).catch(() => null),
+        fetch("/api/admin/payments", { credentials: "include", cache: "no-store" }).catch(() => null),
+        fetch("/api/admin/pujaris", { credentials: "include", cache: "no-store" }).catch(() => null),
+      ])
+      if (cancelled) return
+      if (uRes?.ok) { const d = await uRes.json().catch(() => null) as { users?: typeof adminUsers } | null; if (d?.users) setAdminUsers(d.users) }
+      if (pRes?.ok) { const d = await pRes.json().catch(() => null) as { payments?: typeof adminPayments } | null; if (d?.payments) setAdminPayments(d.payments) }
+      if (puRes?.ok) { const d = await puRes.json().catch(() => null) as { pujaris?: unknown[] } | null; if (Array.isArray(d?.pujaris)) setPujariCount(d.pujaris.length) }
+    })()
+    return () => { cancelled = true }
+  }, [])
+  const totalBookings = bookings.length
+  const totalUsers = adminUsers.length
+  const revenue = adminPayments.filter((p) => p.status === "success").reduce((sum, p) => sum + Number(p.amount || 0), 0)
+  const failedPayments = adminPayments.filter((p) => p.status === "failed")
+  const pendingDisputes = bookings.filter((b) => b.refundRequested).length
+  const fraudAlerts = failedPayments.length
+  const users = adminUsers.slice(0, 5).map((u) => ({ name: u.name, joined: u.joinDate, bookings: u.bookings, status: "Active" }))
+  const payments = adminPayments.slice(0, 5).map((p) => ({ tx: p.transactionId.slice(0, 18), amount: "₹" + Number(p.amount || 0).toLocaleString("en-IN"), type: "Booking", status: p.status === "success" ? "Paid" : p.status === "pending" ? "Pending" : p.status === "refunded" ? "Refunded" : "Failed" }))
+  const disputes = bookings.filter((b) => b.refundRequested).slice(0, 5).map((b) => ({ user: b.customerName, amount: "₹" + Number(b.amount || 0).toLocaleString("en-IN"), reason: b.notes || "Refund requested", status: "Open" }))
+  const activities = bookings.slice(0, 4).map((b) => ({ title: "Booking " + b.status, detail: b.ceremony + " · " + b.customerName, time: b.date || "", color: "#10B981" }))
+  const chartBars = React.useMemo(() => {
+    const now = Date.now(); const buckets = [0, 0, 0, 0, 0]
+    for (const b of bookings) { const t = new Date(b.createdAt).getTime(); if (Number.isNaN(t)) continue; const weeksAgo = Math.floor((now - t) / (7 * 86400000)); if (weeksAgo < 0) buckets[4]++; else if (weeksAgo < 5) buckets[4 - weeksAgo]++ }
+    const max = Math.max(...buckets, 1)
+    return buckets.map((v) => Math.max(4, Math.round((v / max) * 100)))
+  }, [bookings])
+  const resolveDispute = async (bookingId: string) => {
+    toast.success("Dispute review noted for booking " + bookingId.slice(0, 8) + ". Refund status is managed in Payments.")
+  }
 
   return (
     <div className="max-w-[1500px]">
@@ -48,12 +55,12 @@ export function AdminDashboard() {
 
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-4 mb-4">
         {[
-          { label: "Total users", value: "12,548", sub: "+8.2% this month", color: "#06B6D4" },
-          { label: "Total pujaris", value: "342", sub: "96% verified", color: "#5847D6" },
-          { label: "Total revenue", value: "₹2.4M", sub: "+12.4% vs last month", color: "#10B981" },
-          { label: "Bookings", value: String(totalBookings), sub: "+6.1% this week", color: "#F97316" },
-          { label: "Disputes", value: String(pendingDisputes), sub: "2 require action", color: "#EF4444" },
-          { label: "Fraud alerts", value: String(fraudAlerts), sub: "Investigating", color: "#EC4899" },
+          { label: "Total users", value: String(totalUsers), sub: "Registered accounts", color: "#06B6D4" },
+          { label: "Total pujaris", value: String(pujariCount), sub: "Pujari profiles", color: "#5847D6" },
+          { label: "Total revenue", value: "₹" + revenue.toLocaleString("en-IN"), sub: "Paid payments", color: "#10B981" },
+          { label: "Bookings", value: String(totalBookings), sub: "All bookings", color: "#F97316" },
+          { label: "Disputes", value: String(pendingDisputes), sub: "Refund requests", color: "#EF4444" },
+          { label: "Failed payments", value: String(fraudAlerts), sub: "Need attention", color: "#EC4899" },
         ].map((k) => (
           <div key={k.label} className="card p-5">
             <div className="flex items-start justify-between">
@@ -78,7 +85,7 @@ export function AdminDashboard() {
             </select>
           </div>
           <div className="h-56 flex items-end gap-2 px-2 pt-3 pb-2 border-b border-line">
-            {[45, 78, 62, 90, 55].map((v, i) => (
+            {chartBars.map((v, i) => (
               <div
                 key={i}
                 className="flex-1 bg-gradient-to-t from-primary to-secondary rounded-t-lg relative group"
@@ -127,7 +134,7 @@ export function AdminDashboard() {
         <div className="card p-6">
           <div className="flex items-center justify-between mb-5">
             <h3 className="text-lg font-semibold">Users</h3>
-            <span className="text-xs font-bold text-secondary uppercase tracking-wider">12,548</span>
+            <span className="text-xs font-bold text-secondary uppercase tracking-wider">{totalUsers}</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -168,7 +175,7 @@ export function AdminDashboard() {
         <div className="card p-6">
           <div className="flex items-center justify-between mb-5">
             <h3 className="text-lg font-semibold">Payments</h3>
-            <span className="text-xs font-bold text-success uppercase tracking-wider">₹2.4M</span>
+            <span className="text-xs font-bold text-success uppercase tracking-wider">{"₹" + revenue.toLocaleString("en-IN")}</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -229,7 +236,7 @@ export function AdminDashboard() {
                   <span className="px-2 py-0.5 rounded-full bg-surface border border-line text-[10px] font-semibold text-foreground">
                     {d.status}
                   </span>
-                  <button onClick={() => toast.success("Dispute marked as resolved.")} className="text-[11px] font-semibold text-primary hover:underline">Resolve</button>
+                  <button onClick={() => toast.success("Refund request noted. Process it from Payments (Refund) to complete the refund.")} className="text-[11px] font-semibold text-primary hover:underline">Resolve</button>
                 </div>
               </div>
             ))}
@@ -241,29 +248,29 @@ export function AdminDashboard() {
           <div className="space-y-3.5">
             <div className="flex items-center justify-between p-3 rounded-xl bg-warning/10 border border-warning/20">
               <div>
-                <p className="text-[12px] font-semibold text-warning">Unusual activity</p>
-                <p className="text-[10px] text-muted-foreground">Multiple rapid bookings</p>
+                <p className="text-[12px] font-semibold text-warning">Failed payments</p>
+                <p className="text-[10px] text-muted-foreground">{failedPayments.length} payment(s) failed</p>
               </div>
               <span className="text-[11px] font-bold text-warning">Review</span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-warning/10 border border-warning/20">
               <div>
-                <p className="text-[12px] font-semibold text-warning">Mismatched location</p>
-                <p className="text-[10px] text-muted-foreground">Device flagged in Delhi</p>
+                <p className="text-[12px] font-semibold text-warning">Pending payments</p>
+                <p className="text-[10px] text-muted-foreground">{adminPayments.filter((p) => p.status === "pending").length} awaiting completion</p>
               </div>
               <span className="text-[11px] font-bold text-warning">Monitor</span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-danger/10 border border-danger/20">
               <div>
-                <p className="text-[12px] font-semibold text-danger">Blocked transaction</p>
-                <p className="text-[10px] text-muted-foreground">₹5,000 fraud attempt</p>
+                <p className="text-[12px] font-semibold text-danger">Refunds processed</p>
+                <p className="text-[10px] text-muted-foreground">{adminPayments.filter((p) => p.status === "refunded").length} refunded payment(s)</p>
               </div>
               <span className="text-[11px] font-bold text-danger">Blocked</span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-muted border border-line">
               <div>
                 <p className="text-[12px] font-semibold text-foreground">Clean sweep</p>
-                <p className="text-[10px] text-muted-foreground">214 transactions safe</p>
+                <p className="text-[10px] text-muted-foreground">{adminPayments.filter((p) => p.status === "success").length} paid transactions</p>
               </div>
               <span className="text-[11px] font-bold text-success">Clear</span>
             </div>

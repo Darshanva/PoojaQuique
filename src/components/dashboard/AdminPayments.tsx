@@ -20,39 +20,23 @@ type Payment = {
   transactionId: string
 }
 
-const SEED: Payment[] = [
-  { id: "1", userName: "Rahul Sharma", amount: 5200, method: "upi", status: "success", date: "2026-11-25", transactionId: "TXN123456789" },
-  { id: "2", userName: "Priya Patel", amount: 15000, method: "card", status: "success", date: "2026-12-10", transactionId: "TXN987654321" },
-  { id: "3", userName: "Amit Singh", amount: 5500, method: "netbanking", status: "pending", date: "2026-12-15", transactionId: "TXN555555555" },
-  { id: "4", userName: "Sunita Sharma", amount: 3800, method: "wallet", status: "refunded", date: "2026-11-30", transactionId: "TXN111111111" },
-  { id: "5", userName: "Karan Patel", amount: 5200, method: "upi", status: "failed", date: "2026-12-20", transactionId: "TXN222222222" },
-]
-
-const STORAGE_KEY = "pujaquick_admin_payments"
-
-function load(): Payment[] {
-  if (typeof window === "undefined") return SEED
-  try {
-    const raw = null
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed
-    }
-  } catch {}
-  return SEED
-}
-
 export function AdminPayments() {
-  const [payments, setPayments] = React.useState<Payment[]>(() => load())
+  const [payments, setPayments] = React.useState<Payment[]>([])
   const [query, setQuery] = React.useState("")
   const [statusFilter, setStatusFilter] = React.useState<PaymentStatus | "all">("all")
   const [showSearch, setShowSearch] = React.useState(false)
   const [busy, setBusy] = React.useState<string | null>(null)
 
-  const persist = (next: Payment[]) => {
-    setPayments(next)
-    try { /* server-backed */ } catch {}
-  }
+  const persist = (next: Payment[]) => { setPayments(next) }
+  const reload = React.useCallback(async () => {
+    const res = await fetch("/api/admin/payments", { credentials: "include", cache: "no-store" }).catch(() => null)
+    if (!res || !res.ok) return [] as Payment[]
+    const data = await res.json().catch(() => null) as { payments?: Payment[] } | null
+    const rows = data?.payments || []
+    setPayments(rows)
+    return rows
+  }, [])
+  React.useEffect(() => { void reload() }, [reload])
 
   const filtered = React.useMemo(() => payments.filter((p) => {
     const q = query.toLowerCase()
@@ -79,21 +63,21 @@ export function AdminPayments() {
     toast.success(`Exported ${payments.length} payments to CSV.`)
   }
 
-  const refresh = () => {
+  const refresh = async () => {
     setQuery("")
     setStatusFilter("all")
-    const fresh = load()
-    setPayments(fresh)
-    toast.success(`Refreshed ${fresh.length} payments.`)
+    const fresh = await reload()
+    toast.success("Refreshed " + fresh.length + " payments.")
   }
 
-  const updateStatus = (id: string, status: PaymentStatus, label: string) => {
+  const updateStatus = async (id: string, status: PaymentStatus, label: string) => {
     setBusy(id)
-    window.setTimeout(() => {
-      persist(payments.map(p => p.id === id ? { ...p, status } : p))
-      setBusy(null)
-      toast.success(label)
-    }, 400)
+    const apiStatus = status === "success" ? "PAID" : status.toUpperCase()
+    const res = await fetch("/api/admin/payments", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id, status: apiStatus }) }).catch(() => null)
+    setBusy(null)
+    if (!res || !res.ok) { toast.error("Could not update payment."); return }
+    persist(payments.map(p => p.id === id ? { ...p, status } : p))
+    toast.success(label)
   }
 
   return (
@@ -128,8 +112,8 @@ export function AdminPayments() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
           <div className="glass p-4 rounded-xl"><div className="text-2xl font-bold text-success">₹{totalRevenue.toLocaleString("en-IN")}</div><p className="text-xs text-muted-foreground">Total Revenue</p></div>
-          <div className="glass p-4 rounded-xl bg-danger/10"><div className="text-2xl font-bold text-warning">₹{(pendingCount * 5000).toLocaleString("en-IN")}</div><p className="text-xs text-muted-foreground">Pending</p></div>
-          <div className="glass p-4 rounded-xl bg-canvas"><div className="text-2xl font-bold text-muted-foreground">₹{(refundedCount * 5000).toLocaleString("en-IN")}</div><p className="text-xs text-muted-foreground">Refunded</p></div>
+          <div className="glass p-4 rounded-xl bg-danger/10"><div className="text-2xl font-bold text-warning">₹{payments.filter(p => p.status === "pending").reduce((s, p) => s + p.amount, 0).toLocaleString("en-IN")}</div><p className="text-xs text-muted-foreground">Pending</p></div>
+          <div className="glass p-4 rounded-xl bg-canvas"><div className="text-2xl font-bold text-muted-foreground">₹{payments.filter(p => p.status === "refunded").reduce((s, p) => s + p.amount, 0).toLocaleString("en-IN")}</div><p className="text-xs text-muted-foreground">Refunded</p></div>
         </div>
 
         <div className="overflow-x-auto">

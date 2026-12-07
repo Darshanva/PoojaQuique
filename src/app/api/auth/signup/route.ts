@@ -12,7 +12,12 @@ const bodySchema = z.object({
   email: z.string().email(),
   password: z.string().min(6).max(128),
   phone: z.string().min(10).max(15).optional(),
-  role: z.enum(["devotee", "pujari", "admin"]).default("devotee"),
+  role: z.enum(["devotee", "pujari"]).default("devotee"),
+  city: z.string().max(80).optional(),
+  languages: z.array(z.string().max(40)).max(10).optional(),
+  experienceYrs: z.number().int().min(0).max(70).optional(),
+  specialities: z.array(z.string().max(80)).max(20).optional(),
+  documents: z.array(z.string().max(500)).max(10).optional(),
 })
 
 function mapRole(role: string): Role {
@@ -64,7 +69,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: msg }, { status: 400 })
     }
 
-    const { name, email, password, phone, role } = parsed.data
+    const { name, email, password, phone, role, city, languages, experienceYrs, specialities, documents } = parsed.data
     const emailNorm = email.toLowerCase().trim()
 
     const existing = await prisma.user.findFirst({
@@ -96,9 +101,17 @@ export async function POST(req: NextRequest) {
           ? {
               pujariProfile: {
                 create: {
-                  shopName: `${name.trim()}'s Services`,
+                  shopName: name.trim(),
+                  // PENDING_VERIFICATION until an admin verifies (isVerified=false)
                   isVerified: false,
-                  trustScore: 50,
+                  trustScore: 0,
+                  city: city?.trim() || null,
+                  languages: languages || [],
+                  experienceYrs: experienceYrs || 0,
+                  specialities: specialities || [],
+                  documents: documents || [],
+                  isOnline: false,
+                  acceptingBookings: false,
                 },
               },
             }

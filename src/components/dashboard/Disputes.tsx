@@ -16,9 +16,7 @@ interface Dispute {
   created: string
 }
 
-const INITIAL: Dispute[] = [
-  { id: "d1", bookingId: "b_seed_2", raisedBy: "Customer", reason: "Pujari arrived late", status: "open", created: "2026-12-02" },
-]
+const INITIAL: Dispute[] = []
 
 export function Disputes() {
   const [disputes, setDisputes] = React.useState<Dispute[]>(INITIAL)

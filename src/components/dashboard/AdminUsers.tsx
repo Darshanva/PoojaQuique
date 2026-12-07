@@ -13,57 +13,55 @@ type Role = "customer" | "pujari" | "admin"
 type Status = "active" | "suspended" | "pending"
 type User = { id: string; name: string; email: string; role: Role; status: Status; joinDate: string; bookings: number }
 
-const SEED: User[] = [
-  { id: "1", name: "Admin User", email: "admin@pujaquick.com", role: "admin", status: "active", joinDate: "2026-01-15", bookings: 12 },
-  { id: "2", name: "Super User", email: "super@pujaquick.com", role: "admin", status: "active", joinDate: "2026-02-20", bookings: 8 },
-  { id: "3", name: "Rahul Sharma", email: "rahul@email.com", role: "customer", status: "active", joinDate: "2026-03-10", bookings: 3 },
-  { id: "4", name: "Priya Patel", email: "priya@email.com", role: "customer", status: "active", joinDate: "2026-04-05", bookings: 5 },
-  { id: "5", name: "Vikram Singh", email: "vikram@email.com", role: "customer", status: "suspended", joinDate: "2026-05-12", bookings: 1 },
-  { id: "6", name: "New User", email: "new@pujaquick.com", role: "customer", status: "pending", joinDate: "2026-11-20", bookings: 0 },
-]
-
-
-function load(): User[] {
-  if (typeof window === "undefined") return SEED
-  try { const raw = null; if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p } } catch {}
-  return SEED
-}
-
 const empty = { name: "", email: "", role: "customer" as Role, status: "active" as Status }
 
 export function AdminUsers() {
-  const [users, setUsers] = React.useState<User[]>(() => load())
+  const [users, setUsers] = React.useState<User[]>([])
   const [query, setQuery] = React.useState("")
   const [showSearch, setShowSearch] = React.useState(false)
   const [showForm, setShowForm] = React.useState(false)
   const [editingId, setEditingId] = React.useState<string | null>(null)
   const [form, setForm] = React.useState(empty)
 
-  const persist = (next: User[]) => { setUsers(next); try { /* server-backed */ } catch {} }
+  const reload = React.useCallback(async () => {
+    const res = await fetch("/api/admin/users", { credentials: "include", cache: "no-store" }).catch(() => null)
+    if (!res || !res.ok) return
+    const data = await res.json().catch(() => null) as { users?: User[] } | null
+    if (data?.users) setUsers(data.users)
+  }, [])
+  React.useEffect(() => { void reload() }, [reload])
+  const persist = (next: User[]) => { setUsers(next) }
   const filtered = users.filter(u => !query || u.name.toLowerCase().includes(query.toLowerCase()) || u.email.toLowerCase().includes(query.toLowerCase()))
 
-  const toggleStatus = (id: string) => {
-    const next = users.map(u => u.id === id ? { ...u, status: (u.status === "active" ? "suspended" : "active") as Status } : u)
-    persist(next)
-    toast.success("User status updated.")
+  const toggleStatus = () => {
+    toast.info("Account suspension requires a status field; use Delete to remove a user, or Edit to change role.")
   }
-  const deleteUser = (id: string) => {
+  const deleteUser = async (id: string) => {
     if (!window.confirm("Delete this user? This cannot be undone.")) return
+    const res = await fetch("/api/admin/users?id=" + encodeURIComponent(id), { method: "DELETE", credentials: "include" }).catch(() => null)
+    if (!res || !res.ok) { toast.error("Could not delete user."); return }
     persist(users.filter(u => u.id !== id))
     toast.success("User deleted.")
   }
   const startEdit = (u: User) => { setEditingId(u.id); setForm({ name: u.name, email: u.email, role: u.role, status: u.status }); setShowForm(true) }
   const startAdd = () => { setEditingId(null); setForm(empty); setShowForm(true) }
-  const submit = () => {
+  const submit = async () => {
     if (!form.name.trim() || !form.email.trim()) { toast.error("Name and email are required."); return }
     if (editingId) {
-      persist(users.map(u => u.id === editingId ? { ...u, ...form } : u))
+      const res = await fetch("/api/admin/users", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id: editingId, name: form.name.trim(), role: form.role }) }).catch(() => null)
+      const data = await res?.json().catch(() => null) as { success?: boolean; error?: string } | null
+      if (!res?.ok || !data?.success) { toast.error(data?.error || "Could not update user."); return }
       toast.success("User updated.")
     } else {
-      persist([{ id: `u_${Date.now()}`, ...form, joinDate: new Date().toISOString().slice(0, 10), bookings: 0 }, ...users])
+      const password = window.prompt("Password for the new user (min 6 characters):") || ""
+      if (password.length < 6) { toast.error("Password must be at least 6 characters."); return }
+      const res = await fetch("/api/admin/users", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ name: form.name.trim(), email: form.email.trim(), password, role: form.role }) }).catch(() => null)
+      const data = await res?.json().catch(() => null) as { success?: boolean; error?: string } | null
+      if (!res?.ok || !data?.success) { toast.error(data?.error || "Could not add user."); return }
       toast.success("User added.")
     }
     setShowForm(false); setEditingId(null); setForm(empty)
+    await reload()
   }
 
   return (
@@ -107,7 +105,7 @@ export function AdminUsers() {
                   <td className="text-sm text-muted-foreground">{u.joinDate}</td>
                   <td>{u.bookings}</td>
                   <td><div className="flex gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => toggleStatus(u.id)} title={u.status === "active" ? "Suspend" : "Activate"}>{u.status === "active" ? <AlertCircle className="size-3" /> : <CheckCircle className="size-3" />}</Button>
+                    <Button variant="ghost" size="sm" onClick={() => toggleStatus()} title={u.status === "active" ? "Suspend" : "Activate"}>{u.status === "active" ? <AlertCircle className="size-3" /> : <CheckCircle className="size-3" />}</Button>
                     <Button variant="ghost" size="sm" onClick={() => startEdit(u)} title="Edit"><Edit className="size-3" /></Button>
                     <Button variant="ghost" size="sm" onClick={() => deleteUser(u.id)} title="Delete"><Trash className="size-3" /></Button>
                   </div></td>

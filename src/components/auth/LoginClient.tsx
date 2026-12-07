@@ -286,12 +286,6 @@ export function LoginClient() {
           )}
         </Button>
 
-        <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground leading-relaxed">
-          <p className="font-semibold text-foreground mb-1">Demo accounts (password: <code>demo1234</code>)</p>
-          <p>customer@demo.com → Customer dashboard</p>
-          <p>pujari@demo.com → Pujari dashboard</p>
-          <p>admin@demo.com → Admin dashboard</p>
-        </div>
       </div>
     </form>
   )

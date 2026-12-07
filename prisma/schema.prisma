@@ -102,6 +102,7 @@ model Pujari {
   languages     String[] @default([])
   specialities  String[] @default([])
   city          String?
+  documents     String[] @default([])
   lat           Float?
   lng           Float?
   basePrice     Int?

@@ -5,42 +5,26 @@ import { toast } from "@/lib/toast-store"
 import { motion } from "framer-motion"
 import { Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useBookingsStore } from "@/lib/bookings-store"
 
 export function Earnings() {
-  const [earnings] = React.useState<Array<{
-    id: string
-    date: string
-    ceremony: string
-    pujari: string
-    amount: number
-    status: "completed" | "pending"
-  }>>([
-    { id: "1", date: "2026-11-20", ceremony: "Ganesh Puja", pujari: "Pandit Ravi Sharma", amount: 5200, status: "completed" },
-    { id: "2", date: "2026-11-22", ceremony: "Wedding Ceremony", pujari: "Priya Singh", amount: 15000, status: "completed" },
-    { id: "3", date: "2026-11-25", ceremony: "Lakshmi Puja", pujari: "Vikram Patel", amount: 3800, status: "completed" },
-    { id: "4", date: "2026-11-28", ceremony: "Mundan Ceremony", pujari: "Pandit Venkatesh", amount: 3100, status: "pending" },
-    { id: "5", date: "2026-12-01", ceremony: "Housewarming", pujari: "Pandit Ravi Sharma", amount: 5500, status: "completed" },
-  ])
-
-  const _totalEarnings = earnings
-    .filter(e => e.status === "completed")
-    .reduce((sum, e) => sum + e.amount, 0)
-
-  const pendingEarnings = earnings
-    .filter(e => e.status === "pending")
-    .reduce((sum, e) => sum + e.amount, 0)
-
-  const monthlyTotal = 850000
-
-  const monthlyBreakdown = earnings.reduce<Array<{ ceremony: string; amount: number }>>(
-    (acc, entry) => {
-      const existing = acc.find((item) => item.ceremony === entry.ceremony)
-      if (existing) existing.amount += entry.amount
-      else acc.push({ ceremony: entry.ceremony, amount: entry.amount })
-      return acc
-    },
-    []
-  )
+  const bookings = useBookingsStore((st) => st.bookings)
+  const earnings = bookings.map((b) => ({
+    id: b.id,
+    date: b.date || b.createdAt.slice(0, 10),
+    ceremony: b.ceremony,
+    pujari: b.pujari,
+    amount: Number(b.amount || 0),
+    status: (b.status === "completed" ? "completed" : "pending") as "completed" | "pending",
+  }))
+  const _totalEarnings = earnings.filter((e) => e.status === "completed").reduce((sum, e) => sum + e.amount, 0)
+  const pendingEarnings = earnings.filter((e) => e.status === "pending").reduce((sum, e) => sum + e.amount, 0)
+  const monthlyTotal = _totalEarnings
+  const monthlyBreakdown = earnings.reduce<Array<{ ceremony: string; amount: number }>>((acc, entry) => {
+    const existing = acc.find((item) => item.ceremony === entry.ceremony)
+    if (existing) existing.amount += entry.amount; else acc.push({ ceremony: entry.ceremony, amount: entry.amount })
+    return acc
+  }, [])
 
   return (
     <motion.div

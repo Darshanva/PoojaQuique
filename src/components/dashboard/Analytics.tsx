@@ -4,104 +4,97 @@ import * as React from "react"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { RefreshCcw } from "lucide-react"
+import { useBookingsStore } from "@/lib/bookings-store"
 
 export function Analytics() {
-  const [_analytics, setAnalytics] = React.useState({
-    totalUsers: 2456,
-    totalBookings: 8923,
-    totalPujaris: 47,
-    activeUsersToday: 128,
-    revenueThisMonth: 850000,
-    growthRate: 12.5,
-  })
+  const bookings = useBookingsStore((s) => s.bookings)
+  const [totalUsers, setTotalUsers] = React.useState(0)
+  const [totalPujaris, setTotalPujaris] = React.useState(0)
+  const [verifiedPujaris, setVerifiedPujaris] = React.useState(0)
+  const [revenue, setRevenue] = React.useState(0)
+  const [loading, setLoading] = React.useState(false)
 
-  const [_chartData, _setChartData] = React.useState<Array<{
-    name: string
-    booked: number
-    revenue: number
-  }>>([
-    { name: "Jan", booked: 120, revenue: 450000 },
-    { name: "Feb", booked: 98, revenue: 380000 },
-    { name: "Mar", booked: 156, revenue: 620000 },
-    { name: "Apr", booked: 110, revenue: 480000 },
-    { name: "May", booked: 134, revenue: 550000 },
-    { name: "Jun", booked: 142, revenue: 580000 },
-    { name: "Jul", booked: 167, revenue: 710000 },
-    { name: "Aug", booked: 153, revenue: 680000 },
-    { name: "Sep", booked: 178, revenue: 750000 },
-    { name: "Oct", booked: 165, revenue: 720000 },
-    { name: "Nov", booked: 192, revenue: 850000 },
-    { name: "Dec", booked: 150, revenue: 650000 },
-  ])
+  const load = React.useCallback(async () => {
+    setLoading(true)
+    try {
+      const [uRes, pRes, payRes] = await Promise.all([
+        fetch("/api/admin/users", { credentials: "include", cache: "no-store" }).catch(() => null),
+        fetch("/api/admin/pujaris", { credentials: "include", cache: "no-store" }).catch(() => null),
+        fetch("/api/admin/payments", { credentials: "include", cache: "no-store" }).catch(() => null),
+      ])
+      if (uRes?.ok) { const d = await uRes.json().catch(() => null) as { users?: unknown[] } | null; if (Array.isArray(d?.users)) setTotalUsers(d.users.length) }
+      if (pRes?.ok) { const d = await pRes.json().catch(() => null) as { pujaris?: Array<{ isVerified?: boolean }> } | null; if (Array.isArray(d?.pujaris)) { setTotalPujaris(d.pujaris.length); setVerifiedPujaris(d.pujaris.filter((p) => p.isVerified).length) } }
+      if (payRes?.ok) { const d = await payRes.json().catch(() => null) as { payments?: Array<{ status?: string; amount?: number }> } | null; if (Array.isArray(d?.payments)) setRevenue(d.payments.filter((p) => p.status === "success").reduce((s, p) => s + Number(p.amount || 0), 0)) }
+    } finally { setLoading(false) }
+  }, [])
 
-  const handleRefresh = () => {
-    setAnalytics(prev => ({
-      ...prev,
-      totalUsers: prev.totalUsers + Math.floor(Math.random() * 100),
-      totalBookings: prev.totalBookings + Math.floor(Math.random() * 50),
-      activeUsersToday: prev.activeUsersToday + Math.floor(Math.random() * 20),
-      revenueThisMonth: prev.revenueThisMonth + Math.floor(Math.random() * 50000),
-      growthRate: prev.growthRate + (Math.random() * 2 - 1),
-    }))
-  }
+  React.useEffect(() => { void load() }, [load])
+
+  const monthly = React.useMemo(() => {
+    const buckets = new Map<string, { booked: number; revenue: number }>()
+    for (const b of bookings) {
+      const d = new Date(b.createdAt)
+      if (Number.isNaN(d.getTime())) continue
+      const key = d.toISOString().slice(0, 7)
+      const cur = buckets.get(key) || { booked: 0, revenue: 0 }
+      cur.booked++; cur.revenue += Number(b.amount || 0)
+      buckets.set(key, cur)
+    }
+    return [...buckets.entries()].sort().slice(-12).map(([name, v]) => ({ name, ...v }))
+  }, [bookings])
+
+  const maxBooked = Math.max(...monthly.map((m) => m.booked), 1)
+  const thisMonthKey = new Date().toISOString().slice(0, 7)
+  const revenueThisMonth = monthly.find((m) => m.name === thisMonthKey)?.revenue ?? 0
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-    >
+    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
       <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-8">
           <h3 className="font-heading text-xl font-bold">Analytics Dashboard</h3>
-          <Button variant="outline" size="sm" onClick={handleRefresh}>
+          <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
             <RefreshCcw className="size-4 ml-2" />
-            Refresh
+            {loading ? "Refreshing..." : "Refresh"}
           </Button>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-8">
           <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-primary">2,456</div>
+            <div className="text-3xl font-bold text-primary">{totalUsers.toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground mt-1">Total Users</p>
           </div>
           <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-success">₹8.5L</div>
-            <p className="text-xs text-muted-foreground mt-1">Revenue This Month</p>
+            <div className="text-3xl font-bold text-success">₹{revenueThisMonth.toLocaleString("en-IN")}</div>
+            <p className="text-xs text-muted-foreground mt-1">Bookings Revenue This Month</p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-8">
           <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-primary">8,923</div>
+            <div className="text-3xl font-bold text-primary">{bookings.length.toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground mt-1">Total Bookings</p>
           </div>
           <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-secondary">47</div>
-            <p className="text-xs text-muted-foreground mt-1">Verified Pujaris</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 mb-8">
-          <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-primary">128</div>
-            <p className="text-xs text-muted-foreground mt-1">Active Users Today</p>
-          </div>
-          <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-warning">12.5</div>
-            <p className="text-xs text-muted-foreground mt-1">Growth Rate</p>
+            <div className="text-3xl font-bold text-secondary">{verifiedPujaris}</div>
+            <p className="text-xs text-muted-foreground mt-1">Verified Pujaris (of {totalPujaris})</p>
           </div>
         </div>
 
         <div>
           <h4 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Monthly Bookings Trend</h4>
-          <div className="h-64">
-            {/* Chart would go here */}
-            <div className="h-64 flex items-center justify-center text-muted-foreground">
-              <p>Chart visualization</p>
+          {monthly.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No bookings yet. Monthly trends will appear here once bookings are created.</p>
+          ) : (
+            <div className="flex items-end gap-2 h-48 border-b border-line pb-2">
+              {monthly.map((m) => (
+                <div key={m.name} className="flex-1 flex flex-col items-center gap-1">
+                  <div className="w-full bg-gradient-to-t from-primary to-secondary rounded-t-lg" style={{ height: `${Math.max(4, Math.round((m.booked / maxBooked) * 100))}%` }} title={`${m.name}: ${m.booked} bookings, ₹${m.revenue.toLocaleString("en-IN")}`} />
+                  <span className="text-[10px] text-muted-foreground">{m.name}</span>
+                </div>
+              ))}
             </div>
-          </div>
+          )}
+          <p className="text-xs text-muted-foreground mt-3">Total paid revenue (all time): ₹{revenue.toLocaleString("en-IN")}</p>
         </div>
       </div>
     </motion.div>

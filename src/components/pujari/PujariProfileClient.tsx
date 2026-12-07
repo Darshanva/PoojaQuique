@@ -141,7 +141,55 @@ const mockPujariData: Record<string, PujariData> = {
 
 export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
   const router = useRouter()
-  const pujari = mockPujariData[pujariId] || mockPujariData["1"]
+  const [dbPujari, setDbPujari] = React.useState<Record<string, unknown> | null>(null)
+  const [dbLoaded, setDbLoaded] = React.useState(false)
+  const [realReviews, setRealReviews] = React.useState<PujariData["reviewsList"]>([])
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/pujari/availability", { cache: "no-store", credentials: "include" }).then(async (r) => r.json()).then((d: { availability?: Array<Record<string, unknown>> }) => {
+      if (cancelled) return
+      const row = (d.availability || []).find((p) => String(p.id) === pujariId) || null
+      setDbPujari(row); setDbLoaded(true)
+    }).catch(() => { if (!cancelled) setDbLoaded(true) })
+    fetch("/api/reviews?pujariId=" + encodeURIComponent(pujariId), { cache: "no-store" }).then(async (r) => r.json()).then((d: { reviews?: Array<Record<string, unknown>> }) => {
+      if (cancelled || !Array.isArray(d.reviews)) return
+      setRealReviews(d.reviews.map((r, i) => ({ id: i + 1, name: String((r.user as { name?: string } | undefined)?.name || "Devotee"), date: String(r.createdAt || "").slice(0, 10), rating: Number(r.rating || 5), service: "Puja Service", text: String(r.comment || ""), verified: true })))
+    }).catch(() => null)
+    return () => { cancelled = true }
+  }, [pujariId])
+  const base = mockPujariData[pujariId] || mockPujariData["1"]
+  const serviceRows = (dbPujari?.serviceRows as Array<{ name?: string; fixedPrice?: number | null; minPrice?: number | null; durationMin?: number | null }> | undefined) || []
+  const availRows = (dbPujari?.availability as Array<{ dayOfWeek?: number; startTime?: string; isActive?: boolean }> | undefined) || []
+  const generatedAvailability = Array.from({ length: 6 }).map((_, i) => {
+    const d = new Date(); d.setDate(d.getDate() + i)
+    const slots = availRows.filter((a) => a.isActive !== false && a.dayOfWeek === d.getDay()).map((a) => String(a.startTime || ""))
+    return { date: d.toISOString().slice(0, 10), slots: slots.length ? slots : ["09:00 AM", "11:00 AM", "04:00 PM"] }
+  })
+  const pujari: PujariData = dbPujari ? {
+    ...base,
+    id: String(dbPujari.id),
+    name: String(dbPujari.name || base.name),
+    rating: Number(dbPujari.ratingAvg || 0),
+    reviews: Number(dbPujari.reviewCount || 0),
+    languages: (dbPujari.languages as string[]) || [],
+    specialties: ((dbPujari.services as string[]) || []).length ? (dbPujari.services as string[]) : ((dbPujari.specialities as string[]) || []),
+    experience: dbPujari.experienceYrs ? String(dbPujari.experienceYrs) + " years" : "Experienced",
+    verified: Boolean(dbPujari.isVerified),
+    trustScore: Number(dbPujari.trustScore || 0),
+    availableNow: Boolean(dbPujari.isOnline),
+    nextAvailable: dbPujari.isOnline ? "Available now" : "By appointment",
+    location: String(dbPujari.city || "India"),
+    about: String(dbPujari.bio || dbPujari.shopName || base.about),
+    reviewsList: realReviews,
+    services: serviceRows.map((sr) => ({ name: String(sr.name || "Puja"), price: Number(sr.fixedPrice ?? sr.minPrice ?? 0), duration: sr.durationMin ? String(sr.durationMin) + " min" : base.services[0]?.duration || "90 min", popular: false })),
+    availability: generatedAvailability,
+  } : base
+  if (!dbLoaded) {
+    return <div className="min-h-[40vh] flex items-center justify-center text-sm text-muted-foreground">Loading pujari profile...</div>
+  }
+  if (!dbPujari && pujariId !== "1") {
+    return <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3 text-sm text-muted-foreground"><p>Pujari not found.</p><a className="text-primary hover:underline font-medium" href="/search">Find pujaris</a></div>
+  }
   const [activeTab, setActiveTab] = React.useState("about")
   const [showBookingModal, setShowBookingModal] = React.useState(false)
   const [showAllReviews, setShowAllReviews] = React.useState(false)

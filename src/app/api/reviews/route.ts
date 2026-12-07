@@ -16,10 +16,9 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url)
     const pujariId = searchParams.get("pujariId")
     const userId = searchParams.get("userId")
-    const session = await getSessionUser().catch(() => null)
-    const effectiveUserId = userId || (!pujariId ? session?.id : undefined)
     const reviews = await prisma.review.findMany({
-      where: { ...(pujariId ? { pujariId } : {}), ...(effectiveUserId ? { userId: effectiveUserId } : {}) },
+      where: { ...(pujariId ? { pujariId } : {}), ...(userId ? { userId } : {}) },
+      include: { user: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
       take: 100,
     })
