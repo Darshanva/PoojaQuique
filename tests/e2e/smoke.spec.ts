@@ -25,11 +25,12 @@ test("login page loads", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /welcome back/i })).toBeVisible()
 })
 
-test("demo customer login and dashboard", async ({ page }) => {
+test("customer login and dashboard", async ({ page }) => {
+  test.skip(!process.env.E2E_CUSTOMER_EMAIL || !process.env.E2E_CUSTOMER_PASSWORD, "E2E_CUSTOMER_EMAIL/PASSWORD not set");
   await page.goto("/auth/login")
   await page.getByRole("tab", { name: "Email" }).click()
-  await page.getByRole("textbox", { name: "Email Address" }).fill("customer@demo.com")
-  await page.getByRole("textbox", { name: "Password" }).fill("demo1234")
+  await page.getByRole("textbox", { name: "Email Address" }).fill(process.env.E2E_CUSTOMER_EMAIL || "")
+  await page.getByRole("textbox", { name: "Password" }).fill(process.env.E2E_CUSTOMER_PASSWORD || "")
   await page.getByRole("button", { name: "Sign In" }).click()
   await page.waitForURL("**/dashboard")
   await expect(page.locator("body")).toContainText(/namaste|dashboard/i)

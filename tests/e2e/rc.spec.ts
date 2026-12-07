@@ -1,5 +1,11 @@
 import { test, expect, type Page } from "@playwright/test"
 
+// Real-account E2E credentials via environment (no demo accounts in production DB)
+const CUSTOMER = { email: process.env.E2E_CUSTOMER_EMAIL || "", password: process.env.E2E_CUSTOMER_PASSWORD || "" }
+const PUJARI = { email: process.env.E2E_PUJARI_EMAIL || "", password: process.env.E2E_PUJARI_PASSWORD || "" }
+const ADMIN = { email: process.env.E2E_ADMIN_EMAIL || "", password: process.env.E2E_ADMIN_PASSWORD || "" }
+const hasCreds = (c: { email: string; password: string }) => Boolean(c.email && c.password)
+
 async function login(page: Page, email: string, password: string) {
   await page.goto("/auth/login")
   await page.getByRole("tab", { name: "Email" }).click()
@@ -10,7 +16,7 @@ async function login(page: Page, email: string, password: string) {
 
 test.describe("RC verification", () => {
   test("customer login and core pages", async ({ page }) => {
-    await login(page, "customer@demo.com", "demo1234")
+    test.skip(!hasCreds(CUSTOMER), "E2E_CUSTOMER_EMAIL/PASSWORD not set"); await login(page, CUSTOMER.email, CUSTOMER.password)
     await page.waitForURL("**/dashboard**", { timeout: 15000 })
     await expect(page.locator("body")).toContainText(/namaste|dashboard/i)
 
@@ -28,7 +34,7 @@ test.describe("RC verification", () => {
   })
 
   test("pujari login and availability toggle", async ({ page }) => {
-    await login(page, "pujari@demo.com", "demo1234")
+    test.skip(!hasCreds(PUJARI), "E2E_PUJARI_EMAIL/PASSWORD not set"); await login(page, PUJARI.email, PUJARI.password)
     await page.waitForURL("**/dashboard**", { timeout: 15000 })
     await expect(page.locator("body")).toContainText(/namaste|dashboard/i)
 
@@ -41,7 +47,7 @@ test.describe("RC verification", () => {
   })
 
   test("admin login and dashboard", async ({ page }) => {
-    await login(page, "admin@demo.com", "demo1234")
+    test.skip(!hasCreds(ADMIN), "E2E_ADMIN_EMAIL/PASSWORD not set"); await login(page, ADMIN.email, ADMIN.password)
     await page.waitForURL("**/dashboard**", { timeout: 15000 })
     await expect(page.locator("body")).toContainText(/dashboard|admin|namaste/i)
     await page.goto("/dashboard/users")
@@ -49,7 +55,7 @@ test.describe("RC verification", () => {
   })
 
   test("booking flow page and payment option visible", async ({ page }) => {
-    await login(page, "customer@demo.com", "demo1234")
+    test.skip(!hasCreds(CUSTOMER), "E2E_CUSTOMER_EMAIL/PASSWORD not set"); await login(page, CUSTOMER.email, CUSTOMER.password)
     await page.waitForURL("**/dashboard**", { timeout: 15000 })
     await page.goto("/booking?service=Ganesh%20Puja")
     await expect(page.locator("body")).toContainText(/book|ceremony/i)
@@ -57,7 +63,7 @@ test.describe("RC verification", () => {
   })
 
   test("chat page loads for customer", async ({ page }) => {
-    await login(page, "customer@demo.com", "demo1234")
+    test.skip(!hasCreds(CUSTOMER), "E2E_CUSTOMER_EMAIL/PASSWORD not set"); await login(page, CUSTOMER.email, CUSTOMER.password)
     await page.waitForURL("**/dashboard**", { timeout: 15000 })
     await page.goto("/dashboard/chat")
     await expect(page.locator("body")).toContainText(/chat|message|conversation/i)
@@ -69,12 +75,12 @@ test.describe("RC verification", () => {
     const pujari = await ctxPujari.newPage()
     const customer = await ctxCustomer.newPage()
 
-    await login(pujari, "pujari@demo.com", "demo1234")
+    test.skip(!hasCreds(PUJARI) || !hasCreds(CUSTOMER), "E2E pujari/customer credentials not set"); await login(pujari, PUJARI.email, PUJARI.password)
     await pujari.waitForURL("**/dashboard**", { timeout: 15000 })
     await pujari.goto("/dashboard/pujari/availability")
     await expect(pujari.getByText(/accepting bookings/i)).toBeVisible()
 
-    await login(customer, "customer@demo.com", "demo1234")
+    await login(customer, CUSTOMER.email, CUSTOMER.password)
     await customer.waitForURL("**/dashboard**", { timeout: 15000 })
     await customer.goto("/search")
     await expect(customer.locator("body")).toContainText(/find your perfect pujari|pujari/i)
