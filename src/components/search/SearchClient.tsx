@@ -96,7 +96,7 @@ export function SearchClient() {
       .then(async (r) => r.json())
       .then((data: { availability?: Array<{ id: string; name?: string; ratingAvg?: number; reviewCount?: number; trustScore?: number; isVerified?: boolean; isOnline?: boolean; city?: string | null; languages?: string[]; specialities?: string[]; experienceYrs?: number; basePrice?: number | null; services?: string[]; serviceRows?: Array<{ fixedPrice?: number | null; minPrice?: number | null; maxPrice?: number | null }> }> }) => {
         if (cancelled || !Array.isArray(data.availability) || data.availability.length === 0) return
-        const mapped = data.availability.map((p) => {
+        const mapped = data.availability.filter((p) => p.isVerified).map((p) => {
           const prices = (p.serviceRows || []).flatMap((sr) => [sr.fixedPrice, sr.minPrice, sr.maxPrice].filter((v): v is number => typeof v === "number"))
           const minPrice = prices.length ? Math.min(...prices) : (p.basePrice || 2000)
           const maxPrice = prices.length ? Math.max(...prices) : (p.basePrice || 8000)

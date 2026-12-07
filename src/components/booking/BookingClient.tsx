@@ -154,7 +154,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
       .then(async (r) => r.json())
       .then((data: { availability?: Array<{ id: string; name?: string; ratingAvg?: number; trustScore?: number; city?: string | null; services?: string[]; acceptingBookings?: boolean; isOnline?: boolean }> }) => {
         if (cancelled) return
-        const rows = (data.availability || []).filter((p) => p.acceptingBookings !== false)
+        const rows = (data.availability || []).filter((p) => p.acceptingBookings !== false && (p as { isVerified?: boolean }).isVerified)
         if (rows.length > 0) {
           setRealPujaris(rows.map((p) => ({
             id: p.id, name: p.name || "Pujari", rating: Number(p.ratingAvg || 0) || 4.8,
