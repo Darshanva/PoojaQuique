@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
+import { redisDel } from "@/lib/redis"
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
 
@@ -86,6 +87,7 @@ export async function POST(req: NextRequest) {
     },
     include: { service: { select: { id: true, slug: true } } },
   })
+  await redisDel("cache:services:all").catch(() => null)
   return NextResponse.json({ success: true, service: row }, { status: 201 })
 }
 
@@ -105,7 +107,9 @@ export async function PATCH(req: NextRequest) {
       data: { isActive: body.isActive },
       include: { service: { select: { id: true, slug: true } } },
     })
-    return NextResponse.json({ success: true, service: updated })
+    await redisDel("cache:services:all").catch(() => null)
+    await redisDel("cache:services:all").catch(() => null)
+  return NextResponse.json({ success: true, service: updated })
   }
 
   const parsed = bodySchema.safeParse(body)
@@ -134,6 +138,7 @@ export async function PATCH(req: NextRequest) {
     const basePrice = d.pricingMode === "FIXED" ? (d.fixedPrice ?? 0) : (d.minPrice ?? 0)
     await prisma.service.update({ where: { id: existing.serviceId }, data: { name: d.name, description: d.description || null, durationMin: d.durationMin ?? existing.durationMin, basePrice, imageUrl: d.imageUrl || null } }).catch(() => null)
   }
+  await redisDel("cache:services:all").catch(() => null)
   return NextResponse.json({ success: true, service: updated })
 }
 
@@ -145,5 +150,6 @@ export async function DELETE(req: NextRequest) {
   const existing = await prisma.pujariService.findFirst({ where: { id: body.id, pujariId: ctx.profile!.id } })
   if (!existing) return NextResponse.json({ success: false, error: "Service not found" }, { status: 404 })
   await prisma.pujariService.delete({ where: { id: body.id } })
+  await redisDel("cache:services:all").catch(() => null)
   return NextResponse.json({ success: true })
 }
