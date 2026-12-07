@@ -17,7 +17,7 @@ function toCatalog(d: { slug: string; name: string; description?: string; durati
     duration: d.durationMin ? d.durationMin + " min" : "90 min",
     price: Number(d.basePrice || 0), popular: Boolean(d.popular),
     description: d.description || "", significance: d.description || "",
-    image: d.imageUrl || "", gallery: d.imageUrl ? [d.imageUrl] : [],
+    image: d.imageUrl || "https://images.unsplash.com/photo-1604601638406-edc29b54b632?auto=format&fit=crop&w=1200&q=80", gallery: d.imageUrl ? [d.imageUrl] : ["https://images.unsplash.com/photo-1604601638406-edc29b54b632?auto=format&fit=crop&w=1200&q=80"],
     benefits: [], itemsRequired: [], ritualSteps: [], inclusions: [], rating: 0, reviewCount: 0,
   }
 }

@@ -93,7 +93,7 @@ export function ServiceDetailClient({ slug }: Props) {
       {/* Hero */}
       <section className="relative">
         <div className="relative h-[320px] sm:h-[420px] lg:h-[520px] bg-muted">
-          <Image src={service.gallery[activeImage] || service.image} alt={service.name} fill priority sizes="100vw" className="object-cover" />
+          <Image src={service.gallery[activeImage] || service.image || "https://images.unsplash.com/photo-1604601638406-edc29b54b632?auto=format&fit=crop&w=1600&q=80"} alt={service.name} fill priority sizes="100vw" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10" />
           <div className="absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-8 sm:pb-12">
             <div className="flex flex-wrap gap-2 mb-3">
