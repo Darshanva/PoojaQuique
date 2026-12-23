@@ -13,9 +13,9 @@ export async function GET(req: NextRequest) {
   const convs = await prisma.conversation.findMany({
     where: { OR: [{ userAId: session.id }, { userBId: session.id }] },
     include: {
-      userA: { select: { id: true, name: true } },
-      userB: { select: { id: true, name: true } },
-      messages: { orderBy: { createdAt: "desc" }, take: 1, select: { text: true, createdAt: true, senderId: true, readAt: true } },
+      userA: { select: { id: true, name: true, image: true, role: true } },
+      userB: { select: { id: true, name: true, image: true, role: true } },
+      messages: { orderBy: { createdAt: "desc" }, take: 1, select: { text: true, createdAt: true, senderId: true, readAt: true, imageUrl: true } },
     },
     orderBy: { updatedAt: "desc" },
     take: limit,
@@ -25,11 +25,16 @@ export async function GET(req: NextRequest) {
     const other = c.userAId === session.id ? c.userB : c.userA
     const unread = await prisma.chatMessage.count({ where: { conversationId: c.id, senderId: { not: session.id }, readAt: null } })
     const last = c.messages[0]
+    const canonical = [c.userAId, c.userBId].sort().join("__")
     return {
-      id: c.id,
+      // Canonical id — identical to the room/thread id both clients compute
+      id: canonical,
       otherUserId: other.id,
       otherName: other.name,
-      lastText: last?.text || "",
+      otherImage: other.image || null,
+      otherRole: other.role === "PUJARI" ? "pujari" : other.role === "ADMIN" ? "admin" : "devotee",
+      lastText: last?.text || (last?.imageUrl ? "Photo" : ""),
+      lastSenderId: last?.senderId || null,
       lastAt: (last?.createdAt || c.updatedAt).toISOString(),
       unread,
     }

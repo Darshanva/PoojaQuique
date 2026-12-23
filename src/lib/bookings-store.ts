@@ -11,6 +11,7 @@ export interface Booking {
   time?: string
   pujari: string
   pujariId: string
+  pujariUserId?: string
   customerName: string
   customerId?: string
   status: BookingStatus
@@ -44,6 +45,7 @@ function mapBooking(b: Record<string, unknown>): Booking {
     time: b.scheduledTime ? new Date(String(b.scheduledTime)).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}) : (b.time ? String(b.time) : undefined),
     pujari: String((b.pujari as {user?:{name?:string}}|undefined)?.user?.name || b.pujari || "Pujari"),
     pujariId: String(b.pujariId || ""),
+    pujariUserId: (b.pujari as {user?:{id?:string}}|undefined)?.user?.id ? String((b.pujari as {user?:{id?:string}}).user!.id) : undefined,
     customerName: String((b.customer as {name?:string}|undefined)?.name || b.customerName || ""),
     customerId: b.customerId ? String(b.customerId) : undefined,
     status: (String(b.status || "pending").toLowerCase() as BookingStatus),

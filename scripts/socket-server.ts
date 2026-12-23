@@ -19,8 +19,8 @@ io.on("connection", (socket) => {
   })
   socket.on("chat:message", (payload) => {
     const room = typeof payload === "object" && payload && "conversationId" in payload ? String((payload as { conversationId?: string }).conversationId) : null
+    // Room-only delivery: never broadcast private messages to all clients
     if (room) io.to(room).emit("chat:message", payload)
-    else io.emit("chat:message", payload)
   })
   socket.on("availability:update", (payload) => {
     io.emit("availability:update", payload)

@@ -71,7 +71,7 @@ export async function GET(req: NextRequest) {
       },
       include: {
         service: { select: { id: true, name: true, slug: true } },
-        pujari: { include: { user: { select: { name: true } } } },
+        pujari: { include: { user: { select: { id: true, name: true } } } },
         customer: { select: { name: true, email: true } },
         payment: true,
       },

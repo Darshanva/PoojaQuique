@@ -3,175 +3,442 @@
 
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
-import { Send, MessageSquare, ImagePlus, CheckCheck, ArrowLeft } from "lucide-react"
+import { Send, MessageSquare, ImagePlus, Check, CheckCheck, ArrowLeft, Search } from "lucide-react"
 import { toast } from "@/lib/toast-store"
-import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useChatStore, type ChatMessage } from "@/lib/chat-store"
-import { getRealtimeSocket } from "@/lib/realtime"
+import { emitRealtime, getRealtimeSocket } from "@/lib/realtime"
 import { cn } from "@/lib/utils"
 
-type InboxItem = { id: string; otherUserId: string; otherName: string; lastText: string; lastAt: string; unread: number }
+type InboxItem = {
+  id: string
+  otherUserId: string
+  otherName: string
+  otherImage?: string | null
+  otherRole?: string
+  lastText: string
+  lastSenderId?: string | null
+  lastAt: string
+  unread: number
+}
+
+const AVATAR_COLORS = ["bg-primary", "bg-secondary", "bg-premium", "bg-success", "bg-warning", "bg-danger"]
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .filter(Boolean)
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "?"
+}
+
+function avatarColor(name: string) {
+  let h = 0
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0
+  return AVATAR_COLORS[h % AVATAR_COLORS.length]
+}
+
+function Avatar({ name, image, className }: { name: string; image?: string | null; className?: string }) {
+  if (image) {
+    return <img src={image} alt={name} className={cn("shrink-0 rounded-full object-cover", className)} />
+  }
+  return (
+    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-full font-semibold text-white", avatarColor(name), className)}>
+      {initials(name)}
+    </span>
+  )
+}
+
+function formatInboxTime(iso: string) {
+  const d = new Date(iso)
+  const now = new Date()
+  const sameDay = d.toDateString() === now.toDateString()
+  if (sameDay) return d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  if (d.toDateString() === yesterday.toDateString()) return "Yesterday"
+  if (now.getTime() - d.getTime() < 7 * 24 * 3600 * 1000) return d.toLocaleDateString("en-IN", { weekday: "short" })
+  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })
+}
+
+function dayKey(iso: string) {
+  return new Date(iso).toDateString()
+}
+
+function dayLabel(iso: string) {
+  const d = new Date(iso)
+  const now = new Date()
+  if (d.toDateString() === now.toDateString()) return "Today"
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  if (d.toDateString() === yesterday.toDateString()) return "Yesterday"
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+}
+
 export function Chat() {
   const params = useSearchParams()
   const { user } = useAuth()
   const me = user?.id || "guest"
   const myName = user?.name || "You"
-  const [activeWith, setActiveWith] = React.useState(params.get("with") || "pujari-1")
-  const [activeName, setActiveName] = React.useState(params.get("name") || "Pandit Rajesh Sharma")
+
+  // No fake defaults: a thread exists only when a real counterpart is chosen
+  // (deep link ?with=<userId>, inbox click, or auto-open of latest on desktop).
+  const [activeWith, setActiveWith] = React.useState<string | null>(params.get("with"))
+  const [activeName, setActiveName] = React.useState(params.get("name") || "")
   const [inbox, setInbox] = React.useState<InboxItem[]>([])
-  // Mobile/tablet: single-pane (inbox OR thread). Desktop (lg+) always shows both.
+  const [inboxQuery, setInboxQuery] = React.useState("")
+  // Mobile/tablet: single-pane (inbox OR thread). Desktop (lg+) shows both.
   const [mobileThread, setMobileThread] = React.useState(() => Boolean(params.get("with")))
-  const defaultWith = activeWith
-  const defaultName = activeName
-  const conversationId = [me, defaultWith].sort().join("__")
+  const pickedRef = React.useRef(Boolean(params.get("with")))
+  const inboxSeededRef = React.useRef(false)
+
+  const hasThread = Boolean(activeWith && activeWith !== me && me !== "guest")
+  const conversationId = hasThread ? [me, activeWith!].sort().join("__") : ""
 
   const { conversations, ensureConversation, send, markRead, getMessages } = useChatStore()
 
-  React.useEffect(() => {
+  const loadInbox = React.useCallback(async () => {
     if (!user || me === "guest") return
-    let cancelled = false
-    fetch("/api/chat/conversations?limit=50", { credentials: "include", cache: "no-store" })
-      .then(r => r.json()).then((d: { success?: boolean; conversations?: InboxItem[] }) => { if (!cancelled && d?.success && Array.isArray(d.conversations)) setInbox(d.conversations) })
-      .catch(() => null)
-    return () => { cancelled = true }
-  }, [user, me, conversationId])
+    try {
+      const r = await fetch("/api/chat/conversations?limit=50", { credentials: "include", cache: "no-store" })
+      const d = (await r.json().catch(() => null)) as { success?: boolean; conversations?: InboxItem[] } | null
+      if (!d?.success || !Array.isArray(d.conversations)) return
+      setInbox(d.conversations)
+      // Desktop convenience: open the most recent conversation once.
+      if (!inboxSeededRef.current) {
+        inboxSeededRef.current = true
+        if (!pickedRef.current && d.conversations.length > 0 && typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) {
+          setActiveWith(d.conversations[0].otherUserId)
+          setActiveName(d.conversations[0].otherName)
+        }
+      }
+    } catch { /* ignore */ }
+  }, [user, me])
+
+  React.useEffect(() => { queueMicrotask(() => { void loadInbox() }) }, [loadInbox])
+
   const [text, setText] = React.useState("")
   const [loading, setLoading] = React.useState(true)
   const endRef = React.useRef<HTMLDivElement | null>(null)
 
   React.useEffect(() => {
-    ensureConversation(conversationId, me, defaultWith, myName, defaultName)
+    if (!hasThread) return
+    ensureConversation(conversationId, me, activeWith!, myName, activeName)
     markRead(conversationId, me)
-  }, [conversationId, me, defaultWith, myName, defaultName, ensureConversation, markRead])
+  }, [conversationId, me, activeWith, myName, activeName, ensureConversation, markRead, hasThread])
 
   const [nextCursor, setNextCursor] = React.useState<string | null>(null)
   const [loadingMore, setLoadingMore] = React.useState(false)
-  const loadMessages = React.useCallback(async (before?: string) => {
-    if (!user || me === "guest") return
-    if (before) setLoadingMore(true); else setLoading(true)
+  const loadMessages = React.useCallback(async (before?: string, silent = false) => {
+    if (!user || me === "guest" || !conversationId) return
+    if (before) setLoadingMore(true); else if (!silent) setLoading(true)
     try {
       const qs = new URLSearchParams({ conversationId, limit: "50", ...(before ? { before } : {}) })
       const r = await fetch(`/api/chat?${qs.toString()}`, { credentials: "include", cache: "no-store" })
-      const d = await r.json() as { success?: boolean; messages?: ChatMessage[]; nextCursor?: string | null }
+      const d = await r.json().catch(() => null) as { success?: boolean; messages?: ChatMessage[]; nextCursor?: string | null } | null
       if (!d?.success || !Array.isArray(d.messages)) return
       useChatStore.setState((s) => {
-        const existing = new Set(s.messages.map((m) => m.id))
-        const merged = [...s.messages]
-        for (const m of d.messages!) if (!existing.has(m.id)) merged.push(m)
-        return { messages: merged }
+        const fetched = d.messages!
+        // Drop optimistic copies the server now confirms (same sender+text)
+        const confirmed = new Set(fetched.map((m) => `${m.senderId}|${m.text}|${m.image || ""}`))
+        const merged = s.messages.filter(
+          (m) => !(m.id.startsWith("m_") && m.conversationId === conversationId && confirmed.has(`${m.senderId}|${m.text}|${m.image || ""}`))
+        )
+        const byId = new Map(fetched.map((m) => [m.id, m]))
+        const existing = new Set(merged.map((m) => m.id))
+        const out = merged.map((m) => byId.get(m.id) || m)
+        for (const m of fetched) if (!existing.has(m.id)) out.push(m)
+        return { messages: out }
       })
-      setNextCursor(d.nextCursor || null)
+      if (!before) setNextCursor(d.nextCursor || null)
     } catch { /* ignore */ }
     finally { setLoading(false); setLoadingMore(false) }
   }, [conversationId, me, user])
 
   React.useEffect(() => { queueMicrotask(() => { void loadMessages() }) }, [loadMessages])
 
-  const threadLen = getMessages(conversationId).length
+  // Join the realtime room for this thread; re-join automatically on reconnect
+  React.useEffect(() => {
+    if (!hasThread || !conversationId) return
+    const socket = getRealtimeSocket()
+    if (!socket) return
+    const joinRoom = () => { socket.emit("join", conversationId) }
+    joinRoom()
+    socket.on("connect", joinRoom)
+    return () => { socket.off("connect", joinRoom) }
+  }, [conversationId, hasThread])
+
+  // Delivery fallback: poll for new messages + inbox (covers sleeping socket server)
   React.useEffect(() => {
     if (!user || me === "guest") return
+    const t = window.setInterval(() => {
+      if (document.hidden) return
+      void loadInbox()
+      if (conversationId) void loadMessages(undefined, true)
+    }, 6000)
+    return () => window.clearInterval(t)
+  }, [user, me, conversationId, loadInbox, loadMessages])
+
+  const thread = hasThread ? getMessages(conversationId) : []
+  const threadLen = thread.length
+  React.useEffect(() => {
+    if (!user || me === "guest" || !conversationId) return
     void fetch("/api/chat", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId }) }).catch(() => null)
   }, [conversationId, me, user, threadLen])
 
-  const thread = getMessages(conversationId)
-  const conversation = conversations.find((c) => c.id === conversationId)
-  const theirName = conversation?.titles[me] || defaultName
+  const inboxMatch = inbox.find((c) => c.otherUserId === activeWith)
+  const storeConv = conversations.find((c) => c.id === conversationId)
+  const theirName = inboxMatch?.otherName || activeName || storeConv?.titles[me] || "Chat"
+  const theirImage = inboxMatch?.otherImage || null
+  const theirRole = inboxMatch?.otherRole || ""
+  const totalUnread = inbox.reduce((sum, c) => sum + (c.unread || 0), 0)
 
-  React.useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }) }, [thread.length])
+  React.useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }) }, [thread.length, conversationId])
+
+  const pickConversation = (c: InboxItem) => {
+    pickedRef.current = true
+    setActiveWith(c.otherUserId)
+    setActiveName(c.otherName)
+    setMobileThread(true)
+  }
+
+  const replaceOptimistic = (tempId: string | null, persisted: ChatMessage) => {
+    useChatStore.setState((s) => ({
+      messages: s.messages.map((m) => (m.id === tempId ? persisted : m)),
+    }))
+  }
+  const removeOptimistic = (tempId: string | null) => {
+    if (!tempId) return
+    useChatStore.setState((s) => ({ messages: s.messages.filter((m) => m.id !== tempId) }))
+  }
 
   const submit = async () => {
     const value = text.trim()
-    if (!value) return
+    if (!value || !hasThread) return
     setText("")
-    send(conversationId, me, myName, value)
+    const tempId = send(conversationId, me, myName, value)
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: defaultWith, text: value }) })
-      const data = await res.json().catch(() => null) as { success?: boolean; message?: ChatMessage; conversationId?: string } | null
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: activeWith, text: value }) })
+      const data = await res.json().catch(() => null) as { success?: boolean; message?: ChatMessage; error?: string } | null
       if (data?.success && data.message) {
-        useChatStore.setState((s) => {
-          const msgs = [...s.messages]
-          const idx = [...msgs].reverse().findIndex((m) => m.conversationId === conversationId && m.senderId === me && m.text === value && m.id.startsWith("m_"))
-          if (idx >= 0) msgs[msgs.length - 1 - idx] = data.message!
-          else if (!msgs.some((m) => m.id === data.message!.id)) msgs.push(data.message!)
-          return { messages: msgs }
-        })
-        const socket = getRealtimeSocket()
-        socket?.emit("join", data.conversationId || conversationId)
+        replaceOptimistic(tempId, data.message)
+        // Broadcast only the persisted message so the other side gets exactly one copy
+        emitRealtime("chat:message", data.message)
+        void loadInbox()
+      } else {
+        removeOptimistic(tempId)
+        toast.error(data?.error ? `Couldn't send: ${data.error}` : "Couldn't send message. Please try again.")
       }
-    } catch { /* socket/local already delivered */ }
+    } catch {
+      removeOptimistic(tempId)
+      toast.error("Couldn't send message. Check your connection and try again.")
+    }
   }
 
   const onImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) return
+    e.target.value = ""
+    if (!file || !hasThread) return
     if (file.size > 4 * 1024 * 1024) { toast.error("Image must be 4MB or smaller."); return }
     try {
       const fd = new FormData(); fd.append("file", file); fd.append("folder", "chat")
       const up = await fetch("/api/uploads", { method: "POST", body: fd, credentials: "include" })
       const ud = await up.json().catch(() => null) as { success?: boolean; url?: string } | null
       const image = ud?.success && ud.url ? ud.url : ""
-      if (!image) {
-        const reader = new FileReader(); reader.onload = () => send(conversationId, me, myName, "", String(reader.result || "")); reader.readAsDataURL(file); return
+      if (!image) { toast.error("Image upload failed. Please try again."); return }
+      const tempId = send(conversationId, me, myName, "", image)
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: activeWith, text: "", imageUrl: image }) })
+      const data = await res.json().catch(() => null) as { success?: boolean; message?: ChatMessage; error?: string } | null
+      if (data?.success && data.message) {
+        replaceOptimistic(tempId, data.message)
+        emitRealtime("chat:message", data.message)
+        void loadInbox()
+      } else {
+        removeOptimistic(tempId)
+        toast.error("Couldn't send image. Please try again.")
       }
-      send(conversationId, me, myName, "", image)
-      await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: defaultWith, text: "", imageUrl: image }) }).catch(() => null)
-    } catch { /* ignore */ }
+    } catch { toast.error("Couldn't send image. Check your connection.") }
+  }
+
+  const filteredInbox = inbox.filter((c) => !inboxQuery.trim() || c.otherName.toLowerCase().includes(inboxQuery.trim().toLowerCase()))
+
+  // Group messages by day for WhatsApp-style date separators
+  const groups: Array<{ key: string; label: string; items: ChatMessage[] }> = []
+  for (const m of thread) {
+    const key = dayKey(m.createdAt)
+    const last = groups[groups.length - 1]
+    if (last && last.key === key) last.items.push(m)
+    else groups.push({ key, label: dayLabel(m.createdAt), items: [m] })
   }
 
   return (
-    <div className="mx-auto grid w-full min-w-0 max-w-5xl gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
-      <div className={cn("rounded-2xl border border-line bg-card shadow-soft overflow-hidden h-fit", mobileThread && "hidden lg:block")}>
-        <div className="px-4 py-3 border-b border-line"><p className="font-semibold text-sm">Inbox</p></div>
-        <div className="max-h-[calc(100dvh-14rem)] overflow-y-auto overscroll-contain lg:max-h-[65vh]">
-          {inbox.length === 0 ? <p className="p-4 text-sm text-muted-foreground">No conversations yet.</p> : inbox.map((c) => (
-            <button key={c.id} type="button" onClick={() => { setActiveWith(c.otherUserId); setActiveName(c.otherName); setMobileThread(true) }} className={cn("flex min-h-11 w-full flex-col justify-center text-left px-4 py-3 border-b border-line last:border-0 hover:bg-muted/40", c.otherUserId===activeWith && "bg-primary/5") }>
-              <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium truncate">{c.otherName}</p>{c.unread>0 && <span className="min-w-5 h-5 px-1 rounded-full bg-primary text-primary-foreground text-[10px] grid place-items-center">{c.unread}</span>}</div>
-              <p className="text-xs text-muted-foreground truncate mt-0.5">{c.lastText || "No messages yet"}</p>
-            </button>
-          ))}
+    <div className="mx-auto grid w-full min-w-0 max-w-6xl lg:h-[calc(100dvh-11rem)] lg:max-h-[760px] lg:min-h-[520px] lg:grid-cols-[320px_minmax(0,1fr)] lg:overflow-hidden lg:rounded-2xl lg:border lg:border-line lg:bg-card lg:shadow-soft">
+      {/* Inbox pane */}
+      <div className={cn("flex min-h-0 flex-col bg-card lg:border-r lg:border-line", mobileThread && "hidden lg:flex")}>
+        <div className="border-b border-line px-4 pb-3 pt-4">
+          <div className="flex items-center gap-2">
+            <h1 className="text-[22px] font-extrabold tracking-tight sm:text-[26px]">Messages</h1>
+            {totalUnread > 0 && (
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground" aria-label={`${totalUnread} unread`}>
+                {totalUnread > 99 ? "99+" : totalUnread}
+              </span>
+            )}
+          </div>
+          <div className="relative mt-3">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={inboxQuery}
+              onChange={(e) => setInboxQuery(e.target.value)}
+              placeholder="Search chats"
+              aria-label="Search chats"
+              className="h-10 w-full rounded-full border border-line bg-canvas/70 pl-9 pr-4 text-base outline-none focus:border-primary/40 focus:ring-2 focus:ring-primary/20 sm:text-sm"
+            />
+          </div>
+        </div>
+        <div className="max-h-[calc(100dvh-15rem)] flex-1 overflow-y-auto overscroll-contain p-2 lg:max-h-none">
+          {filteredInbox.length === 0 ? (
+            <div className="px-4 py-10 text-center">
+              <span className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-primary/10 text-primary"><MessageSquare className="size-7" /></span>
+              <p className="text-sm font-semibold text-foreground">{inbox.length === 0 ? "No conversations yet" : "No chats match your search"}</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">
+                {inbox.length === 0 ? "Start a chat from a pujari profile, or open a booking and tap Message." : "Try a different name."}
+              </p>
+            </div>
+          ) : filteredInbox.map((c) => {
+            const active = c.otherUserId === activeWith
+            const mine = c.lastSenderId === me
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => pickConversation(c)}
+                aria-current={active ? "true" : undefined}
+                className={cn(
+                  "flex min-h-[68px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-muted/60",
+                  active && "bg-primary/10 hover:bg-primary/10"
+                )}
+              >
+                <Avatar name={c.otherName} image={c.otherImage} className="size-12 text-base" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className={cn("truncate text-[15px]", c.unread > 0 ? "font-bold text-foreground" : "font-semibold text-foreground")}>{c.otherName}</span>
+                    <span className={cn("shrink-0 text-[11px]", c.unread > 0 ? "font-semibold text-primary" : "text-muted-foreground")}>{formatInboxTime(c.lastAt)}</span>
+                  </span>
+                  <span className="mt-0.5 flex items-center justify-between gap-2">
+                    <span className={cn("truncate text-[13px]", c.unread > 0 ? "font-medium text-foreground" : "text-muted-foreground")}>
+                      {mine ? "You: " : ""}{c.lastText || "No messages yet"}
+                    </span>
+                    {c.unread > 0 && (
+                      <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{c.unread > 99 ? "99+" : c.unread}</span>
+                    )}
+                  </span>
+                </span>
+              </button>
+            )
+          })}
         </div>
       </div>
-      <div className={cn("min-w-0", !mobileThread && "hidden lg:block")}>
-        <div className="mb-4 hidden lg:block">
-          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Messages</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">Chat with your pujari - messages, images and read receipts.</p>
-        </div>
-        <div className="rounded-2xl border border-line bg-card shadow-soft overflow-hidden flex flex-col h-[calc(100dvh-13rem)] min-h-[380px] max-h-[680px] lg:h-[65vh]">
-          <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-3 sm:py-4 border-b border-line">
-            <button type="button" onClick={() => setMobileThread(false)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl hover:bg-muted lg:hidden" aria-label="Back to inbox"><ArrowLeft className="size-5" /></button>
-            <span className="w-10 h-10 shrink-0 rounded-full bg-primary/10 text-primary grid place-items-center"><MessageSquare className="size-5" /></span>
-            <div className="min-w-0"><p className="font-semibold text-sm text-foreground truncate">{theirName}</p><p className="text-[11px] text-success">● Online</p></div>
-          </div>
-          <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5 space-y-3 bg-canvas/40">
-            {nextCursor && <div className="flex justify-center"><button type="button" onClick={() => void loadMessages(nextCursor)} disabled={loadingMore} className="text-xs text-primary hover:underline disabled:opacity-50">{loadingMore ? "Loading…" : "Load earlier messages"}</button></div>}
-            {loading && thread.length === 0 ? (
-              <div className="h-full grid place-items-center text-sm text-muted-foreground">Loading messages…</div>
-            ) : thread.length === 0 ? (
-              <div className="h-full grid place-items-center text-center"><div><MessageSquare className="size-8 mx-auto mb-3 text-muted-foreground" /><p className="font-semibold text-foreground">Start the conversation</p><p className="text-sm text-muted-foreground mt-1">Ask about ritual details, timings or requirements.</p></div></div>
-            ) : thread.map((m) => {
-              const mine = m.senderId === me
-              return (
-                <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
-                  <div className={cn("max-w-[85%] break-words rounded-2xl px-3.5 sm:px-4 py-2.5 text-sm shadow-sm sm:max-w-[78%]", mine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-surface border border-line text-foreground rounded-bl-sm")}>
-                    {m.image && <img src={m.image} alt="attachment" className="mb-2 max-h-56 w-auto max-w-full rounded-lg" />}
-                    {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
-                    <div className={cn("flex items-center gap-1 mt-1 text-[10px]", mine ? "text-primary-foreground/70" : "text-muted-foreground")}>
-                      <span>{new Date(m.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
-                      {mine && <CheckCheck className={cn("size-3", m.read && "text-success")} />}
-                    </div>
+
+      {/* Thread pane */}
+      <div className={cn("flex h-[calc(100dvh-9rem)] min-h-[420px] min-w-0 flex-col bg-card lg:h-auto lg:min-h-0", !mobileThread && "hidden lg:flex")}>
+        {hasThread ? (
+          <>
+            <div className="flex items-center gap-2 border-b border-line px-3 py-2.5 sm:px-4">
+              <button type="button" onClick={() => setMobileThread(false)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-muted lg:hidden" aria-label="Back to inbox">
+                <ArrowLeft className="size-5" />
+              </button>
+              <Avatar name={theirName} image={theirImage} className="size-10 text-sm" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-semibold text-foreground">{theirName}</p>
+                {theirRole && <p className="truncate text-[11px] capitalize text-muted-foreground">{theirRole === "devotee" ? "Devotee" : theirRole === "pujari" ? "Pujari" : "Admin"}</p>}
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain bg-canvas/50 px-3 py-4 sm:px-5">
+              {nextCursor && (
+                <div className="flex justify-center">
+                  <button type="button" onClick={() => void loadMessages(nextCursor)} disabled={loadingMore} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-xs font-medium text-primary shadow-sm disabled:opacity-50">
+                    {loadingMore ? "Loading…" : "Load earlier messages"}
+                  </button>
+                </div>
+              )}
+              {loading && thread.length === 0 ? (
+                <div className="grid h-full place-items-center text-sm text-muted-foreground">Loading messages…</div>
+              ) : thread.length === 0 ? (
+                <div className="grid h-full place-items-center text-center">
+                  <div className="px-4">
+                    <Avatar name={theirName} image={theirImage} className="mx-auto size-20 text-2xl" />
+                    <p className="mt-4 font-heading text-lg font-semibold text-foreground">Say hello to {theirName.split(" ")[0]}</p>
+                    <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">Ask about ritual details, timings or requirements.</p>
                   </div>
                 </div>
-              )
-            })}
-            <div ref={endRef} />
+              ) : groups.map((g) => (
+                <div key={g.key} className="space-y-1.5">
+                  <div className="flex justify-center pb-1">
+                    <span className="rounded-full bg-surface px-3 py-1 text-[11px] font-medium text-muted-foreground shadow-sm ring-1 ring-line">{g.label}</span>
+                  </div>
+                  {g.items.map((m) => {
+                    const mine = m.senderId === me
+                    return (
+                      <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+                        <div className={cn(
+                          "max-w-[85%] break-words rounded-2xl px-3.5 py-2 text-sm shadow-sm sm:max-w-[75%]",
+                          mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-line bg-surface text-foreground"
+                        )}>
+                          {m.image && <img src={m.image} alt="attachment" className="mb-1.5 max-h-60 w-auto max-w-full rounded-xl" />}
+                          {m.text && <p className="whitespace-pre-wrap leading-snug">{m.text}</p>}
+                          <div className={cn("mt-1 flex items-center justify-end gap-1 text-[10px] leading-none", mine ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                            <span>{new Date(m.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
+                            {mine && (m.read
+                              ? <CheckCheck className="size-3.5 text-white" aria-label="Read" />
+                              : <Check className="size-3.5 text-primary-foreground/70" aria-label="Sent" />)}
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
+              <div ref={endRef} />
+            </div>
+
+            <div className="border-t border-line bg-card px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-4 lg:pb-3">
+              <div className="flex items-center gap-1.5 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-1.5 shadow-sm transition-colors focus-within:border-primary/40">
+                <label className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" title="Send image" aria-label="Send image">
+                  <ImagePlus className="size-5" />
+                  <input type="file" accept="image/*" className="hidden" onChange={onImage} />
+                </label>
+                <input
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit() } }}
+                  placeholder="Type a message…"
+                  aria-label="Type a message"
+                  className="h-10 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-muted-foreground"
+                />
+                <button
+                  type="button"
+                  onClick={() => void submit()}
+                  disabled={!text.trim()}
+                  aria-label="Send message"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-opacity disabled:opacity-40"
+                >
+                  <Send className="size-5 -translate-x-px translate-y-px" />
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="grid flex-1 place-items-center p-6 text-center">
+            <div className="max-w-sm">
+              <span className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-primary/10 text-primary"><MessageSquare className="size-8" /></span>
+              <p className="font-heading text-lg font-semibold text-foreground">Your messages</p>
+              <p className="mt-1 text-sm text-muted-foreground">Select a conversation from the inbox, or start a new chat from a pujari profile or your bookings.</p>
+            </div>
           </div>
-          <div className="p-3 sm:p-4 border-t border-line flex items-center gap-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
-            <label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted" title="Send image"><ImagePlus className="size-5" /><input type="file" accept="image/*" className="hidden" onChange={onImage} /></label>
-            <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit() } }} placeholder="Type a message..." aria-label="Type a message" className="flex-1 min-w-0 h-11 px-3.5 sm:px-4 rounded-xl border border-line bg-surface text-base focus:outline-none focus:ring-2 focus:ring-primary/20" />
-            <Button onClick={() => void submit()} disabled={!text.trim()} className="h-11 shrink-0 px-3.5 sm:px-4 gap-2" aria-label="Send message"><Send className="size-4" /><span className="hidden sm:inline">Send</span></Button>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   )

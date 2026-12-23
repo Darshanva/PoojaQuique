@@ -13,7 +13,7 @@ export function getRealtimeSocket() {
     autoConnect: typeof navigator === "undefined" ? true : navigator.onLine,
     withCredentials: true,
     reconnection: true,
-    reconnectionAttempts: 5,
+    reconnectionAttempts: Infinity,
     reconnectionDelay: 1000,
     reconnectionDelayMax: 10000,
     timeout: 10000,

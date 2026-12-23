@@ -74,8 +74,8 @@ io.on("connection", (socket) => {
 
   socket.on("chat:message", (payload) => {
     const room = payload && typeof payload === "object" && payload.conversationId ? String(payload.conversationId) : null;
+    // Room-only delivery: never broadcast private messages to all clients
     if (room) io.to(room).emit("chat:message", payload);
-    else io.emit("chat:message", payload);
   });
 
   socket.on("notification:new", (payload) => {

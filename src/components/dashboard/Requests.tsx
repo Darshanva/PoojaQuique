@@ -5,7 +5,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { AlertCircle, CheckCircle, Search } from "lucide-react"
+import { AlertCircle, CheckCircle, MessageSquare, Search } from "lucide-react"
 import { useBookingsStore, type BookingStatus } from "@/lib/bookings-store"
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
@@ -87,6 +87,11 @@ export function Requests() {
                         </>
                       )}
                       {status === "accepted" && <CheckCircle className="size-4 text-success" />}
+                      {req.customerId && (
+                        <Button variant="ghost" size="sm" onClick={() => router.push(`/dashboard/pujari/chat?with=${encodeURIComponent(req.customerId!)}&name=${encodeURIComponent(req.customerName)}`)}>
+                          <MessageSquare className="size-3.5 mr-1" />Message
+                        </Button>
+                      )}
                     </div>
                   </div>
                 )

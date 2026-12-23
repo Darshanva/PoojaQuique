@@ -17,7 +17,6 @@ import {
   Calendar,
   Phone,
   MessageSquare,
-  Video,
   Sparkles,
   Flame,
   Users,
@@ -232,8 +231,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                     <Sparkles className="size-5" />
                     Book Now
                   </Button>
-                  <Button variant="outline" className="w-full gap-2 mt-3" onClick={() => router.push("/dashboard/chat?with=pujari-1&name=Pandit%20Rajesh%20Sharma")}><MessageSquare className="size-4" />Chat with Pujari</Button>
-                  <Button variant="outline" className="w-full gap-2 mt-2" onClick={() => router.push("/dashboard/chat?with=pujari-1&name=Pandit%20Rajesh%20Sharma")}><Video className="size-4" />Video Consultation</Button>
+                  {dbPujari?.userId ? <Button variant="outline" className="w-full gap-2 mt-3" onClick={() => router.push("/dashboard/chat?with=" + encodeURIComponent(String(dbPujari.userId)) + "&name=" + encodeURIComponent(pujari.name))}><MessageSquare className="size-4" />Chat with Pujari</Button> : null}
                 </Card>
 
                 <Card variant="glass">

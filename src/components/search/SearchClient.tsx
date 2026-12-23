@@ -31,7 +31,6 @@ import {
   Grid,
   Map,
   MessageSquare,
-  Video,
   Shield,
   CheckCircle,
   Sparkles,
@@ -43,6 +42,7 @@ import { toneText, toneTint } from "@/lib/tone"
 
 export interface PujariItem {
   id: string
+  userId: string
   name: string
   image: string | null
   rating: number
@@ -102,6 +102,7 @@ export function SearchClient() {
           const maxPrice = prices.length ? Math.max(...prices) : (p.basePrice || 8000)
           return {
             id: p.id,
+            userId: (p as { userId?: string }).userId || "",
             name: p.name || "Pujari",
             image: null,
             rating: Number(p.ratingAvg || 0) || 4.8,
@@ -1164,8 +1165,7 @@ function PujariDetailModal({
               <Sparkles className="size-4 mr-2" />
               Book Now
             </Button>
-            <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=" + String(pujari.id) + "&name=" + encodeURIComponent(pujari.name))}><MessageSquare className="size-4" />Chat</Button>
-            <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=" + String(pujari.id) + "&name=" + encodeURIComponent(pujari.name))}><Video className="size-4" />Video Call</Button>
+            {pujari.userId && <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=" + encodeURIComponent(pujari.userId) + "&name=" + encodeURIComponent(pujari.name))}><MessageSquare className="size-4" />Chat</Button>}
           </div>
         </div>
       </motion.div>

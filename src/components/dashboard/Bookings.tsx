@@ -106,7 +106,7 @@ export function Bookings() {
                     {isCancellable && <Button variant="ghost" size="sm" onClick={() => handleCancel(booking)}><X className="size-3.5 mr-1" />Cancel</Button>}
                     {booking.status === "completed" && !booking.refundRequested && <Button variant="ghost" size="sm" onClick={() => handleRefund(booking)}><IndianRupee className="size-3.5 mr-1" />Request refund</Button>}
                     {booking.status === "cancelled" && !booking.refundRequested && <Button variant="ghost" size="sm" onClick={() => handleRefund(booking)}><IndianRupee className="size-3.5 mr-1" />Request refund</Button>}
-                    <Button variant="ghost" size="sm" onClick={() => router.push(`/dashboard/chat?with=${encodeURIComponent(booking.pujariId)}&name=${encodeURIComponent(booking.pujari)}`)}><MessageSquare className="size-3.5 mr-1" />Message</Button>
+                    {booking.pujariUserId && <Button variant="ghost" size="sm" onClick={() => router.push(`/dashboard/chat?with=${encodeURIComponent(booking.pujariUserId!)}&name=${encodeURIComponent(booking.pujari)}`)}><MessageSquare className="size-3.5 mr-1" />Message</Button>}
                   </div>
                 </li>
               )
@@ -178,7 +178,7 @@ export function Bookings() {
                   {(selected.status === "completed" || selected.status === "cancelled") && !selected.refundRequested && (
                     <Button size="sm" variant="outline" onClick={() => handleRefund(selected)}>Request refund</Button>
                   )}
-                  <Button size="sm" variant="ghost" onClick={() => router.push(`/dashboard/chat?with=${encodeURIComponent(selected.pujariId)}&name=${encodeURIComponent(selected.pujari)}`)}>Message pujari</Button>
+                  {selected.pujariUserId && <Button size="sm" variant="ghost" onClick={() => router.push(`/dashboard/chat?with=${encodeURIComponent(selected.pujariUserId!)}&name=${encodeURIComponent(selected.pujari)}`)}>Message pujari</Button>}
                 </div>
               )}
             </div>
