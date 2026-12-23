@@ -52,8 +52,10 @@ export function AdminBookings() {
   const [statusFilter, setStatusFilter] = React.useState<"all" | BookingStatusKey>("all")
   const [showFilter, setShowFilter] = React.useState(false)
   const [busy, setBusy] = React.useState<string | null>(null)
+  const [limit, setLimit] = React.useState(50)
+  const [hasMore, setHasMore] = React.useState(false)
 
-  const reload = React.useCallback(async () => {
+  const reload = React.useCallback(async (lim = limit) => {
     setLoading(true); setLoadError(null)
     try {
       const res = await fetch("/api/bookings", { credentials: "include", cache: "no-store" })

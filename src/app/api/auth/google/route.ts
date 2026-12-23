@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import crypto from "crypto"
+import { limitOr429 } from "@/lib/api-guard"
 
 export async function GET(req: NextRequest) {
+  const limited = await limitOr429(req, "auth:google:start", 30, 600); if (limited) return limited
   const clientId = process.env.GOOGLE_CLIENT_ID
   if (!clientId) {
     return NextResponse.redirect(new URL("/auth/login?error=google_not_configured", req.nextUrl.origin))

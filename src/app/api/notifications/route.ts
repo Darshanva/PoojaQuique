@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
@@ -28,13 +29,15 @@ export async function POST(req: NextRequest) {
   try {
     const originErr = assertSameOrigin(req); if (originErr) return originErr
     const limited = await limitOr429(req, "notifications:post", 60, 600); if (limited) return limited
-    const body = await req.json().catch(() => ({}))
+    const schema = z.object({ userId: z.string().max(100).optional(), title: z.string().min(1).max(200), body: z.string().max(2000).optional(), link: z.string().max(500).optional(), kind: z.string().max(50).optional() })
+    const parsed = schema.safeParse(await req.json().catch(() => ({})))
+    if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid request" }, { status: 400 })
+    const body = parsed.data
     const session = await getSessionUser()
     const userId = session?.id || body.userId
-    const title = String(body.title || "").slice(0, 200)
-    if (!userId || !title) return NextResponse.json({ success: false, error: "userId/title required" }, { status: 400 })
+    if (!userId) return NextResponse.json({ success: false, error: "userId/title required" }, { status: 400 })
     if (session && session.role !== "admin" && session.id !== userId) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
-    const item = await prisma.notification.create({ data: { userId, title, body: body.body ? String(body.body).slice(0, 2000) : undefined, link: body.link ? String(body.link).slice(0, 500) : undefined, kind: body.kind ? String(body.kind).slice(0, 50) : undefined } })
+    const item = await prisma.notification.create({ data: { userId, title: body.title, body: body.body, link: body.link, kind: body.kind } })
     return NextResponse.json({ success: true, item })
   } catch (err) { return NextResponse.json({ success: false, error: "Failed" }, { status: 500 }) }
 }
@@ -43,17 +46,19 @@ export async function PATCH(req: NextRequest) {
   try {
     const originErr = assertSameOrigin(req); if (originErr) return originErr
     const limited = await limitOr429(req, "notifications:patch", 60, 600); if (limited) return limited
-    const body = await req.json().catch(() => ({}))
+    const schema = z.object({ id: z.string().max(100).optional(), all: z.boolean().optional(), read: z.boolean().optional() })
+    const parsed = schema.safeParse(await req.json().catch(() => ({})))
+    if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid request" }, { status: 400 })
+    const body = parsed.data
     const session = await getSessionUser()
     if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
-    const id = String(body.id || "")
     const userId = session.id
     if (body.all) {
       await prisma.notification.updateMany({ where: { userId, read: false }, data: { read: true } })
       return NextResponse.json({ success: true })
     }
-    if (!id) return NextResponse.json({ success: false, error: "id required" }, { status: 400 })
-    const item = await prisma.notification.updateMany({ where: { id, userId }, data: { read: body.read !== false } })
+    if (!body.id) return NextResponse.json({ success: false, error: "id required" }, { status: 400 })
+    const item = await prisma.notification.updateMany({ where: { id: body.id, userId }, data: { read: body.read !== false } })
     return NextResponse.json({ success: true, updated: item.count })
   } catch { return NextResponse.json({ success: false, error: "Failed" }, { status: 500 }) }
 }

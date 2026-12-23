@@ -26,10 +26,12 @@ export function AdminPayments() {
   const [statusFilter, setStatusFilter] = React.useState<PaymentStatus | "all">("all")
   const [showSearch, setShowSearch] = React.useState(false)
   const [busy, setBusy] = React.useState<string | null>(null)
+  const [limit, setLimit] = React.useState(50)
+  const [hasMore, setHasMore] = React.useState(false)
 
   const persist = (next: Payment[]) => { setPayments(next) }
-  const reload = React.useCallback(async () => {
-    const res = await fetch("/api/admin/payments", { credentials: "include", cache: "no-store" }).catch(() => null)
+  const reload = React.useCallback(async (lim = limit) => {
+    const res = await fetch(`/api/admin/payments?limit=${lim}`, { credentials: "include", cache: "no-store" }).catch(() => null)
     if (!res || !res.ok) return [] as Payment[]
     const data = await res.json().catch(() => null) as { payments?: Payment[] } | null
     const rows = data?.payments || []
@@ -145,6 +147,7 @@ export function AdminPayments() {
             </tbody>
           </table>
         </div>
+        {hasMore && <div className="pt-4 flex justify-center"><Button variant="outline" size="sm" onClick={() => { const n = limit + 50; setLimit(n); void reload(n) }}>Load more</Button></div>}
       </div>
     </motion.div>
   )

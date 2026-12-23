@@ -19,13 +19,15 @@ export function AdminPujaris() {
   const [query, setQuery] = React.useState("")
   const [showSearch, setShowSearch] = React.useState(false)
   const [viewId, setViewId] = React.useState<string | null>(null)
+  const [limit, setLimit] = React.useState(50)
+  const [hasMore, setHasMore] = React.useState(false)
 
-  const reload = React.useCallback(async () => {
-    const res = await fetch("/api/admin/pujaris", { credentials: "include", cache: "no-store" }).catch(() => null)
+  const reload = React.useCallback(async (lim = 50) => {
+    const res = await fetch(`/api/admin/pujaris?limit=${lim}`, { credentials: "include", cache: "no-store" }).catch(() => null)
     if (!res || !res.ok) return
     const data = await res.json().catch(() => null) as { pujaris?: Pujari[] } | null
-    if (data?.pujaris) setPujaris(data.pujaris)
-  }, [])
+    if (Array.isArray(data?.pujaris)) { setPujaris(data.pujaris); setHasMore(data.pujaris.length >= lim) }
+  }, [limit])
   React.useEffect(() => { queueMicrotask(() => { void reload() }) }, [reload])
   const persist = (next: Pujari[]) => { setPujaris(next) }
   const filtered = pujaris.filter(p => !query || p.name.toLowerCase().includes(query.toLowerCase()) || p.email.toLowerCase().includes(query.toLowerCase()))
@@ -65,7 +67,7 @@ export function AdminPujaris() {
               <p><span className="text-muted-foreground">Phone: </span>{viewed.phone}</p>
               <p><span className="text-muted-foreground">Trust score: </span>{viewed.trustScore}%</p>
               <p><span className="text-muted-foreground">Bookings: </span>{viewed.totalBookings}</p>
-              <p><span className="text-muted-foreground">Earnings: </span>₹{viewed.totalEarnings.toLocaleString("en-IN")}</p>
+              <p><span className="text-muted-foreground">Earnings: </span>â‚¹{viewed.totalEarnings.toLocaleString("en-IN")}</p>
               <p><span className="text-muted-foreground">Joined: </span>{viewed.joinDate}</p>
             </div>
           </div>
@@ -85,7 +87,7 @@ export function AdminPujaris() {
                   <td><div className="flex gap-1">{[1,2,3,4,5].map(i => <Star key={i} className={cn("size-3 fill-warning text-warning", p.rating >= i ? "fill-warning" : "fill-border")} />)}<span className="text-xs font-medium">{p.rating}+</span></div></td>
                   <td><span className="text-xs bg-primary/10 text-primary rounded px-2 py-1">{p.trustScore}%</span></td>
                   <td><span className={cn("px-2 py-1 rounded text-xs font-medium", p.status === "verified" ? "bg-success/10 text-success" : p.status === "active" ? "bg-secondary/10 text-secondary" : p.status === "suspended" ? "bg-danger/10 text-danger" : "bg-warning/10 text-warning")}>{p.status}</span></td>
-                  <td><div className="text-right"><p className="font-medium">₹{p.totalEarnings.toLocaleString("en-IN")}</p><p className="text-xs text-muted-foreground">{p.totalBookings} bookings</p></div></td>
+                  <td><div className="text-right"><p className="font-medium">â‚¹{p.totalEarnings.toLocaleString("en-IN")}</p><p className="text-xs text-muted-foreground">{p.totalBookings} bookings</p></div></td>
                   <td><div className="flex gap-2">
                     <Button variant="ghost" size="sm" onClick={() => toggleStatus(p.id)} title={p.status === "verified" ? "Suspend" : "Approve"}>{p.status === "pending" ? <Clock className="size-3" /> : p.status === "suspended" ? <AlertCircle className="size-3" /> : <CheckCircle className="size-3" />}</Button>
                     <Button variant="ghost" size="sm" onClick={() => setViewId(p.id)} title="View details"><Shield className="size-3" /></Button>
@@ -98,6 +100,7 @@ export function AdminPujaris() {
             </tbody>
           </table>
         </div>
+        {hasMore && <div className="pt-4 flex justify-center"><Button variant="outline" size="sm" onClick={() => { const n = limit + 50; setLimit(n); void reload(n) }}>Load more</Button></div>}
       </div>
     </motion.div>
   )

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { limitOr429 } from "@/lib/api-guard"
 import { z } from "zod"
 import { computeMuhurtham } from "@/lib/muhurtham"
 

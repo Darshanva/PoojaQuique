@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
+import { limitOr429 } from "@/lib/api-guard"
 import { prisma } from "@/lib/prisma"
 
-export async function GET(_req: NextRequest, ctx: { params: Promise<{ bookingId: string }> }) {
+export async function GET(req: NextRequest, ctx: { params: Promise<{ bookingId: string }> }) {
+  const limited = await limitOr429(req, "tracking:get", 120, 600); if (limited) return limited
   try {
     const { bookingId } = await ctx.params
     const booking = await prisma.booking.findUnique({

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
@@ -12,7 +13,8 @@ async function requirePujari() {
   return { session, profile }
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const limited = await limitOr429(req, "pujari:payouts:get", 60, 600); if (limited) return limited
   const ctx = await requirePujari()
   if (ctx.error) return ctx.error
   const [payouts, completedBookings, requested] = await Promise.all([
@@ -31,11 +33,14 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const originErr = assertSameOrigin(req); if (originErr) return originErr
+  const limited = await limitOr429(req, "pujari:payouts:post", 10, 600); if (limited) return limited
   const ctx = await requirePujari()
   if (ctx.error) return ctx.error
-  const body = await req.json().catch(() => ({})) as { amount?: number }
-  const amount = Number(body.amount)
-  if (!Number.isFinite(amount) || amount <= 0) return NextResponse.json({ success: false, error: "Enter a valid payout amount." }, { status: 400 })
+  const schema = z.object({ amount: z.number().positive().max(10000000) })
+  const parsed = schema.safeParse(await req.json().catch(() => ({})))
+  if (!parsed.success) return NextResponse.json({ success: false, error: "Enter a valid payout amount." }, { status: 400 })
+  const amount = Number(parsed.data.amount)
   const [completedBookings, requested] = await Promise.all([
     prisma.booking.findMany({ where: { pujariId: ctx.profile!.id, status: "COMPLETED" }, select: { fare: true } }),
     prisma.payout.findMany({ where: { pujariId: ctx.profile!.id, status: { in: ["PENDING", "PROCESSING"] } }, select: { amount: true } }).catch(() => [] as Array<{ amount: unknown }>),

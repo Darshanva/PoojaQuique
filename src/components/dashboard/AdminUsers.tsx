@@ -22,13 +22,15 @@ export function AdminUsers() {
   const [showForm, setShowForm] = React.useState(false)
   const [editingId, setEditingId] = React.useState<string | null>(null)
   const [form, setForm] = React.useState(empty)
+  const [limit, setLimit] = React.useState(50)
+  const [hasMore, setHasMore] = React.useState(false)
 
-  const reload = React.useCallback(async () => {
-    const res = await fetch("/api/admin/users", { credentials: "include", cache: "no-store" }).catch(() => null)
+  const reload = React.useCallback(async (lim = 50) => {
+    const res = await fetch(`/api/admin/users?limit=${lim}`, { credentials: "include", cache: "no-store" }).catch(() => null)
     if (!res || !res.ok) return
     const data = await res.json().catch(() => null) as { users?: User[] } | null
-    if (data?.users) setUsers(data.users)
-  }, [])
+    if (Array.isArray(data?.users)) { setUsers(data.users); setHasMore(data.users.length >= lim) }
+  }, [limit])
   React.useEffect(() => { queueMicrotask(() => { void reload() }) }, [reload])
   const persist = (next: User[]) => { setUsers(next) }
   const filtered = users.filter(u => !query || u.name.toLowerCase().includes(query.toLowerCase()) || u.email.toLowerCase().includes(query.toLowerCase()))
@@ -115,6 +117,7 @@ export function AdminUsers() {
             </tbody>
           </table>
         </div>
+        {hasMore && <div className="pt-4 flex justify-center"><Button variant="outline" size="sm" onClick={() => { const n = limit + 50; setLimit(n); void reload(n) }}>Load more</Button></div>}
       </div>
     </motion.div>
   )

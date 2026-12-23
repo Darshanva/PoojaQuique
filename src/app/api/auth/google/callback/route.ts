@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { limitOr429 } from "@/lib/api-guard"
 import { setSessionCookie } from "@/lib/auth-session"
 import { Role } from "@prisma/client"
 import { sendWelcomeEmail } from "@/lib/email"
 
 export async function GET(req: NextRequest) {
+  const limited = await limitOr429(req, "auth:google:callback", 30, 600); if (limited) return limited
   const origin = req.nextUrl.origin
   const fail = (msg: string) => NextResponse.redirect(new URL(`/auth/login?error=${encodeURIComponent(msg)}`, origin))
   const clientId = process.env.GOOGLE_CLIENT_ID

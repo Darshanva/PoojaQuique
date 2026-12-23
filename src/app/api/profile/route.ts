@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const limited = await limitOr429(req, "profile:get", 120, 600); if (limited) return limited
   const session = await getSessionUser()
   if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
   const user = await prisma.user.findUnique({
@@ -17,12 +19,14 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  const originErr = assertSameOrigin(req); if (originErr) return originErr
+  const limited = await limitOr429(req, "profile:patch", 30, 600); if (limited) return limited
   const session = await getSessionUser()
   if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
-  const body = await req.json().catch(() => ({})) as {
-    name?: string; phone?: string; image?: string
-    city?: string; languages?: string[]; experienceYrs?: number; specialities?: string[]; documents?: string[]; bio?: string; shopName?: string
-  }
+  const schema = z.object({ name: z.string().min(1).max(120).optional(), phone: z.string().max(30).optional(), image: z.string().max(2000).optional(), city: z.string().max(120).optional(), languages: z.array(z.string().max(60)).max(30).optional(), experienceYrs: z.number().int().min(0).max(100).optional(), specialities: z.array(z.string().max(80)).max(50).optional(), documents: z.array(z.string().max(2000)).max(20).optional(), bio: z.string().max(2000).optional(), shopName: z.string().max(200).optional() })
+  const parsed = schema.safeParse(await req.json().catch(() => ({})))
+  if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid request" }, { status: 400 })
+  const body = parsed.data
   const user = await prisma.user.update({ where: { id: session.id }, data: { ...(body.name ? { name: body.name } : {}), ...(body.phone ? { phone: body.phone } : {}), ...(body.image ? { image: body.image } : {}) }, select: { id: true, name: true, email: true, phone: true, role: true, image: true } })
   // Pujari-owned profile fields
   const pujariData: Record<string, unknown> = {}

@@ -1,8 +1,10 @@
 ﻿import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
+import { limitOr429 } from "@/lib/api-guard"
 
 export async function GET(req: NextRequest) {
+  const limited = await limitOr429(req, "chat:conversations:get", 120, 600); if (limited) return limited
   const session = await getSessionUser()
   if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
   const { searchParams } = new URL(req.url)
