@@ -100,7 +100,7 @@ export function AdminUsers() {
               {filtered.map(u => (
                 <tr key={u.id} className="border-b border-border hover:bg-primary/5">
                   <td className="font-medium">{u.name}</td>
-                  <td className="text-sm text-muted-foreground">{u.email}</td>
+                  <td className="break-all text-sm text-muted-foreground">{u.email}</td>
                   <td className="text-sm capitalize">{u.role}</td>
                   <td><span className={cn("px-2 py-1 rounded text-xs font-medium", u.status === "active" ? "bg-success/10 text-success" : u.status === "suspended" ? "bg-danger/10 text-danger" : "bg-warning/10 text-warning")}>{u.status}</span></td>
                   <td className="text-sm text-muted-foreground">{u.joinDate}</td>

@@ -63,8 +63,8 @@ export function AdminPujaris() {
           <div className="mb-5 rounded-xl border border-line bg-canvas/60 p-4">
             <div className="flex justify-between items-center mb-2"><h4 className="font-semibold">{viewed.name}</h4><button onClick={() => setViewId(null)} className="p-1 rounded hover:bg-muted"><X className="size-4" /></button></div>
             <div className="grid sm:grid-cols-3 gap-3 text-sm">
-              <p><span className="text-muted-foreground">Email: </span>{viewed.email}</p>
-              <p><span className="text-muted-foreground">Phone: </span>{viewed.phone}</p>
+              <p className="break-all"><span className="text-muted-foreground">Email: </span>{viewed.email}</p>
+              <p className="break-all"><span className="text-muted-foreground">Phone: </span>{viewed.phone}</p>
               <p><span className="text-muted-foreground">Trust score: </span>{viewed.trustScore}%</p>
               <p><span className="text-muted-foreground">Bookings: </span>{viewed.totalBookings}</p>
               <p><span className="text-muted-foreground">Earnings: </span>â‚¹{viewed.totalEarnings.toLocaleString("en-IN")}</p>
@@ -81,7 +81,7 @@ export function AdminPujaris() {
               {filtered.map(p => (
                 <tr key={p.id} className="border-b border-border hover:bg-primary/5">
                   <td className="font-medium">{p.name}</td>
-                  <td className="text-sm text-muted-foreground">{p.email}</td>
+                  <td className="break-all text-sm text-muted-foreground">{p.email}</td>
                   <td className="text-sm">{p.phone}</td>
                   <td><div className="flex gap-1">{[1,2,3,4,5].map(i => <Star key={i} className={cn("size-3 fill-warning text-warning", p.rating >= i ? "fill-warning" : "fill-border")} />)}<span className="text-xs font-medium">{p.rating}+</span></div></td>
                   <td><span className="text-xs bg-primary/10 text-primary rounded px-2 py-1">{p.trustScore}%</span></td>

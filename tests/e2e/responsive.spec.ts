@@ -73,6 +73,48 @@ for (const route of PUBLIC_ROUTES) {
   })
 }
 
+test("no text spills out of its container on public pages", async ({ page }) => {
+  test.setTimeout(240000)
+  const offendersAll: string[] = []
+  for (const route of PUBLIC_ROUTES) {
+    await page.goto(route, { waitUntil: "domcontentloaded" })
+    await page.waitForTimeout(1500)
+    const bad = await page.evaluate(() => {
+      const out: string[] = []
+      const sel = "h1,h2,h3,h4,p,span,a,td,th,li,button,label,strong,small"
+      document.querySelectorAll(sel).forEach((el) => {
+        const he = el as HTMLElement
+        if (he.closest(".tsqd-parent-container")) return
+        const txt = Array.from(he.childNodes)
+          .filter((n) => n.nodeType === 3)
+          .map((n) => (n.textContent || "").trim())
+          .join(" ")
+          .trim()
+        if (!txt || txt.length < 3) return
+        const cs = getComputedStyle(he)
+        if (cs.textOverflow === "ellipsis") return
+        if (cs.overflowX === "hidden" || cs.overflowX === "clip" || cs.overflow === "hidden") return
+        if (he.scrollWidth > he.clientWidth + 2) {
+          let contained = false
+          let n: HTMLElement | null = he.parentElement
+          while (n) {
+            const ox = getComputedStyle(n).overflowX
+            if (ox === "auto" || ox === "scroll" || ox === "hidden" || ox === "clip") {
+              contained = true
+              break
+            }
+            n = n.parentElement
+          }
+          if (!contained) out.push(`${he.tagName.toLowerCase()} "${txt.slice(0, 50)}" sw=${he.scrollWidth} cw=${he.clientWidth}`)
+        }
+      })
+      return out.slice(0, 10)
+    })
+    for (const b of bad) offendersAll.push(`${route}: ${b}`)
+  }
+  expect(offendersAll, `text spilling out of containers:\n${offendersAll.join("\n")}`).toEqual([])
+})
+
 test("mobile menu opens, shows city + sign in, and closes", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "desktop", "mobile/tablet only")
   await page.goto("/", { waitUntil: "domcontentloaded" })

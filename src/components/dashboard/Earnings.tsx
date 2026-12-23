@@ -55,8 +55,8 @@ export function Earnings() {
           <div className="grid grid-cols-2 gap-x-6 gap-y-3">
             {monthlyBreakdown.map((item) => (
               <div key={item.ceremony} className="flex items-center justify-between gap-3">
-                <p className="text-xs text-muted-foreground">{item.ceremony}</p>
-                <p className="font-semibold text-foreground">₹{item.amount.toLocaleString("en-IN")}</p>
+                <p className="min-w-0 text-xs text-muted-foreground">{item.ceremony}</p>
+                <p className="shrink-0 font-semibold tabular-nums text-foreground">₹{item.amount.toLocaleString("en-IN")}</p>
               </div>
             ))}
           </div>

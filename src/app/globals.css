@@ -247,6 +247,12 @@
   .data-table tbody tr:hover {
     background-color: rgba(88, 71, 214, 0.04);
   }
+  /* Table cells: long emails/ids/descriptions wrap inside the cell instead of
+     stretching the column; cap description columns so tables stay compact */
+  .data-table td {
+    overflow-wrap: anywhere;
+    max-width: 300px;
+  }
 }
 
 /* Soft elevation utilities (used in place of the old neon glows) */
@@ -293,6 +299,37 @@
   video,
   canvas {
     max-width: 100%;
+  }
+  /* Neat text wrapping: balanced headings, no orphan words in paragraphs */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  /* Long unbreakable tokens (emails, ids, codes, amounts, URLs) break only
+     when they would otherwise overflow their container */
+  p,
+  span,
+  a,
+  li,
+  td,
+  th,
+  div,
+  label,
+  strong,
+  small,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  button {
+    overflow-wrap: break-word;
   }
   /* Prevent iOS Safari focus-zoom: form text must be >=16px on touch devices */
   @media (max-width: 767px), (pointer: coarse) {

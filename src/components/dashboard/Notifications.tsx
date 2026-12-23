@@ -56,7 +56,7 @@ export function NotificationsPanel() {
                   <p className="text-[14px] font-semibold text-foreground">{n.title}</p>
                   <span className="text-[11px] text-muted-foreground">{n.time}</span>
                 </div>
-                <p className="text-[13px] text-muted-foreground mt-0.5">{n.body}</p>
+                <p className="mt-0.5 line-clamp-2 text-[13px] text-muted-foreground">{n.body}</p>
               </div>
               {!n.read && <span className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0" />}
             </div>

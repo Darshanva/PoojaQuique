@@ -131,7 +131,7 @@ export function AdminPayments() {
                   <td><span className={cn("px-2 py-1 rounded text-xs font-medium",
                     payment.status === "success" ? "bg-success/10 text-success" : payment.status === "pending" ? "bg-warning/10 text-warning" : payment.status === "failed" ? "bg-danger/10 text-danger" : "bg-canvas text-muted-foreground")}>{payment.status}</span></td>
                   <td className="text-sm text-muted-foreground">{payment.date}</td>
-                  <td className="text-sm font-medium text-primary">{payment.transactionId}</td>
+                  <td className="break-all text-sm font-medium text-primary">{payment.transactionId}</td>
                   <td>
                     <div className="flex gap-2 flex-wrap">
                       {payment.status === "pending" && <Button variant="ghost" size="sm" disabled={busy === payment.id} onClick={() => updateStatus(payment.id, "success", `Payment ${payment.transactionId} marked as successful.`)}><CheckCircle className="size-3 mr-1" />Mark Success</Button>}

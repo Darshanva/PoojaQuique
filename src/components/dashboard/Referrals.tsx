@@ -61,7 +61,7 @@ export function ReferralsPanel() {
             return (
               <div key={c.code} className="rounded-xl border border-line p-4 bg-canvas/60">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold text-foreground">{c.code}</p>
+                  <p className="break-all font-semibold tracking-wide text-foreground">{c.code}</p>
                   <span className={`text-xs px-2 py-0.5 rounded-full ${c.active ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>{c.active ? "Active" : "Inactive"}</span>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">{c.label}</p>

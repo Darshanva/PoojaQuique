@@ -89,7 +89,7 @@ export function Reviews() {
                       {[1, 2, 3, 4, 5].map((i) => <Star key={i} className={cn("size-3.5", review.rating >= i ? "fill-warning text-warning" : "fill-border text-border")} />)}
                     </div>
                     <p className="font-medium text-sm text-foreground mt-2">{review.title}</p>
-                    <p className="text-sm text-muted-foreground mt-1">{review.comment}</p>
+                    <p className="mt-1 line-clamp-4 text-sm text-muted-foreground">{review.comment}</p>
                   </div>
                 </div>
               </div>

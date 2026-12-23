@@ -49,8 +49,9 @@ export function Disputes() {
         <div className="rounded-2xl border border-line bg-card shadow-soft divide-y divide-line">
           {refundRequests.length === 0 ? <div className="p-4 sm:p-6 text-sm text-muted-foreground">No refund requests.</div> : refundRequests.map((b) => (
             <div key={b.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-[14px] font-semibold text-foreground">{b.ceremony} <span className="text-muted-foreground font-normal">? {b.id}</span></p>
+              <div className="min-w-0">
+                <p className="text-[14px] font-semibold text-foreground">{b.ceremony}</p>
+                <p className="break-all text-[11px] text-muted-foreground">Booking ID: {b.id}</p>
                 <p className="text-[12px] text-muted-foreground">{b.customerName} ? {b.pujari} ? ?{b.amount.toLocaleString("en-IN")} ? status: {b.status}</p>
               </div>
               <div className="flex items-center gap-2">
