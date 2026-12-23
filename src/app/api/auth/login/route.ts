@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { limitOr429, assertSameOrigin } from "@/lib/api-guard"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"

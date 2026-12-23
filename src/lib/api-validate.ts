@@ -1,4 +1,4 @@
-﻿import { z } from "zod"
+import { z } from "zod"
 import { NextResponse } from "next/server"
 
 export function parseJson<T>(schema: z.ZodType<T>, body: unknown): { ok: true; data: T } | { ok: false; res: NextResponse } {

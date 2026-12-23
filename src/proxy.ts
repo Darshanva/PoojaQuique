@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 
 const PROTECTED_PREFIXES = ["/dashboard"]
 const AUTH_PAGES = ["/auth/login", "/auth/signup"]

@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { uploadImageToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary"
 import { getSessionUser } from "@/lib/auth-session"
 import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"

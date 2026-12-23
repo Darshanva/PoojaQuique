@@ -1,4 +1,4 @@
-﻿import { prisma } from "@/lib/prisma"
+import { prisma } from "@/lib/prisma"
 
 export async function auditLog(entry: { actorId?: string | null; actorRole?: string | null; action: string; entity: string; entityId?: string | null; meta?: unknown }) {
   try {

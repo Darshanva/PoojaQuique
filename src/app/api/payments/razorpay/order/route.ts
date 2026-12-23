@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 import Razorpay from "razorpay"
 import { z } from "zod"
