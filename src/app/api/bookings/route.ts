@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from "next/server"
+﻿import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { BookingStatus } from "@prisma/client"
 import { getSessionUser } from "@/lib/auth-session"
 import { sendBookingEmail } from "@/lib/email"
+import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 
 async function notifyBookingCustomer(bookingId: string, statusLabel: string) {
   try {
@@ -25,16 +26,16 @@ async function notifyBookingCustomer(bookingId: string, statusLabel: string) {
 }
 
 const createSchema = z.object({
-  customerId: z.string().min(1),
-  pujariId: z.string().optional(),
-  serviceId: z.string().optional(),
-  ceremony: z.string().optional(),
+  customerId: z.string().min(1).max(100),
+  pujariId: z.string().max(100).optional(),
+  serviceId: z.string().max(100).optional(),
+  ceremony: z.string().max(200).optional(),
   scheduledTime: z.string().datetime().optional(),
-  address: z.string().optional(),
-  lat: z.number().optional(),
-  lng: z.number().optional(),
-  fare: z.number().positive(),
-  notes: z.string().optional(),
+  address: z.string().max(500).optional(),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
+  fare: z.number().positive().max(10000000),
+  notes: z.string().max(1000).optional(),
 })
 
 export async function GET(req: NextRequest) {
@@ -43,9 +44,8 @@ export async function GET(req: NextRequest) {
     if (!session) return NextResponse.json({ success: false, error: "Unauthorized", bookings: [] }, { status: 401 })
     const { searchParams } = new URL(req.url)
     const status = searchParams.get("status") as BookingStatus | null
+    const take = Math.min(Math.max(parseInt(searchParams.get("limit") || "100", 10) || 100, 1), 200)
 
-    // Scope by role: customers see only their own bookings, pujaris see bookings
-    // assigned to them, admins see all. Never return other users' bookings.
     let scope: Record<string, unknown> = {}
     if (session.role === "admin") {
       const customerId = searchParams.get("customerId")
@@ -69,13 +69,13 @@ export async function GET(req: NextRequest) {
         ...(status ? { status } : {}),
       },
       include: {
-        service: true,
+        service: { select: { id: true, name: true, slug: true } },
         pujari: { include: { user: { select: { name: true } } } },
         customer: { select: { name: true, email: true } },
         payment: true,
       },
       orderBy: { createdAt: "desc" },
-      take: 100,
+      take,
     })
 
     return NextResponse.json({ success: true, bookings })
@@ -90,10 +90,11 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const originErr = assertSameOrigin(req); if (originErr) return originErr
+    const limited = await limitOr429(req, "bookings:create", 20, 600); if (limited) return limited
     const session = await getSessionUser()
     if (!session) return NextResponse.json({ success: false, error: "Please sign in to book a ceremony." }, { status: 401 })
     const json = await req.json().catch(() => ({}))
-    // Bookings always belong to the signed-in user (never demo/other accounts)
     const parsed = createSchema.safeParse({ ...json, customerId: session.id })
     if (!parsed.success) {
       const flat = parsed.error.flatten()
@@ -108,11 +109,19 @@ export async function POST(req: NextRequest) {
     if (data.scheduledTime && Number.isNaN(new Date(data.scheduledTime).getTime())) {
       return NextResponse.json({ success: false, error: "scheduledTime: Invalid date." }, { status: 400 })
     }
-    // Drop unknown pujari/service ids instead of failing the whole booking (FK)
+    // Server-side slot conflict guard (same pujari, same scheduled time, active status)
+    if (data.pujariId && data.scheduledTime) {
+      const when = new Date(data.scheduledTime)
+      const conflict = await prisma.booking.findFirst({
+        where: { pujariId: data.pujariId, scheduledTime: when, status: { in: [BookingStatus.PENDING, BookingStatus.ACCEPTED, BookingStatus.ONGOING] } },
+        select: { id: true },
+      }).catch(() => null)
+      if (conflict) return NextResponse.json({ success: false, error: "This time slot is no longer available for the selected pujari." }, { status: 409 })
+    }
     let pujariId: string | undefined = data.pujariId || undefined
     if (pujariId) {
-      const exists = await prisma.pujari.findUnique({ where: { id: pujariId }, select: { id: true } }).catch(() => null)
-      if (!exists) pujariId = undefined
+      const exists = await prisma.pujari.findUnique({ where: { id: pujariId }, select: { id: true, isVerified: true, acceptingBookings: true } }).catch(() => null)
+      if (!exists || !exists.isVerified || !exists.acceptingBookings) pujariId = undefined
     }
     let serviceId: string | undefined = data.serviceId || undefined
     if (serviceId) {
@@ -131,7 +140,7 @@ export async function POST(req: NextRequest) {
         lat: data.lat,
         lng: data.lng,
         fare: data.fare,
-        notes: data.notes ?? data.ceremony,
+        notes: (data.notes ?? data.ceremony ?? "").slice(0, 1000) || null,
         status: BookingStatus.PENDING,
         payment: {
           create: {
@@ -148,10 +157,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[api/bookings POST]", err)
     return NextResponse.json(
-      {
-        success: false,
-        error: "Could not create booking. Please try again.",
-      },
+      { success: false, error: "Could not create booking. Please try again." },
       { status: 503 }
     )
   }
@@ -169,10 +175,12 @@ const patchSchema = z.object({
 
 export async function PATCH(req: NextRequest) {
   try {
-    const json = await req.json()
+    const originErr = assertSameOrigin(req); if (originErr) return originErr
+    const limited = await limitOr429(req, "bookings:patch", 60, 600); if (limited) return limited
+    const json = await req.json().catch(() => null)
     const parsed = patchSchema.safeParse(json)
     if (!parsed.success) {
-      return NextResponse.json({ success: false, error: parsed.error.flatten() }, { status: 400 })
+      return NextResponse.json({ success: false, error: "Invalid request." }, { status: 400 })
     }
     const { id, action, status, scheduledTime, date, time } = parsed.data
     const session = await getSessionUser()
@@ -182,7 +190,7 @@ export async function PATCH(req: NextRequest) {
     if (session.role === "devotee" && existing.customerId !== session.id) {
       return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
     }
-    if (session.role === "pujari" && action === "status") {
+    if (session.role === "pujari") {
       const profile = await prisma.pujari.findUnique({ where: { userId: session.id }, select: { id: true } }).catch(() => null)
       if (!profile || existing.pujariId !== profile.id) {
         return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
@@ -190,6 +198,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     if (action === "cancel") {
+      if (existing.status === BookingStatus.COMPLETED) return NextResponse.json({ success: false, error: "Completed bookings cannot be cancelled." }, { status: 400 })
       const booking = await prisma.booking.update({ where: { id }, data: { status: BookingStatus.CANCELLED, notes: [existing.notes, "Cancelled by user"].filter(Boolean).join(" | ") } })
       await notifyBookingCustomer(id, "Cancelled")
       return NextResponse.json({ success: true, booking })
@@ -200,12 +209,15 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ success: true, booking })
     }
     if (action === "refund") {
-      const booking = await prisma.booking.update({ where: { id }, data: { notes: [existing.notes, "Refund requested"].filter(Boolean).join(" | ") } })
+      const booking = await prisma.booking.update({ where: { id }, data: { refundRequested: true, notes: [existing.notes, "Refund requested"].filter(Boolean).join(" | ") } })
       await prisma.payment.updateMany({ where: { bookingId: id }, data: { status: "PENDING" } }).catch(() => null)
       await notifyBookingCustomer(id, "Refund Requested")
       return NextResponse.json({ success: true, booking, refundRequested: true })
     }
     if (action === "status" && status) {
+      if (session.role === "devotee" && status !== BookingStatus.CANCELLED) {
+        return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+      }
       const booking = await prisma.booking.update({ where: { id }, data: { status } })
       if (status === BookingStatus.ACCEPTED) await notifyBookingCustomer(id, "Accepted")
       else if (status === BookingStatus.CANCELLED) await notifyBookingCustomer(id, "Cancelled")

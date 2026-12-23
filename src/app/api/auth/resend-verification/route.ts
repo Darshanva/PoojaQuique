@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 import { rateLimit } from "@/lib/redis"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
@@ -9,6 +10,8 @@ const schema = z.object({ email: z.string().email() })
 
 export async function POST(req: NextRequest) {
   try {
+    const originErr = assertSameOrigin(req); if (originErr) return originErr
+    const limited = await limitOr429(req, "resend-verification", 5, 900); if (limited) return limited
     const ip = req.headers.get("x-forwarded-for") || "unknown"
     const rl = await rateLimit(`resend-verify:${ip}`, 5, 600)
     if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Please try again later." }, { status: 429 })

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
@@ -38,6 +39,8 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const originErr = assertSameOrigin(req); if (originErr) return originErr
+    const limited = await limitOr429(req, "pujari:availability:patch", 60, 600); if (limited) return limited
     const session = await getSessionUser()
     if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
     const body = await req.json()

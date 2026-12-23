@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+﻿/* eslint-disable @next/next/no-img-element */
 "use client"
 
 import * as React from "react"
@@ -6,7 +6,8 @@ import { useSearchParams } from "next/navigation"
 import { Send, MessageSquare, ImagePlus, CheckCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/AuthProvider"
-import { useChatStore } from "@/lib/chat-store"
+import { useChatStore, type ChatMessage } from "@/lib/chat-store"
+import { getRealtimeSocket } from "@/lib/realtime"
 import { cn } from "@/lib/utils"
 
 export function Chat() {
@@ -20,6 +21,7 @@ export function Chat() {
 
   const { conversations, ensureConversation, send, markRead, getMessages } = useChatStore()
   const [text, setText] = React.useState("")
+  const [loading, setLoading] = React.useState(true)
   const endRef = React.useRef<HTMLDivElement | null>(null)
 
   React.useEffect(() => {
@@ -27,23 +29,76 @@ export function Chat() {
     markRead(conversationId, me)
   }, [conversationId, me, defaultWith, myName, defaultName, ensureConversation, markRead])
 
+  // Load persisted history
+  React.useEffect(() => {
+    if (!user || me === "guest") return
+    let cancelled = false
+    void (async () => {
+      try {
+        const r = await fetch(`/api/chat?conversationId=${encodeURIComponent(conversationId)}`, { credentials: "include", cache: "no-store" })
+        const d = await r.json() as { success?: boolean; messages?: ChatMessage[] }
+        if (cancelled || !d?.success || !Array.isArray(d.messages)) return
+        useChatStore.setState((s) => {
+          const existing = new Set(s.messages.map((m) => m.id))
+          const merged = [...s.messages]
+          for (const m of d.messages!) if (!existing.has(m.id)) merged.push(m)
+          return { messages: merged }
+        })
+      } catch { /* ignore */ }
+      finally { if (!cancelled) setLoading(false) }
+    })()
+    return () => { cancelled = true }
+  }, [conversationId, me, user])
+
+  // Mark read server-side
+  const threadLen = getMessages(conversationId).length
+  React.useEffect(() => {
+    if (!user || me === "guest") return
+    void fetch("/api/chat", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId }) }).catch(() => null)
+  }, [conversationId, me, user, threadLen])
+
   const thread = getMessages(conversationId)
   const conversation = conversations.find((c) => c.id === conversationId)
   const theirName = conversation?.titles[me] || defaultName
 
   React.useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }) }, [thread.length])
 
-  const submit = () => {
-    if (!text.trim()) return
-    send(conversationId, me, myName, text)
+  const submit = async () => {
+    const value = text.trim()
+    if (!value) return
     setText("")
+    // optimistic local + socket
+    send(conversationId, me, myName, value)
+    // persist
+    try {
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: defaultWith, text: value }) })
+      const data = await res.json().catch(() => null) as { success?: boolean; message?: ChatMessage; conversationId?: string } | null
+      if (data?.success && data.message) {
+        // replace optimistic message (last matching temp) with persisted one
+        useChatStore.setState((s) => {
+          const msgs = [...s.messages]
+          const idx = [...msgs].reverse().findIndex((m) => m.conversationId === conversationId && m.senderId === me && m.text === value && m.id.startsWith("m_"))
+          if (idx >= 0) msgs[msgs.length - 1 - idx] = data.message!
+          else if (!msgs.some((m) => m.id === data.message!.id)) msgs.push(data.message!)
+          return { messages: msgs }
+        })
+        const socket = getRealtimeSocket()
+        socket?.emit("join", data.conversationId || conversationId)
+      }
+    } catch { /* socket/local already delivered */ }
   }
 
   const onImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
     const reader = new FileReader()
-    reader.onload = () => send(conversationId, me, myName, "", String(reader.result || ""))
+    reader.onload = async () => {
+      const image = String(reader.result || "")
+      send(conversationId, me, myName, "", image)
+      try {
+        await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: defaultWith, text: "", imageUrl: image }) })
+      } catch {}
+    }
     reader.readAsDataURL(file)
   }
 
@@ -66,7 +121,9 @@ export function Chat() {
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-canvas/40">
-          {thread.length === 0 ? (
+          {loading && thread.length === 0 ? (
+            <div className="h-full grid place-items-center text-sm text-muted-foreground">Loading messages…</div>
+          ) : thread.length === 0 ? (
             <div className="h-full grid place-items-center text-center">
               <div>
                 <MessageSquare className="size-8 mx-auto mb-3 text-muted-foreground" />
@@ -100,11 +157,11 @@ export function Chat() {
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit() } }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit() } }}
             placeholder="Type a message..."
             className="flex-1 h-11 px-4 rounded-xl border border-line bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
-          <Button onClick={submit} disabled={!text.trim()} className="h-11 px-4 gap-2"><Send className="size-4" />Send</Button>
+          <Button onClick={() => void submit()} disabled={!text.trim()} className="h-11 px-4 gap-2"><Send className="size-4" />Send</Button>
         </div>
       </div>
     </div>

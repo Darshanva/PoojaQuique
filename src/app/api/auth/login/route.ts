@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from "next/server"
-import { rateLimit } from "@/lib/redis"
+﻿import { NextRequest, NextResponse } from "next/server"
+import { limitOr429, assertSameOrigin } from "@/lib/api-guard"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { verifyPassword } from "@/lib/password"
@@ -7,8 +7,8 @@ import { Role } from "@prisma/client"
 import { setSessionCookie } from "@/lib/auth-session"
 
 const bodySchema = z.object({
-  identifier: z.string().min(3),
-  password: z.string().min(1),
+  identifier: z.string().min(3).max(200),
+  password: z.string().min(1).max(200),
 })
 
 function publicUser(u: {
@@ -34,10 +34,9 @@ function publicUser(u: {
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for") || "unknown"
-    const rl = await rateLimit(`login:${ip}`, 20, 600)
-    if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Please try again later." }, { status: 429 })
-    const json = await req.json()
+    const originErr = assertSameOrigin(req); if (originErr) return originErr
+    const limited = await limitOr429(req, "login", 15, 600); if (limited) return limited
+    const json = await req.json().catch(() => null)
     const parsed = bodySchema.safeParse(json)
     if (!parsed.success) {
       return NextResponse.json(
