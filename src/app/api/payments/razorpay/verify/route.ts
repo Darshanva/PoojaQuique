@@ -29,6 +29,9 @@ export async function POST(req: NextRequest) {
     const ok = expected.length === razorpay_signature.length && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(razorpay_signature))
     if (!ok) return NextResponse.json({ success: false, error: "Invalid signature" }, { status: 400 })
 
+    const idem = req.headers.get("idempotency-key")?.trim();
+    const idemKey = idem ? `idem:rzp:verify:${session.id}:${idem.slice(0,128)}` : null;
+    if (idemKey) { const { redisGet } = await import("@/lib/redis"); const ex = await redisGet(idemKey); if (ex) { try { return NextResponse.json(JSON.parse(ex), { headers: { "x-idempotent-replay":"1" } }) } catch {} } }
     // Idempotent DB update when bookingId/order is known
     const payment = await prisma.payment.findFirst({ where: { OR: [{ razorpayOrderId: razorpay_order_id }, ...(bookingId ? [{ bookingId }] : [])] }, select: { id: true, bookingId: true, status: true } })
     if (payment) {
@@ -36,7 +39,9 @@ export async function POST(req: NextRequest) {
     } else if (bookingId) {
       await prisma.payment.updateMany({ where: { bookingId }, data: { status: "PAID", razorpayOrderId: razorpay_order_id, razorpayPaymentId: razorpay_payment_id } }).catch(() => null)
     }
-    return NextResponse.json({ success: true, verified: true })
+    const payload = { success: true, verified: true };
+    if (idemKey) { const { redisSet } = await import("@/lib/redis"); await redisSet(idemKey, JSON.stringify(payload), 60*60*24).catch(()=>null) }
+    return NextResponse.json(payload)
   } catch (err) {
     console.error("[api/payments/razorpay/verify]", err)
     return NextResponse.json({ success: false, error: "Verification failed" }, { status: 500 })

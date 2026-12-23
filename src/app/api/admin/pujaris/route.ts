@@ -45,11 +45,13 @@ export async function PATCH(req: NextRequest) {
   const guard = await requireAdmin(); if (guard) return guard
   const parsed = patchSchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid payload." }, { status: 400 })
+  const session = await getSessionUser()
   const updated = await prisma.pujari.update({
     where: { id: parsed.data.id },
     data: { isVerified: parsed.data.isVerified, ...(parsed.data.isVerified ? { acceptingBookings: true } : {}) },
   }).catch(() => null)
   if (!updated) return NextResponse.json({ success: false, error: "Pujari not found" }, { status: 404 })
+  await auditLog({ actorId: session?.id, actorRole: session?.role, action: "admin.pujari.verify", entity: "Pujari", entityId: updated.id, meta: { isVerified: updated.isVerified } })
   if (parsed.data.isVerified) {
     const u = await prisma.user.findUnique({ where: { id: updated.userId }, select: { name: true, email: true } }).catch(() => null)
     if (u?.email) {
@@ -65,7 +67,9 @@ export async function DELETE(req: NextRequest) {
   const guard = await requireAdmin(); if (guard) return guard
   const id = req.nextUrl.searchParams.get("id") || ""
   if (!id) return NextResponse.json({ success: false, error: "Pujari id required." }, { status: 400 })
+  const session = await getSessionUser()
   const updated = await prisma.pujari.delete({ where: { id } }).catch(() => null)
   if (!updated) return NextResponse.json({ success: false, error: "Pujari not found" }, { status: 404 })
+  await auditLog({ actorId: session?.id, actorRole: session?.role, action: "admin.pujari.delete", entity: "Pujari", entityId: id })
   return NextResponse.json({ success: true })
 }

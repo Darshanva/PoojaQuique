@@ -36,6 +36,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const idem = req.headers.get("idempotency-key")?.trim();
+    const idemKey = idem ? `idem:rzp:order:${session.id}:${idem.slice(0,128)}` : null;
+    if (idemKey) { const { redisGet } = await import("@/lib/redis"); const ex = await redisGet(idemKey); if (ex) { try { return NextResponse.json(JSON.parse(ex), { headers: { "x-idempotent-replay":"1" } }) } catch {} } }
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret })
     const order = await razorpay.orders.create({
       amount: Math.round(amount * 100),
@@ -47,7 +50,9 @@ export async function POST(req: NextRequest) {
     if (bookingId) {
       await prisma.payment.updateMany({ where: { bookingId }, data: { razorpayOrderId: String(order.id), amount } }).catch(() => null)
     }
-    return NextResponse.json({ success: true, order, keyId })
+    const payload = { success: true, order, keyId };
+    if (idemKey) { const { redisSet } = await import("@/lib/redis"); await redisSet(idemKey, JSON.stringify(payload), 60*60*24).catch(()=>null) }
+    return NextResponse.json(payload)
   } catch (err) {
     console.error("[api/payments/razorpay/order]", err)
     return NextResponse.json({ success: false, error: "Could not create order" }, { status: 500 })

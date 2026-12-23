@@ -43,7 +43,9 @@ export async function PATCH(req: NextRequest) {
   const guard = await requireAdmin(); if (guard) return guard
   const parsed = patchSchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid payload." }, { status: 400 })
+  const session = await getSessionUser()
   const updated = await prisma.payment.update({ where: { id: parsed.data.id }, data: { status: parsed.data.status } }).catch(() => null)
   if (!updated) return NextResponse.json({ success: false, error: "Payment not found" }, { status: 404 })
+  await auditLog({ actorId: session?.id, actorRole: session?.role, action: "admin.payment.status", entity: "Payment", entityId: updated.id, meta: { status: parsed.data.status } })
   return NextResponse.json({ success: true, payment: { id: updated.id, status: mapStatus(updated.status) } })
 }

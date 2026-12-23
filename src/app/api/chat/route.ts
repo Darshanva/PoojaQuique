@@ -23,13 +23,16 @@ export async function GET(req: NextRequest) {
     if (!conv || (conv.userAId !== session.id && conv.userBId !== session.id)) {
       return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
     }
+    const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "100", 10) || 100, 1), 200)
+    const before = searchParams.get("before")
     const messages = await prisma.chatMessage.findMany({
-      where: { conversationId },
+      where: { conversationId, ...(before ? { createdAt: { lt: new Date(before) } } : {}) },
       include: { sender: { select: { name: true } } },
-      orderBy: { createdAt: "asc" },
-      take: 200,
+      orderBy: { createdAt: "desc" },
+      take: limit,
     })
-    return NextResponse.json({ success: true, messages: messages.map((m) => ({ id: m.id, conversationId: m.conversationId, senderId: m.senderId, senderName: m.sender.name, text: m.text || "", image: m.imageUrl || undefined, createdAt: m.createdAt.toISOString(), read: !!m.readAt })) })
+    const ordered = messages.reverse()
+    return NextResponse.json({ success: true, messages: ordered.map((m) => ({ id: m.id, conversationId: m.conversationId, senderId: m.senderId, senderName: m.sender.name, text: m.text || "", image: m.imageUrl || undefined, createdAt: m.createdAt.toISOString(), read: !!m.readAt })), nextCursor: messages.length === limit ? ordered[0]?.createdAt : null })
   } catch (err) {
     console.error("[api/chat GET]", err)
     return NextResponse.json({ success: false, error: "Could not load messages" }, { status: 500 })

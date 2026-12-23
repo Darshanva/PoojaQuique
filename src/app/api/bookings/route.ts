@@ -129,6 +129,14 @@ export async function POST(req: NextRequest) {
       const svc = await prisma.service.findFirst({ where: { OR: [{ id: serviceId }, { slug: serviceId }] }, select: { id: true } }).catch(() => null)
       serviceId = svc?.id
     }
+    // Idempotency: same key + same user returns the original response (prevents double-booking on retries)
+    const idem = req.headers.get("idempotency-key")?.trim();
+    const idemKey = idem ? `idem:booking:${session.id}:${idem.slice(0,128)}` : null;
+    if (idemKey) {
+      const { redisGet } = await import("@/lib/redis");
+      const ex = await redisGet(idemKey);
+      if (ex) { try { return NextResponse.json(JSON.parse(ex), { status: 201, headers: { "x-idempotent-replay": "1" } }) } catch {} }
+    }
     const booking = await prisma.booking.create({
       data: {
         customerId: data.customerId,
@@ -154,7 +162,9 @@ export async function POST(req: NextRequest) {
     })
 
     await notifyBookingCustomer(booking.id, "Confirmed")
-    return NextResponse.json({ success: true, booking }, { status: 201 })
+    const payload = { success: true, booking }
+    if (idemKey) { const { redisSet } = await import("@/lib/redis"); await redisSet(idemKey, JSON.stringify(payload), 60 * 60 * 24).catch(() => null) }
+    return NextResponse.json(payload, { status: 201 })
   } catch (err) {
     console.error("[api/bookings POST]", err)
     return NextResponse.json(

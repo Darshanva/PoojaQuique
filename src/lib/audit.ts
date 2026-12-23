@@ -9,7 +9,7 @@ export async function auditLog(entry: { actorId?: string | null; actorRole?: str
         action: entry.action.slice(0, 100),
         entity: entry.entity.slice(0, 100),
         entityId: entry.entityId || null,
-        meta: (entry.meta as any) ?? undefined,
+        meta: entry.meta === undefined ? undefined : (entry.meta as object),
       },
     })
   } catch (e) {
