@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
+import { auditLog } from "@/lib/audit"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
@@ -15,11 +16,14 @@ function mapStatus(s: string) {
   return s === "PAID" ? "success" : s === "REFUNDED" ? "refunded" : s === "FAILED" ? "failed" : "pending"
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url)
+  const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "200", 10) || 200, 1), 500)
   const guard = await requireAdmin(); if (guard) return guard
   const payments = await prisma.payment.findMany({
     include: { booking: { include: { customer: { select: { name: true } }, service: { select: { name: true } } } } },
-    orderBy: { createdAt: "desc" }, take: 200,
+    orderBy: { createdAt: "desc" },
+      take: limit,
   })
   const mapped = payments.map((p) => ({
     id: p.id,

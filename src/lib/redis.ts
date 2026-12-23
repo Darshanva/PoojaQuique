@@ -52,3 +52,11 @@ export async function rateLimit(identifier: string, limit: number, windowSeconds
 export function isRedisConfigured() {
   return Boolean(URL && TOKEN)
 }
+
+
+export async function redisSetNx(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+  // Returns true only if key was set (i.e. first time). Fail-open when Redis not configured.
+  if (!URL || !TOKEN) return true
+  const v = await redisCommand<string | null>(["SET", key, value, "EX", ttlSeconds, "NX"])
+  return v === "OK"
+}

@@ -15,7 +15,7 @@ const schema = z.object({
 export async function POST(req: NextRequest) {
   try {
     const originErr = assertSameOrigin(req); if (originErr) return originErr
-    const limited = await limitOr429(req, "payments:razorpay:verify:post", 30, 600); if (limited) return limited
+    const limited = await limitOr429(req, "payments:razorpay:verify:post", 30, 600, { failClosed: true }); if (limited) return limited
     const session = await getSessionUser()
     if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
     const secret = process.env.RAZORPAY_KEY_SECRET

@@ -88,18 +88,24 @@ export function Chat() {
     } catch { /* socket/local already delivered */ }
   }
 
-  const onImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = async () => {
-      const image = String(reader.result || "")
+    if (file.size > 4 * 1024 * 1024) { alert("Image must be 4MB or smaller."); return }
+    try {
+      const fd = new FormData(); fd.append("file", file); fd.append("folder", "chat")
+      const up = await fetch("/api/uploads", { method: "POST", body: fd, credentials: "include" })
+      const ud = await up.json().catch(() => null) as { success?: boolean; url?: string } | null
+      const image = ud?.success && ud.url ? ud.url : ""
+      if (!image) {
+        // fallback to data url for local preview only (not persisted)
+        const reader = new FileReader(); reader.onload = () => send(conversationId, me, myName, "", String(reader.result || "")); reader.readAsDataURL(file); return
+      }
       send(conversationId, me, myName, "", image)
-      try {
-        await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: defaultWith, text: "", imageUrl: image }) })
-      } catch {}
+      await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: defaultWith, text: "", imageUrl: image }) }).catch(() => null)
+    } catch {
+      // ignore
     }
-    reader.readAsDataURL(file)
   }
 
   return (

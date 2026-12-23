@@ -199,6 +199,8 @@ model Booking {
   @@index([customerId])
   @@index([pujariId])
   @@index([scheduledTime])
+  @@index([pujariId, scheduledTime])
+  @@index([status, createdAt])
 }
 
 model Payment {
@@ -284,6 +286,7 @@ model Notification {
   createdAt DateTime @default(now())
 
   @@index([userId, read])
+  @@index([userId, createdAt])
 }
 
 model Wallet {
@@ -307,6 +310,7 @@ model WalletTransaction {
   createdAt   DateTime @default(now())
 
   @@index([walletId])
+  @@index([walletId, createdAt])
 }
 
 model Address {
@@ -355,6 +359,21 @@ model SupportTicket {
   updatedAt DateTime       @updatedAt
 
   @@index([userId, status])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actorRole String?
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
+  @@index([entity, entityId])
+  @@index([createdAt])
 }
 
 model Referral {
@@ -430,4 +449,5 @@ model Payout {
   updatedAt DateTime     @updatedAt
 
   @@index([pujariId, status])
+  @@index([pujariId, createdAt])
 }

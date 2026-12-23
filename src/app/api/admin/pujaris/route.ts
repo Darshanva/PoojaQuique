@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
+import { auditLog } from "@/lib/audit"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
@@ -12,11 +13,14 @@ async function requireAdmin() {
   return null
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url)
+  const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "200", 10) || 200, 1), 500)
   const guard = await requireAdmin(); if (guard) return guard
   const pujaris = await prisma.pujari.findMany({
     include: { user: { select: { name: true, email: true, phone: true, createdAt: true } }, bookings: { select: { fare: true, status: true } } },
-    orderBy: { createdAt: "desc" }, take: 200,
+    orderBy: { createdAt: "desc" },
+      take: limit,
   })
   const mapped = pujaris.map((p) => ({
     id: p.id,

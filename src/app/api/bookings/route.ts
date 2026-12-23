@@ -5,6 +5,7 @@ import { BookingStatus } from "@prisma/client"
 import { getSessionUser } from "@/lib/auth-session"
 import { sendBookingEmail } from "@/lib/email"
 import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
+import { auditLog } from "@/lib/audit"
 
 async function notifyBookingCustomer(bookingId: string, statusLabel: string) {
   try {
@@ -200,6 +201,7 @@ export async function PATCH(req: NextRequest) {
     if (action === "cancel") {
       if (existing.status === BookingStatus.COMPLETED) return NextResponse.json({ success: false, error: "Completed bookings cannot be cancelled." }, { status: 400 })
       const booking = await prisma.booking.update({ where: { id }, data: { status: BookingStatus.CANCELLED, notes: [existing.notes, "Cancelled by user"].filter(Boolean).join(" | ") } })
+      await auditLog({ actorId: session.id, actorRole: session.role, action: "booking.cancel", entity: "Booking", entityId: id })
       await notifyBookingCustomer(id, "Cancelled")
       return NextResponse.json({ success: true, booking })
     }
@@ -210,6 +212,7 @@ export async function PATCH(req: NextRequest) {
     }
     if (action === "refund") {
       const booking = await prisma.booking.update({ where: { id }, data: { refundRequested: true, notes: [existing.notes, "Refund requested"].filter(Boolean).join(" | ") } })
+      await auditLog({ actorId: session.id, actorRole: session.role, action: "booking.refund_requested", entity: "Booking", entityId: id })
       await prisma.payment.updateMany({ where: { bookingId: id }, data: { status: "PENDING" } }).catch(() => null)
       await notifyBookingCustomer(id, "Refund Requested")
       return NextResponse.json({ success: true, booking, refundRequested: true })
@@ -219,6 +222,7 @@ export async function PATCH(req: NextRequest) {
         return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
       }
       const booking = await prisma.booking.update({ where: { id }, data: { status } })
+      await auditLog({ actorId: session.id, actorRole: session.role, action: "booking.status", entity: "Booking", entityId: id, meta: { status } })
       if (status === BookingStatus.ACCEPTED) await notifyBookingCustomer(id, "Accepted")
       else if (status === BookingStatus.CANCELLED) await notifyBookingCustomer(id, "Cancelled")
       else if (status === BookingStatus.COMPLETED) await notifyBookingCustomer(id, "Completed")

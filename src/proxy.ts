@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server"
+﻿import { NextRequest, NextResponse } from "next/server"
 
 const PROTECTED_PREFIXES = ["/dashboard"]
 const AUTH_PAGES = ["/auth/login", "/auth/signup"]
@@ -23,7 +23,7 @@ function parseRoleFromCookie(token: string | undefined): string | null {
   }
 }
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
   const token = req.cookies.get("pq_session")?.value
   const role = parseRoleFromCookie(token)

@@ -11,7 +11,7 @@ const schema = z.object({ email: z.string().email() })
 export async function POST(req: NextRequest) {
   try {
     const originErr = assertSameOrigin(req); if (originErr) return originErr
-    const limited = await limitOr429(req, "forgot-password", 5, 900); if (limited) return limited
+    const limited = await limitOr429(req, "forgot-password", 5, 900, { failClosed: true }); if (limited) return limited
     const ip = req.headers.get("x-forwarded-for") || "unknown"
     const rl = await rateLimit(`forgot:${ip}`, 5, 600)
     if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Please try again later." }, { status: 429 })

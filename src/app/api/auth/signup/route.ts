@@ -52,7 +52,7 @@ function publicUser(u: {
 export async function POST(req: NextRequest) {
   try {
     const originErr = assertSameOrigin(req); if (originErr) return originErr
-    const limited = await limitOr429(req, "signup", 10, 3600); if (limited) return limited
+    const limited = await limitOr429(req, "signup", 10, 3600, { failClosed: true }); if (limited) return limited
     const ip = req.headers.get("x-forwarded-for") || "unknown"
     const rl = await rateLimit(`signup:${ip}`, 10, 600)
     if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Please try again later." }, { status: 429 })

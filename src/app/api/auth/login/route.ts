@@ -35,7 +35,7 @@ function publicUser(u: {
 export async function POST(req: NextRequest) {
   try {
     const originErr = assertSameOrigin(req); if (originErr) return originErr
-    const limited = await limitOr429(req, "login", 15, 600); if (limited) return limited
+    const limited = await limitOr429(req, "login", 15, 600, { failClosed: true }); if (limited) return limited
     const json = await req.json().catch(() => null)
     const parsed = bodySchema.safeParse(json)
     if (!parsed.success) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
+import { auditLog } from "@/lib/audit"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
@@ -21,9 +22,12 @@ function pub(u: { id: string; name: string; email: string | null; phone: string 
   }
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url)
+  const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "200", 10) || 200, 1), 500)
   const guard = await requireAdmin(); if (guard) return guard
-  const users = await prisma.user.findMany({ select: { id: true, name: true, email: true, phone: true, role: true, createdAt: true, _count: { select: { bookings: true } } }, orderBy: { createdAt: "desc" }, take: 200 })
+  const users = await prisma.user.findMany({ select: { id: true, name: true, email: true, phone: true, role: true, createdAt: true, _count: { select: { bookings: true } } }, orderBy: { createdAt: "desc" },
+      take: limit, })
   return NextResponse.json({ success: true, users: users.map(pub) })
 }
 
