@@ -14,7 +14,7 @@ export default function PujariChatPage() {
   return (
     <DashboardGate allowedRoles={["pujari"]}>
       <DashboardLayout sidebar={<PujariSidebar />}>
-        <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading messages...</div>}>
+        <Suspense fallback={<div className="p-4 sm:p-6 text-sm text-muted-foreground">Loading messages...</div>}>
           <Chat />
         </Suspense>
       </DashboardLayout>

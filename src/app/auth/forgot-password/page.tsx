@@ -38,8 +38,8 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6 bg-background">
-      <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-border bg-card p-6 space-y-4 shadow-soft">
+    <main className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-background">
+      <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-4 shadow-soft">
         <div className="text-center">
           <Link href="/" className="inline-flex items-center gap-2 mb-4">
             <span className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center font-heading text-xl font-bold text-white">PQ</span>

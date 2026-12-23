@@ -56,7 +56,7 @@ export function Fraud() {
     <div className="max-w-4xl">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Fraud Monitoring</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Fraud Monitoring</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Signals derived from real payments and bookings.</p>
         </div>
       </div>

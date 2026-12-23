@@ -120,7 +120,7 @@ export function CustomerDashboard() {
 
       <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Namaste, {displayName.split(" ")[0]} 🙏</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Namaste, {displayName.split(" ")[0]} 🙏</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Here&apos;s what&apos;s happening with your puja bookings this week.</p>
         </div>
         <div className="flex items-center gap-2.5">
@@ -139,7 +139,7 @@ export function CustomerDashboard() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Upcoming bookings</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">{String(upcoming.length).padStart(2, "0")}</p>
+              <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">{String(upcoming.length).padStart(2, "0")}</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-primary/10 text-primary grid place-items-center">📅</span>
           </div>
@@ -156,7 +156,7 @@ export function CustomerDashboard() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Wallet balance</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">₹{walletBalance.toLocaleString("en-IN")}</p>
+              <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">₹{walletBalance.toLocaleString("en-IN")}</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-secondary/10 text-secondary grid place-items-center">💳</span>
           </div>
@@ -169,7 +169,7 @@ export function CustomerDashboard() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Loyalty points</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">{(myBookings.filter((b) => b.status === "completed").length * 100).toLocaleString("en-IN")}</p>
+              <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">{(myBookings.filter((b) => b.status === "completed").length * 100).toLocaleString("en-IN")}</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-premium/10 text-premium grid place-items-center">⭐</span>
           </div>
@@ -184,7 +184,7 @@ export function CustomerDashboard() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Wishlist</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">{String(wishlistCount).padStart(2, "0")}</p>
+              <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">{String(wishlistCount).padStart(2, "0")}</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-warning/10 text-warning grid place-items-center">♥</span>
           </div>
@@ -217,8 +217,7 @@ export function CustomerDashboard() {
               </button>
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table w-full text-left">
               <thead>
                 <tr className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground border-y border-line bg-canvas/60">
                   <th className="font-bold px-5 py-2.5">Ceremony</th>
@@ -269,7 +268,7 @@ export function CustomerDashboard() {
             <span className="pill bg-secondary/10 text-secondary">Active</span>
           </div>
           <p className="text-[11px] font-semibold text-muted-foreground">Available balance</p>
-          <p className="text-[34px] font-extrabold tracking-tight leading-none mt-1">
+          <p className="text-[26px] sm:text-[34px] font-extrabold tracking-tight leading-none mt-1">
             ₹{walletBalance.toLocaleString("en-IN")}<span className="text-[15px] text-muted-foreground font-semibold">.00</span>
           </p>
           <div className="grid grid-cols-2 gap-2 mt-4">

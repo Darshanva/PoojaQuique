@@ -49,7 +49,7 @@ export function AdminDashboard() {
     <div className="max-w-[1500px]">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Platform overview</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Platform overview</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Live metrics across users, pujaris, payments, and safety.</p>
         </div>
       </div>
@@ -67,7 +67,7 @@ export function AdminDashboard() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-semibold text-muted-foreground">{k.label}</p>
-                <p className="text-[28px] font-extrabold tracking-tight mt-1.5">{k.value}</p>
+                <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">{k.value}</p>
               </div>
             </div>
             <p className="text-[11px] font-semibold mt-3 text-primary">{k.sub}</p>
@@ -76,7 +76,7 @@ export function AdminDashboard() {
       </section>
 
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-        <div className="card lg:col-span-2 p-6">
+        <div className="card lg:col-span-2 p-4 sm:p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-semibold">Platform analytics</h3>
             <select className="text-sm text-muted-foreground bg-surface border border-line rounded-lg px-3 py-2">
@@ -107,7 +107,7 @@ export function AdminDashboard() {
           </div>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold">Recent activity</h3>
           </div>
@@ -132,13 +132,12 @@ export function AdminDashboard() {
       </section>
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <div className="flex items-center justify-between mb-5">
             <h3 className="text-lg font-semibold">Users</h3>
             <span className="text-xs font-bold text-secondary uppercase tracking-wider">{totalUsers}</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table w-full text-sm">
               <thead className="text-muted-foreground border-b border-line">
                 <tr>
                   <th className="font-medium uppercase tracking-[0.1em] text-[11px] pb-3 text-left">User</th>
@@ -173,13 +172,12 @@ export function AdminDashboard() {
           </div>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <div className="flex items-center justify-between mb-5">
             <h3 className="text-lg font-semibold">Payments</h3>
             <span className="text-xs font-bold text-success uppercase tracking-wider">{"₹" + revenue.toLocaleString("en-IN")}</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table w-full text-sm">
               <thead className="text-muted-foreground border-b border-line">
                 <tr>
                   <th className="font-medium uppercase tracking-[0.1em] text-[11px] pb-3 text-left">Transaction</th>
@@ -216,7 +214,7 @@ export function AdminDashboard() {
       </section>
 
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="card p-6 lg:col-span-2">
+        <div className="card p-4 sm:p-6 lg:col-span-2">
           <div className="flex items-center justify-between mb-5">
             <h3 className="text-lg font-semibold">Disputes</h3>
             <span className="text-xs font-bold text-danger uppercase tracking-wider">{pendingDisputes} open</span>
@@ -244,7 +242,7 @@ export function AdminDashboard() {
           </div>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h3 className="text-lg font-semibold mb-5">Fraud detection</h3>
           <div className="space-y-3.5">
             <div className="flex items-center justify-between p-3 rounded-xl bg-warning/10 border border-warning/20">

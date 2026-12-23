@@ -20,7 +20,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Invalid signature" }, { status: 400 })
     }
 
-    const event = JSON.parse(raw) as { event?: string; payload?: any }
+    type RzpEntity = { id?: unknown; order_id?: unknown; payment_id?: unknown; notes?: { bookingId?: unknown } }
+    const event = JSON.parse(raw) as { event?: string; payload?: { payment?: { entity?: RzpEntity }; refund?: { entity?: RzpEntity }; order?: { entity?: RzpEntity } } }
     const eventId = req.headers.get("x-razorpay-event-id") || `${event.event || "event"}:${crypto.createHash("sha256").update(raw).digest("hex").slice(0, 24)}`
     // idempotency (best-effort)
     if (isRedisConfigured()) {

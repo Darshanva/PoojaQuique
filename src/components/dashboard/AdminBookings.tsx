@@ -55,13 +55,14 @@ export function AdminBookings() {
   const [limit, setLimit] = React.useState(50)
   const [hasMore, setHasMore] = React.useState(false)
 
-  const reload = React.useCallback(async (lim = limit) => {
+  const reload = React.useCallback(async (lim = 50) => {
     setLoading(true); setLoadError(null)
     try {
-      const res = await fetch("/api/bookings", { credentials: "include", cache: "no-store" })
+      const res = await fetch(`/api/bookings?limit=${lim}`, { credentials: "include", cache: "no-store" })
       const data = await res.json().catch(() => null) as { success?: boolean; bookings?: Array<Record<string, unknown>>; error?: string } | null
       if (!res.ok || !data?.success) { setLoadError(data?.error || "Could not load bookings."); setBookings([]); return }
-      setBookings((data.bookings || []).map(toRow))
+      const rows = (data.bookings || []).map(toRow)
+      setBookings(rows); setHasMore(rows.length >= lim)
     } catch {
       setLoadError("Could not load bookings. Please try again.")
     } finally { setLoading(false) }
@@ -82,7 +83,7 @@ export function AdminBookings() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-      <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <h3 className="font-heading text-xl font-bold">All Bookings</h3>
           <Button variant="outline" size="sm" onClick={() => setShowFilter((v) => !v)}><CalendarX className="size-4 mr-2" /> Filter</Button>
@@ -100,8 +101,7 @@ export function AdminBookings() {
 
         {loadError && <div className="mb-4 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">{loadError}</div>}
 
-        <div className="overflow-x-auto">
-          <table className="data-table w-full rounded-xl border border-border">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table w-full rounded-xl border border-border">
             <thead>
               <tr className="border-b border-border">
                 <th className="font-medium text-left text-sm text-muted-foreground">Customer</th>
@@ -154,6 +154,7 @@ export function AdminBookings() {
             </tbody>
           </table>
         </div>
+        {hasMore && <div className="pt-4 flex justify-center"><Button variant="outline" size="sm" onClick={() => { const n = limit + 50; setLimit(n); void reload(n) }}>Load more</Button></div>}
 
         <div className="mt-8 pt-6 border-t border-border">
           <h4 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Status Distribution</h4>

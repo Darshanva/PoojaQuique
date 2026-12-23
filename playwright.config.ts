@@ -9,7 +9,9 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", use: { ...devices["Pixel 5"] } },
+    { name: "tablet", use: { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: false } },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
     command: "npm run dev",

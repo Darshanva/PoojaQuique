@@ -25,8 +25,8 @@ export function LoyaltyPoints() {
 
   return (
     <div className="max-w-2xl">
-      <div className="rounded-2xl border border-line bg-surface p-6 shadow-soft">
-        <h1 className="text-[26px] font-extrabold tracking-tight">Loyalty Points</h1>
+      <div className="rounded-2xl border border-line bg-surface p-4 sm:p-6 shadow-soft">
+        <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Loyalty Points</h1>
         <p className="text-[13px] text-muted-foreground mt-1">Earn 100 points for every completed ceremony. Redeem 100 points for ₹100 wallet credit.</p>
 
         <div className="mt-6 flex items-end gap-3">
@@ -54,7 +54,7 @@ export function LoyaltyPoints() {
         {points < 100 && <p className="mt-3 text-[12px] text-muted-foreground">Complete a ceremony to earn your first 100 points.</p>}
       </div>
 
-      <div className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-soft">
+      <div className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-6 shadow-soft">
         <h2 className="text-[15px] font-bold">Tiers</h2>
         <div className="mt-4 space-y-3">
           {[

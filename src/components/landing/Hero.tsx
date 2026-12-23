@@ -50,12 +50,12 @@ export function Hero() {
   }
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-dvh flex items-center justify-center overflow-hidden">
       {/* Subtle brand wash */}
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-secondary/5 blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 left-1/4 aspect-square w-[min(600px,130vw)] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 aspect-square w-[min(500px,110vw)] rounded-full bg-secondary/5 blur-3xl pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+      <div className="relative z-10 w-full min-w-0 max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <motion.div
           className="text-center"
           initial={{ opacity: 0, y: 30 }}
@@ -64,7 +64,7 @@ export function Hero() {
         >
           {/* Badge */}
           <motion.div
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/20 mb-8"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-2 rounded-full glass border border-primary/20 mb-6 sm:mb-8 text-center"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
@@ -75,11 +75,11 @@ export function Hero() {
               transition={{ duration: 1.5, repeat: Infinity }}
             />
             <span className="text-sm font-medium text-primary">🔥 Blitz Mode: 3-Hour Instant Booking</span>
-            <span className="text-xs text-muted-foreground">Available in your area</span>
+            <span className="text-xs text-muted-foreground hidden min-[480px]:inline">Available in your area</span>
           </motion.div>
 
           {/* Main Headline */}
-          <h1 className="font-heading text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6">
+          <h1 className="font-heading text-4xl min-[420px]:text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6">
             <span className="text-foreground">Your Personal</span>{" "}
             <span className="text-primary">Spiritual Gateway</span>
           </h1>
@@ -176,7 +176,7 @@ export function Hero() {
 
           {/* Trust Indicators */}
           <motion.div
-            className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto"
+            className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 max-w-4xl mx-auto"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.6 }}
@@ -224,7 +224,7 @@ function TrustBadge({
       <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-primary mb-3 group-hover:bg-primary/20 transition-colors">
         <Icon className="size-6" />
       </div>
-      <p className="font-heading text-2xl font-bold text-foreground">{value}</p>
+      <p className="font-heading text-xl sm:text-2xl font-bold text-foreground break-all">{value}</p>
       <p className="text-sm font-medium text-foreground">{label}</p>
       <p className="text-xs text-muted-foreground mt-1">{description}</p>
     </div>

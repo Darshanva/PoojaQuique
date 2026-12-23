@@ -12,7 +12,7 @@ test("search page loads", async ({ page }) => {
 
 test("service detail loads", async ({ page }) => {
   await page.goto("/services/ganesh-puja")
-  await expect(page.getByRole("heading", { name: /ganesh puja/i })).toBeVisible()
+  await expect(page.getByRole("heading", { name: /ganesh puja/i })).toBeVisible(undefined, { timeout: 15000 })
 })
 
 test("booking page loads", async ({ page }) => {

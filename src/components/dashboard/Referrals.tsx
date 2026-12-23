@@ -32,7 +32,7 @@ export function ReferralsPanel() {
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-[26px] font-extrabold tracking-tight flex items-center gap-2"><Gift className="size-6 text-primary" />Referrals & Offers</h1>
+        <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight flex items-center gap-2"><Gift className="size-6 text-primary" />Referrals & Offers</h1>
         <p className="text-[13px] text-muted-foreground mt-1">Invite friends, earn credits, and apply coupons to bookings.</p>
       </div>
 

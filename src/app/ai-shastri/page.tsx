@@ -27,8 +27,8 @@ export default function AiShastriPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8">
-      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-6 shadow-soft">
+    <main className="min-h-dvh bg-background px-4 py-8">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-soft">
         <h1 className="font-heading text-2xl font-bold">AI Shastri</h1>
         <p className="text-sm text-muted-foreground mt-1">Ask for puja recommendations, muhurtham guidance, or booking help.</p>
         <div className="mt-6 space-y-3 min-h-[320px]">

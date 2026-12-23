@@ -47,7 +47,7 @@ export function Payouts() {
     <div className="max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Payouts</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Payouts</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Withdraw your earnings to your bank account. Available: ₹{available.toLocaleString("en-IN")}</p>
         </div>
         <div className="flex items-center gap-2">

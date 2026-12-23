@@ -159,7 +159,7 @@ export function PujariServices() {
     <div className="max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Service Management</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Service Management</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Add, edit, price, and control the services you offer.</p>
         </div>
         <Button onClick={startAdd} className="gap-2"><Plus className="size-4" />Add Service</Button>
@@ -171,7 +171,7 @@ export function PujariServices() {
         <div className="rounded-2xl border border-line bg-card p-5 mb-6 shadow-soft">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-heading text-lg font-bold">{editingId ? "Edit service" : "Add new service"}</h2>
-            <button onClick={resetForm} className="p-2 rounded-lg hover:bg-muted"><X className="size-4" /></button>
+            <button onClick={resetForm} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg hover:bg-muted"><X className="size-4" /></button>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
                           <label className="block">
@@ -226,8 +226,7 @@ export function PujariServices() {
       {loadError && <div className="mb-4 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">{loadError} <button className="underline font-semibold ml-2" onClick={() => void reload()}>Retry</button></div>}
       {!loading && !loadError && services.length === 0 && <div className="mb-4 rounded-xl border border-line bg-card px-4 py-6 text-sm text-muted-foreground text-center">No services yet. Click Add Service to create your first offering — it will appear in search and booking once active.</div>}
       <div className="rounded-2xl border border-line bg-card shadow-soft overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table w-full text-left">
             <thead>
               <tr className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground border-b border-line bg-canvas/60">
                 <th className="font-bold px-5 py-3">Service</th>
@@ -262,8 +261,8 @@ export function PujariServices() {
                   </td>
                   <td className="px-5 py-3.5 text-right">
                     <div className="inline-flex items-center gap-2">
-                      <button onClick={() => startEdit(s)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground" aria-label={`Edit ${s.name}`}><Pencil className="size-4" /></button>
-                      <button onClick={() => remove(s.id)} className="p-2 rounded-lg hover:bg-danger/10 text-muted-foreground hover:text-danger" aria-label={`Delete ${s.name}`}><Trash2 className="size-4" /></button>
+                      <button onClick={() => startEdit(s)} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground" aria-label={`Edit ${s.name}`}><Pencil className="size-4" /></button>
+                      <button onClick={() => remove(s.id)} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg hover:bg-danger/10 text-muted-foreground hover:text-danger" aria-label={`Delete ${s.name}`}><Trash2 className="size-4" /></button>
                     </div>
                   </td>
                 </tr>

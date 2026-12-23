@@ -286,7 +286,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
   ]
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       {/* Progress Header */}
       <div className="sticky top-0 z-40 bg-background/95 border-b border-border">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -552,11 +552,11 @@ export function BookingClient({ initialData }: BookingClientProps) {
                     Online, verified, active pujaris who offer this ceremony.
                   </p>
                   {availablePujaris === null ? (
-                    <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 text-center text-sm text-muted-foreground">
                       Checking pujari availability...
                     </div>
                   ) : availablePujaris.length === 0 ? (
-                    <div className="rounded-2xl border border-warning/30 bg-warning/5 p-6 text-center">
+                    <div className="rounded-2xl border border-warning/30 bg-warning/5 p-4 sm:p-6 text-center">
                       <AlertCircle className="size-6 text-warning mx-auto mb-2" />
                       <p className="font-semibold text-foreground">{NO_PUJARI_MESSAGE}</p>
                       <p className="text-sm text-muted-foreground mt-1">
@@ -854,7 +854,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                 <p className="text-muted-foreground">Complete your booking with secure payment</p>
               </div>
 
-              <Card variant="glass-strong" className="p-6">
+              <Card variant="glass-strong" className="p-4 sm:p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <p className="text-sm text-muted-foreground">Total Amount</p>
@@ -933,19 +933,19 @@ export function BookingClient({ initialData }: BookingClientProps) {
         </motion.div>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between pt-6 border-t border-border">
+        <div className="flex items-center justify-between gap-3 pt-6 border-t border-border">
           <Button
             variant="outline"
             onClick={prevStep}
             disabled={step === 1}
-            className="gap-2"
+            className="min-w-0 flex-1 gap-2 sm:flex-none"
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 shrink-0" />
             Back
           </Button>
           {step < 3 ? (
             <Button
-              className="gap-2 shadow-sm"
+              className="min-w-0 flex-1 gap-2 shadow-sm sm:flex-none"
               onClick={nextStep}
               disabled={isLoading}
             >
@@ -954,7 +954,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
             </Button>
           ) : (
             <Button
-              className="gap-2 shadow-sm"
+              className="min-w-0 flex-1 gap-2 px-4 shadow-sm sm:flex-none sm:px-5"
               onClick={handleSubmit}
               disabled={isLoading}
             >

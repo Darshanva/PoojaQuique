@@ -35,8 +35,8 @@ function ResetPasswordInner() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6 bg-background">
-      <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-border bg-card p-6 space-y-4">
+    <main className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-background">
+      <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-4">
         <h1 className="font-heading text-2xl font-bold">Reset password</h1>
         <p className="text-sm text-muted-foreground">Enter a new password for your account.</p>
         <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password" required minLength={6} />
@@ -49,5 +49,5 @@ function ResetPasswordInner() {
 }
 
 export default function ResetPasswordPage() {
-  return <Suspense fallback={<div className="min-h-screen bg-background" />}><ResetPasswordInner /></Suspense>
+  return <Suspense fallback={<div className="min-h-dvh bg-background" />}><ResetPasswordInner /></Suspense>
 }

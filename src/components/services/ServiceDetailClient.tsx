@@ -43,19 +43,24 @@ export function ServiceDetailClient({ slug }: Props) {
   const [reviews, setReviews] = React.useState<Array<{ name: string; rating: number; date: string; text: string }>>([])
   React.useEffect(() => {
     let cancelled = false
-    fetch("/api/services", { cache: "no-store" }).then(async (r) => r.json()).then((d: { services?: Array<Record<string, unknown>> }) => {
+    const ctl = new AbortController()
+    const timer = window.setTimeout(() => ctl.abort(), 8000)
+    fetch("/api/services", { cache: "no-store", signal: ctl.signal }).then(async (r) => r.json()).then((d: { services?: Array<Record<string, unknown>> }) => {
       if (cancelled) return
       const row = (d.services || []).find((x) => String(x.slug) === slug)
-      if (!row) { setService(null); return }
       const ed = SERVICES_CATALOG.find((x) => x.slug === slug)
+      // No DB row (e.g. service not yet created in admin): fall back to the
+      // curated catalog entry so catalog links (footer, landing) still resolve.
+      // When a DB row exists it always wins (merged below).
+      if (!row) { setService(ed ?? null); return }
       const base: CatalogService = ed ? { ...ed } : { id: slug, slug, name: String(row.name || slug), shortName: String(row.name || slug), category: "ceremonies", categoryLabel: String(row.category || "Ceremony"), duration: String(row.durationMin || 90) + " min", price: Number(row.basePrice || 0), popular: Boolean(row.popular), description: String(row.description || ""), significance: String(row.description || ""), image: String(row.imageUrl || ""), gallery: row.imageUrl ? [String(row.imageUrl)] : [], benefits: [], itemsRequired: [], ritualSteps: [], inclusions: [], rating: 0, reviewCount: 0 }
       setService({ ...base, id: String(row.id || slug), slug, name: String(row.name || base.name), price: Number(row.basePrice ?? base.price), duration: row.durationMin ? String(row.durationMin) + " min" : base.duration, description: String(row.description || base.description), image: String(row.imageUrl || base.image), gallery: row.imageUrl ? [String(row.imageUrl)] : base.gallery, popular: Boolean(row.popular), categoryLabel: String(row.category || base.categoryLabel) })
-    }).catch(() => { if (!cancelled) setService(null) })
+    }).catch(() => { if (!cancelled) setService(SERVICES_CATALOG.find((x) => x.slug === slug) ?? null) })
     fetch("/api/reviews", { cache: "no-store" }).then(async (r) => r.json()).then((d: { reviews?: Array<Record<string, unknown>> }) => {
       if (cancelled || !Array.isArray(d.reviews)) return
       setReviews(d.reviews.map((r) => ({ name: String((r.user as { name?: string } | undefined)?.name || "Devotee"), rating: Number(r.rating || 5), date: String(r.createdAt || "").slice(0, 10), text: String(r.comment || "") })).filter((r) => r.text))
     }).catch(() => null)
-    return () => { cancelled = true }
+    return () => { cancelled = true; window.clearTimeout(timer); ctl.abort() }
   }, [slug])
   const avgRating = reviews.length ? Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length) * 10) / 10 : 0
   const { items, addItem, removeItem } = useWishlistStore()
@@ -89,7 +94,7 @@ export function ServiceDetailClient({ slug }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       {/* Hero */}
       <section className="relative">
         <div className="relative h-[320px] sm:h-[420px] lg:h-[520px] bg-muted">
@@ -125,7 +130,7 @@ export function ServiceDetailClient({ slug }: Props) {
         {savedMsg && <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm font-medium text-primary">{savedMsg}</div>}
         <div className="grid lg:grid-cols-[1fr_360px] gap-8">
           <div className="space-y-8">
-            <Card className="p-6 border-border">
+            <Card className="p-4 sm:p-6 border-border">
               <h2 className="font-heading text-2xl font-bold mb-3">About this ceremony</h2>
               <p className="text-muted-foreground leading-relaxed">{service.description}</p>
               <Separator className="my-5" />
@@ -133,7 +138,7 @@ export function ServiceDetailClient({ slug }: Props) {
               <p className="text-muted-foreground leading-relaxed">{service.significance}</p>
             </Card>
 
-            <Card className="p-6 border-border">
+            <Card className="p-4 sm:p-6 border-border">
               <h2 className="font-heading text-2xl font-bold mb-4">Ritual details</h2>
               <ol className="space-y-3">
                 {service.ritualSteps.map((step, i) => (
@@ -146,7 +151,7 @@ export function ServiceDetailClient({ slug }: Props) {
             </Card>
 
             <div className="grid sm:grid-cols-2 gap-6">
-              <Card className="p-6 border-border">
+              <Card className="p-4 sm:p-6 border-border">
                 <h2 className="font-heading text-xl font-bold mb-4">Benefits</h2>
                 <ul className="space-y-2">
                   {service.benefits.map((b) => (
@@ -154,7 +159,7 @@ export function ServiceDetailClient({ slug }: Props) {
                   ))}
                 </ul>
               </Card>
-              <Card className="p-6 border-border">
+              <Card className="p-4 sm:p-6 border-border">
                 <h2 className="font-heading text-xl font-bold mb-4">Items required</h2>
                 <ul className="space-y-2">
                   {service.itemsRequired.map((it) => (
@@ -164,7 +169,7 @@ export function ServiceDetailClient({ slug }: Props) {
               </Card>
             </div>
 
-            <Card className="p-6 border-border">
+            <Card className="p-4 sm:p-6 border-border">
               <h2 className="font-heading text-2xl font-bold mb-4">What&apos;s included</h2>
               <div className="grid sm:grid-cols-2 gap-3">
                 {service.inclusions.map((inc) => (
@@ -173,7 +178,7 @@ export function ServiceDetailClient({ slug }: Props) {
               </div>
             </Card>
 
-            <Card className="p-6 border-border">
+            <Card className="p-4 sm:p-6 border-border">
               <div className="flex items-center justify-between gap-4 mb-4">
                 <h2 className="font-heading text-2xl font-bold">Reviews</h2>
                 <div className="flex items-center gap-1 text-sm"><Star className="size-4 fill-warning text-warning" /><span className="font-semibold">{avgRating || service.rating}</span><span className="text-muted-foreground">({reviews.length || service.reviewCount})</span></div>
@@ -200,7 +205,7 @@ export function ServiceDetailClient({ slug }: Props) {
 
           {/* Booking sidebar */}
           <div className="space-y-4">
-            <Card className="p-6 border-border sticky top-24">
+            <Card className="p-4 sm:p-6 border-border sticky top-24">
               <p className="text-sm text-muted-foreground mb-1">Starting from</p>
               <p className="font-heading text-3xl font-bold text-primary flex items-center mb-4"><IndianRupee className="size-7" />{service.price.toLocaleString("en-IN")}</p>
               <div className="space-y-3 text-sm mb-6">

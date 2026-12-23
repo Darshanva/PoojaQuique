@@ -68,7 +68,7 @@ export function AdminUsers() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-      <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <h3 className="font-heading text-xl font-bold">Users</h3>
           <div className="flex gap-2">
@@ -92,8 +92,7 @@ export function AdminUsers() {
           </div>
         )}
 
-        <div className="overflow-x-auto">
-          <table className="data-table w-full rounded-xl border border-border">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table w-full rounded-xl border border-border">
             <thead><tr className="border-b border-border">
               {["Name", "Email", "Role", "Status", "Join Date", "Bookings", "Actions"].map(h => <th key={h} className="font-medium text-left text-sm text-muted-foreground">{h}</th>)}
             </tr></thead>

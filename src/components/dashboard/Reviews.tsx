@@ -66,7 +66,7 @@ export function Reviews() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-      <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-6">
           <h3 className="font-heading text-xl font-bold">Reviews & Ratings</h3>
           <Button variant="outline" size="sm" onClick={() => document.getElementById("review-form")?.scrollIntoView({ behavior: "smooth" })}><Star className="size-4 mr-2" /> Write Review</Button>
@@ -109,7 +109,7 @@ export function Reviews() {
           </label>
           <div className="flex gap-2 mb-3">
             {[1, 2, 3, 4, 5].map((i) => (
-              <button key={i} onClick={() => setNewReview((prev) => ({ ...prev, rating: i }))} className={cn("p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors", newReview.rating >= i ? "bg-primary/20" : "")}>
+              <button key={i} onClick={() => setNewReview((prev) => ({ ...prev, rating: i }))} className={cn("inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors", newReview.rating >= i ? "bg-primary/20" : "")}>
                 <Star className={cn("size-4", newReview.rating >= i ? "fill-warning text-warning" : "")} />
               </button>
             ))}

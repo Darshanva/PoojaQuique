@@ -65,7 +65,7 @@ export function Testimonials() {
     : []
 
   return (
-    <section id="testimonials" className="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">
+    <section id="testimonials" className="relative py-14 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Section Header */}
         <motion.div
@@ -79,7 +79,7 @@ export function Testimonials() {
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             Loved by our devotees
           </span>
-          <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-4">
+          <h2 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-4">
             <span className="text-foreground">Real Stories,</span>{" "}
             <span className="text-primary">Divine Experiences</span>
           </h2>

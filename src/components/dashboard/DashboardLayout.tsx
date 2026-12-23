@@ -41,7 +41,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       {sidebar}
 
       <div className={cn(sidebar && "lg:pl-64")}>
@@ -75,7 +75,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
               </Button>
               <Link
                 href={notificationsHref}
-                className="relative p-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted transition-colors"
+                className="relative inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted transition-colors"
                 aria-label="Notifications"
               >
                 <Bell className="size-5" />
@@ -100,7 +100,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
           </div>
         </nav>
 
-        <main className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-[1400px] px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-[max(2rem,env(safe-area-inset-bottom,0px))]">{children}</main>
       </div>
     </div>
   )

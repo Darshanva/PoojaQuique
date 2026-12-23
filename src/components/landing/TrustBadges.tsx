@@ -26,7 +26,7 @@ const partnerTemples = [
 
 export function TrustBadges() {
   return (
-    <section id="trust" className="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-background">
+    <section id="trust" className="relative py-14 sm:py-28 px-4 sm:px-6 lg:px-8 bg-background">
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Trust Badges */}
         <motion.div
@@ -112,7 +112,7 @@ function MarqueeInner({ temples, paused, reverse }: { temples: typeof partnerTem
       {temples.map((temple) => (
         <motion.div
           key={temple.name}
-          className="glass px-6 py-4 rounded-2xl flex items-center gap-4 min-w-[280px] hover:shadow-md transition-all duration-300 cursor-pointer"
+          className="glass px-4 sm:px-6 py-4 rounded-2xl flex items-center gap-3 sm:gap-4 min-w-[240px] sm:min-w-[280px] hover:shadow-md transition-all duration-300 cursor-pointer"
           whileHover={{ scale: 1.02 }}
         >
           <div className="w-12 h-12 rounded-xl bg-warning/10 flex items-center justify-center flex-shrink-0">

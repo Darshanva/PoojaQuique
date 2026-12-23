@@ -59,19 +59,19 @@ export function Calendar() {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
+    <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
       <div className="flex items-center justify-between mb-6 border-b border-border pb-6">
         <h3 className="font-heading text-xl font-bold">Availability Calendar</h3>
         <div className="flex gap-2">
           <button
             onClick={prevMonth}
-            className="p-2 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors"
           >
             <Clock className="size-4" />
           </button>
           <button
             onClick={nextMonth}
-            className="p-2 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors"
           >
             <Sun className="size-4" />
           </button>

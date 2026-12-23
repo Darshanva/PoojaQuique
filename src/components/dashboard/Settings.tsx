@@ -45,7 +45,7 @@ export function Settings() {
   return (
     <div className="max-w-2xl">
       <div className="mb-6">
-        <h1 className="text-[26px] font-extrabold tracking-tight">Settings</h1>
+        <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Settings</h1>
         <p className="text-[13px] text-muted-foreground mt-1">
           Manage notifications, appearance and language.
         </p>
@@ -57,7 +57,7 @@ export function Settings() {
         </div>
       ) : null}
 
-      <div className="card p-6 space-y-6">
+      <div className="card p-4 sm:p-6 space-y-6">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-[14px] font-semibold text-foreground">Enable notifications</p>

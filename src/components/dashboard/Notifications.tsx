@@ -26,7 +26,7 @@ export function NotificationsPanel() {
     <div className="max-w-3xl">
       <div className="flex items-center justify-between mb-6 gap-3 flex-wrap">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Notifications</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Notifications</h1>
           <p className="text-[13px] text-muted-foreground mt-1">{unread} unread</p>
         </div>
         <div className="flex items-center gap-2">

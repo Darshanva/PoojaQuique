@@ -119,20 +119,20 @@ export function ServicesClient() {
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 All Spiritual Services
               </span>
-              <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1]">
+              <h1 className="font-heading text-3xl min-[420px]:text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1]">
                 <span className="text-primary">Explore</span> <span className="text-foreground">Ceremonies</span>
               </h1>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)} className="gap-2 lg:hidden">
                 <Filter className="size-4" />
                 Filters
                 {selectedPriceRange ? <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">1</span> : null}
               </Button>
-              <div className="glass rounded-xl px-4 py-2 flex items-center gap-2">
-                <label htmlFor="sort" className="text-sm text-muted-foreground">Sort by:</label>
+              <div className="glass flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 sm:px-4 py-2 lg:flex-none">
+                <label htmlFor="sort" className="hidden text-sm text-muted-foreground min-[420px]:block">Sort by:</label>
                 <Select value={sortBy} onValueChange={(value) => value && setSortBy(value as typeof sortBy)}>
-                  <SelectTrigger id="sort" className="h-9 w-auto min-w-[160px] border-0 bg-transparent shadow-none">
+                  <SelectTrigger id="sort" className="h-10 min-w-0 flex-1 border-0 bg-transparent shadow-none lg:min-w-[160px] lg:flex-none">
                     <SelectValue placeholder="Sort" />
                   </SelectTrigger>
                   <SelectContent>
@@ -171,7 +171,7 @@ export function ServicesClient() {
         {showFilters && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <div className="absolute inset-0 bg-ink/40" onClick={() => setShowFilters(false)} />
-            <div className="absolute right-0 top-0 bottom-0 w-full sm:w-[380px] max-w-[90vw] bg-background shadow-soft overflow-y-auto p-6">
+            <div className="absolute right-0 top-0 bottom-0 w-full sm:w-[380px] max-w-[90vw] bg-background shadow-soft overflow-y-auto p-4 sm:p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-heading text-xl font-bold">Filters</h2>
                 <Button variant="ghost" size="icon" onClick={() => setShowFilters(false)}><X className="size-5" /></Button>
@@ -183,7 +183,7 @@ export function ServicesClient() {
 
         <div className="lg:grid lg:grid-cols-[280px_1fr] lg:gap-8">
           <aside className="hidden lg:block lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
-            <div className="glass p-6 rounded-2xl border border-border">
+            <div className="glass p-4 sm:p-6 rounded-2xl border border-border">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-heading text-lg font-semibold">Filters</h2>
                 {hasActiveFilters && <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1"><X className="size-3.5" />Clear</Button>}
@@ -266,8 +266,8 @@ function FiltersPanel({ searchQuery, onSearchChange, selectedPriceRange, onSelec
 function ServiceCard({ service, index, viewMode }: { service: CatalogService; index: number; viewMode: "grid" | "list" }) {
   if (viewMode === "list") {
     return (
-      <motion.article className="glass group flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.03, duration: 0.35 }}>
-        <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-muted shrink-0">
+      <motion.article className="glass group flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center sm:gap-4 p-4 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.03, duration: 0.35 }}>
+        <div className="relative w-full min-[560px]:w-24 sm:w-28 aspect-[16/9] min-[560px]:aspect-auto min-[560px]:h-24 sm:h-28 rounded-xl overflow-hidden bg-muted shrink-0">
           <Image src={service.image} alt={service.name} fill sizes="112px" className="object-cover group-hover:scale-105 transition-transform duration-300" />
         </div>
         <div className="flex-1 min-w-0">
@@ -283,9 +283,9 @@ function ServiceCard({ service, index, viewMode }: { service: CatalogService; in
             <span className="font-semibold text-primary flex items-center"><IndianRupee className="size-4" />{service.price.toLocaleString("en-IN")}</span>
           </div>
         </div>
-        <div className="flex flex-col gap-2 shrink-0">
-          <Button size="sm" asChild className="gap-1"><Link href={`/services/${service.slug}`}>View <ArrowRight className="size-3.5" /></Link></Button>
-          <Button size="sm" variant="outline" asChild><Link href={`/booking?service=${encodeURIComponent(service.name)}`}>Book Now</Link></Button>
+        <div className="flex gap-2 shrink-0 min-[560px]:flex-col">
+          <Button size="sm" asChild className="flex-1 gap-1 min-[560px]:flex-none"><Link href={`/services/${service.slug}`}>View <ArrowRight className="size-3.5" /></Link></Button>
+          <Button size="sm" variant="outline" asChild className="flex-1 min-[560px]:flex-none"><Link href={`/booking?service=${encodeURIComponent(service.name)}`}>Book Now</Link></Button>
         </div>
       </motion.article>
     )

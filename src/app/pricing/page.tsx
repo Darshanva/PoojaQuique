@@ -76,7 +76,7 @@ const pujariPlans = [
 
 export default function PricingPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <Header />
       <main className="pt-28 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
@@ -94,7 +94,7 @@ export default function PricingPage() {
             {ceremonyPlans.map((plan) => (
               <div
                 key={plan.name}
-                className={`rounded-2xl border bg-card p-6 shadow-soft flex flex-col ${
+                className={`rounded-2xl border bg-card p-4 sm:p-6 shadow-soft flex flex-col ${
                   plan.popular ? "border-primary ring-2 ring-primary/20" : "border-border"
                 }`}
               >
@@ -131,7 +131,7 @@ export default function PricingPage() {
             {pujariPlans.map((plan) => (
               <div
                 key={plan.name}
-                className="rounded-2xl border border-border bg-card p-6 shadow-soft"
+                className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-soft"
               >
                 <h3 className="font-heading text-lg font-bold mb-1">{plan.name}</h3>
                 <p className="font-heading text-2xl font-bold text-foreground mb-1">{plan.price}</p>
@@ -148,7 +148,7 @@ export default function PricingPage() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-border bg-muted/40 p-6 text-center">
+          <div className="rounded-2xl border border-border bg-muted/40 p-4 sm:p-6 text-center">
             <p className="text-sm text-muted-foreground">
               Festival (Diwali, Navratri, Ganesh Chaturthi) and emergency Blitz bookings may include
               a small surcharge. You always see the final amount before payment.

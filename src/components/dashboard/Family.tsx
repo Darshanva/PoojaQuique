@@ -44,7 +44,7 @@ export function FamilyProfiles() {
     <div className="max-w-3xl">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Family Profiles</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Family Profiles</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Manage who participates in your pujas.</p>
         </div>
       </div>

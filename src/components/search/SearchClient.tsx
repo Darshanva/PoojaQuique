@@ -230,7 +230,7 @@ export function SearchClient() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       {/* Search Header */}
       <section className="relative py-8 lg:py-12 px-4 sm:px-6 lg:px-8 bg-background">
         <div className="particles" />
@@ -326,7 +326,7 @@ export function SearchClient() {
       {showFilters && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/40" onClick={() => setShowFilters(false)} />
-          <div className="absolute right-0 top-0 bottom-0 w-full sm:w-[380px] max-w-[90vw] bg-background shadow-soft glass-strong overflow-y-auto p-6">
+          <div className="absolute right-0 top-0 bottom-0 w-full sm:w-[380px] max-w-[90vw] bg-background shadow-soft glass-strong overflow-y-auto p-4 sm:p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="font-heading text-xl font-bold">Filters</h2>
               <Button variant="ghost" size="icon" onClick={() => setShowFilters(false)}>
@@ -359,7 +359,7 @@ export function SearchClient() {
           <div className="lg:grid lg:grid-cols-[280px_1fr] lg:gap-8">
             {/* Desktop Filters Sidebar */}
             <aside className="hidden lg:block lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
-              <div className="glass p-6 rounded-2xl border border-border">
+              <div className="glass p-4 sm:p-6 rounded-2xl border border-border">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="font-heading text-lg font-semibold">Filters</h2>
                   {hasActiveFilters && (
@@ -420,9 +420,9 @@ export function SearchClient() {
                   </TabsContent>
                 </Tabs>
 
-                <div className="flex items-center gap-4 lg:hidden">
+                <div className="flex w-full items-center gap-3 lg:hidden">
                   <Select value={sortBy} onValueChange={(value) => value && setSortBy(value)}>
-                    <SelectTrigger className="h-9 w-auto min-w-[160px] glass border-border bg-transparent">
+                    <SelectTrigger className="h-10 w-full min-w-0 flex-1 glass border-border bg-transparent sm:w-auto sm:min-w-[160px] sm:flex-none">
                       <SelectValue placeholder="Sort" />
                     </SelectTrigger>
                     <SelectContent>
@@ -839,7 +839,7 @@ function PujariCard({
       <Card variant="glass" className="h-full border-border flex flex-col">
         <div className="aspect-video relative overflow-hidden">
           <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors duration-300" />
-          <div className="relative z-10 flex items-center justify-center h-full p-6">
+          <div className="relative z-10 flex items-center justify-center h-full p-4 sm:p-6">
             <div className="w-24 h-24 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300">
               <User className="size-12 text-primary" />
             </div>
@@ -906,17 +906,17 @@ function PujariListCard({
 }) {
   return (
     <motion.article
-      className="glass group flex items-center gap-6 p-4 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 cursor-pointer"
+      className="glass group flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center sm:gap-6 p-4 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 cursor-pointer"
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: index * 0.05, duration: 0.4 }}
       onClick={() => onClick(pujari)}
     >
-      <div className="flex-shrink-0 w-20 h-20 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300">
+      <div className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300">
         <User className="size-10 text-primary" />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-3 mb-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
           <h3 className="font-heading text-lg font-semibold text-foreground truncate">{pujari.name}</h3>
           <div className="flex items-center gap-1">
             <Star className="size-4 fill-warning text-warning" />
@@ -949,7 +949,7 @@ function PujariListCard({
           ))}
         </div>
       </div>
-      <div className="flex flex-col items-end gap-2">
+      <div className="flex flex-row flex-wrap items-center justify-between gap-2 min-[560px]:flex-col min-[560px]:items-end min-[560px]:justify-start">
         <div className="text-right">
           <p className="font-heading text-lg font-bold text-primary">{pujari.priceRange.split(" - ")[0]}</p>
           <p className="text-xs text-muted-foreground">Starting</p>
@@ -1060,17 +1060,17 @@ function PujariDetailModal({
         className="glass-strong rounded-3xl border border-border max-w-2xl w-full max-h-[90vh] overflow-y-auto"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border">
+        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-border">
           <div>
             <h2 className="font-heading text-xl font-bold">{pujari.name}</h2>
             <p className="text-sm text-muted-foreground">{pujari.location} • {pujari.distance}</p>
           </div>
-          <button onClick={onClose} className="p-2 rounded-xl glass hover:bg-card transition-all">
+          <button onClick={onClose} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl glass hover:bg-card transition-all">
             <X className="size-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
           {/* Profile */}
           <div className="flex items-center gap-6">
             <div className="w-24 h-24 rounded-2xl bg-primary/10 flex items-center justify-center">

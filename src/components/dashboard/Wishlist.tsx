@@ -30,7 +30,7 @@ export function Wishlist() {
     <div className="max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Wishlist</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Wishlist</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
             {items.length} saved {items.length === 1 ? "ceremony" : "ceremonies"}
           </p>

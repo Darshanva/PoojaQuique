@@ -264,3 +264,129 @@
     display: none;
   }
 }
+
+/* ============================================================
+   DEVICE / RESPONSIVE FOUNDATION (mobile · tablet · desktop)
+   Breakpoints are Tailwind defaults: sm 640 · md 768 · lg 1024 · xl 1280
+   ============================================================ */
+@layer base {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    /* clip (not hidden) prevents horizontal scroll without breaking sticky */
+    overflow-x: clip;
+  }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+  /* Prevent iOS Safari focus-zoom: form text must be >=16px on touch devices */
+  @media (max-width: 767px), (pointer: coarse) {
+    input,
+    select,
+    textarea,
+    [data-slot="select-trigger"] {
+      font-size: 16px !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Horizontally scrollable table region — tables never squeeze/break layout on phones */
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .table-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+  .table-scroll::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/30 rounded-full;
+  }
+  [data-slot="table-container"] {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  /* Keep data columns readable instead of crushing them on small screens */
+  @media (max-width: 1023px) {
+    .data-table {
+      min-width: 620px;
+    }
+    .data-table thead th {
+      padding: 0.625rem 0.75rem;
+    }
+    .data-table tbody td {
+      padding: 0.625rem 0.75rem;
+      font-size: 0.875rem;
+    }
+  }
+  /* Tab strips scroll sideways on phones instead of overflowing */
+  [data-slot="tabs-list"] {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  [data-slot="tabs-list"]::-webkit-scrollbar {
+    display: none;
+  }
+  /* Popovers/selects/dropdowns never exceed the viewport on small screens */
+  [data-slot="select-content"],
+  [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"] {
+    max-width: calc(100vw - 1rem);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pl-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  .pr-safe {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .px-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+}

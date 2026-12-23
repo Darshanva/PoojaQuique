@@ -68,7 +68,7 @@ const posts = [
 
 export default function BlogPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <Header />
       <main className="pt-28 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto">
@@ -84,7 +84,7 @@ export default function BlogPage() {
             {posts.map((post) => (
               <article
                 key={post.slug}
-                className="rounded-2xl border border-border bg-card p-6 shadow-soft hover:shadow-md transition-shadow flex flex-col"
+                className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-soft hover:shadow-md transition-shadow flex flex-col"
               >
                 <span className="inline-flex w-fit text-xs font-semibold uppercase tracking-wide text-primary bg-primary/10 px-2.5 py-1 rounded-full mb-3">
                   {post.category}

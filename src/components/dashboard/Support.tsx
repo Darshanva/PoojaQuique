@@ -29,7 +29,7 @@ export function SupportPanel() {
     <div className="max-w-4xl space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight flex items-center gap-2"><LifeBuoy className="size-6 text-primary" />Support</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight flex items-center gap-2"><LifeBuoy className="size-6 text-primary" />Support</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Raise a ticket for bookings, payments, refunds, or account help.</p>
         </div>
         <Button onClick={() => setOpen((v) => !v)} className="gap-2"><Plus className="size-4" />{open ? "Close" : "New ticket"}</Button>

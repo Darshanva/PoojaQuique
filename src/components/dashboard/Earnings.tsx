@@ -33,19 +33,19 @@ export function Earnings() {
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
     >
-      <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-6">
           <h3 className="font-heading text-xl font-bold">Earnings</h3>
           <Button variant="outline" size="sm" onClick={() => { const blob = new Blob([["Ceremony,Amount,Date", ...earnings.map(e => `${e.ceremony},${e.amount},${e.date}`)].join("\n")], {type:"text/csv"}); const u = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download="pujaquick-earnings.csv"; a.click(); URL.revokeObjectURL(u); toast.success("Earnings exported to CSV.") }}><Download className="size-4 mr-2" /> Export</Button>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-8">
-          <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-success">₹{monthlyTotal.toLocaleString("en-IN")}</div>
+          <div className="glass p-3 sm:p-4 rounded-xl min-w-0">
+            <div className="text-[22px] sm:text-3xl font-bold break-all text-success">₹{monthlyTotal.toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground mt-1">Monthly Revenue</p>
           </div>
-          <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-warning">₹{pendingEarnings.toLocaleString("en-IN")}</div>
+          <div className="glass p-3 sm:p-4 rounded-xl min-w-0">
+            <div className="text-[22px] sm:text-3xl font-bold break-all text-warning">₹{pendingEarnings.toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground mt-1">Pending</p>
           </div>
         </div>

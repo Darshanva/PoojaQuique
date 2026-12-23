@@ -40,14 +40,14 @@ export function Disputes() {
   return (
     <div className="max-w-5xl space-y-8">
       <div>
-        <h1 className="text-[26px] font-extrabold tracking-tight">Disputes & Refunds</h1>
+        <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Disputes & Refunds</h1>
         <p className="text-[13px] text-muted-foreground mt-1">Review disputes, refund requests, and support escalations.</p>
       </div>
 
       <section className="space-y-3">
         <h2 className="font-heading text-lg font-semibold flex items-center gap-2"><IndianRupee className="size-5 text-primary" />Refund requests ({refundRequests.length})</h2>
         <div className="rounded-2xl border border-line bg-card shadow-soft divide-y divide-line">
-          {refundRequests.length === 0 ? <div className="p-6 text-sm text-muted-foreground">No refund requests.</div> : refundRequests.map((b) => (
+          {refundRequests.length === 0 ? <div className="p-4 sm:p-6 text-sm text-muted-foreground">No refund requests.</div> : refundRequests.map((b) => (
             <div key={b.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-[14px] font-semibold text-foreground">{b.ceremony} <span className="text-muted-foreground font-normal">? {b.id}</span></p>
@@ -86,7 +86,7 @@ export function Disputes() {
       <section className="space-y-3">
         <h2 className="font-heading text-lg font-semibold flex items-center gap-2"><LifeBuoy className="size-5 text-primary" />Open support tickets ({openTickets.length})</h2>
         <div className="rounded-2xl border border-line bg-card shadow-soft divide-y divide-line">
-          {openTickets.length === 0 ? <div className="p-6 text-sm text-muted-foreground">No open support tickets.</div> : openTickets.map((t) => (
+          {openTickets.length === 0 ? <div className="p-4 sm:p-6 text-sm text-muted-foreground">No open support tickets.</div> : openTickets.map((t) => (
             <div key={t.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-[14px] font-semibold text-foreground">{t.subject}</p>

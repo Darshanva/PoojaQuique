@@ -38,14 +38,14 @@ export function Services() {
   const filtered = (activeCategory === "all" ? catalog : catalog.filter((s) => s.category === activeCategory)).slice(0, 8)
 
   return (
-    <section id="services" className="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">
+    <section id="services" className="relative py-14 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">
       <div className="relative z-10 max-w-7xl mx-auto">
         <motion.div className="text-center mb-16" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.6 }}>
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/20 mb-6 text-sm font-medium text-primary">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             Our Spiritual Services
           </span>
-          <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-4">
+          <h2 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-4">
             <span className="text-foreground">Explore</span> <span className="text-primary">Ceremonies</span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">

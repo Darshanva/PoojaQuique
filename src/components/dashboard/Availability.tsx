@@ -81,7 +81,7 @@ export function Availability() {
   const copy = STATUS_COPY[status]
 
   return (
-    <div className="rounded-2xl border border-line bg-card p-6 shadow-soft max-w-3xl">
+    <div className="rounded-2xl border border-line bg-card p-4 sm:p-6 shadow-soft max-w-3xl">
       <div className="flex items-center justify-between mb-5">
         <h2 className="text-[15px] font-bold">Availability</h2>
         <span className={`pill ${copy.badgeClass}`}>{copy.badge}</span>

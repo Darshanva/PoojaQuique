@@ -28,16 +28,16 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "h-11 gap-2 px-5 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
-        xs: "h-7 gap-1.5 rounded-lg px-3 text-xs in-data-[slot=button-group]:rounded-xl has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-9 gap-1.5 rounded-xl px-4 text-sm in-data-[slot=button-group]:rounded-xl has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-4",
-        lg: "h-12 gap-2.5 px-7 has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5 text-base",
-        xl: "h-14 gap-3 px-10 has-data-[icon=inline-end]:pr-7 has-data-[icon=inline-start]:pl-7 text-lg",
-        icon: "size-11",
+          "h-11 min-h-11 gap-2 px-5 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
+        xs: "h-9 min-h-9 gap-1.5 rounded-lg px-3 text-xs in-data-[slot=button-group]:rounded-xl has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-10 min-h-10 gap-1.5 rounded-xl px-4 text-sm in-data-[slot=button-group]:rounded-xl has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-12 min-h-12 gap-2.5 px-6 sm:px-7 has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5 text-base",
+        xl: "h-14 min-h-14 gap-3 px-8 sm:px-10 has-data-[icon=inline-end]:pr-7 has-data-[icon=inline-start]:pl-7 text-lg",
+        icon: "size-11 min-h-11 min-w-11",
         "icon-xs":
-          "size-7 rounded-lg in-data-[slot=button-group]:rounded-xl [&_svg:not([class*='size-'])]:size-3.5",
+          "size-9 min-h-9 min-w-9 rounded-lg in-data-[slot=button-group]:rounded-xl [&_svg:not([class*='size-'])]:size-3.5",
         "icon-sm":
-          "size-9 rounded-xl in-data-[slot=button-group]:rounded-xl [&_svg:not([class*='size-'])]:size-4",
+          "size-10 min-h-10 min-w-10 rounded-xl in-data-[slot=button-group]:rounded-xl [&_svg:not([class*='size-'])]:size-4",
         "icon-lg": "size-12",
       },
     },

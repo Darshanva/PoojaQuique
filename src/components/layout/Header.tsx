@@ -61,6 +61,22 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
+  // Close mobile menu on desktop resize / Escape, and lock body scroll while open
+  React.useEffect(() => {
+    if (!mobileMenuOpen) return
+    const onResize = () => { if (window.innerWidth >= 1024) setMobileMenuOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileMenuOpen(false) }
+    window.addEventListener("resize", onResize)
+    window.addEventListener("keydown", onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      window.removeEventListener("resize", onResize)
+      window.removeEventListener("keydown", onKey)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [mobileMenuOpen])
+
   const shell = cn(
     "fixed top-0 left-0 right-0 z-50 transition-all duration-200",
     isScrolled || mobileMenuOpen
@@ -69,7 +85,7 @@ export function Header() {
   )
 
   const iconButton =
-    "p-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted transition-colors"
+    "inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted transition-colors"
 
   return (
     <header className={shell}>
@@ -80,16 +96,16 @@ export function Header() {
             <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
               <span className="font-heading text-xl font-bold text-primary-foreground">PQ</span>
             </div>
-            <span className="font-heading text-xl font-bold text-foreground hidden sm:block">PujaQuick</span>
+            <span className="font-heading text-lg sm:text-xl font-bold text-foreground hidden min-[400px]:block">PujaQuick</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1">
+          {/* Tablet + Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-1">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-lg transition-colors"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-lg transition-colors"
               >
                 {item.label}
               </Link>
@@ -173,20 +189,53 @@ export function Header() {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className={cn(iconButton, "lg:hidden z-10")}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
-          </button>
+          {/* Quick actions (mobile / tablet) + Mobile Menu Button */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <button
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className={iconButton}
+              aria-label="Toggle theme"
+            >
+              {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
+            </button>
+            <Link href="/booking" className={cn(iconButton, "relative")} aria-label="Cart" onClick={() => setMobileMenuOpen(false)}>
+              <ShoppingCart className="size-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-premium text-white text-xs font-bold flex items-center justify-center">
+                  {cartCount > 9 ? "9+" : cartCount}
+                </span>
+              )}
+            </Link>
+            <button
+              className={cn(iconButton, "z-10")}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-menu"
+            >
+              {mobileMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile / Tablet Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden pb-6 pt-2 border-t border-border mt-1">
+          <div id="mobile-nav-menu" className="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain pb-safe pb-6 pt-2 border-t border-border mt-1">
+            <label className="mb-3 flex min-h-11 items-center gap-2 px-3 py-2 rounded-xl border border-border bg-card text-sm font-medium text-foreground">
+              <MapPinIcon className="size-4 shrink-0 text-primary" />
+              <span className="text-muted-foreground">City</span>
+              <select
+                aria-label="City"
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value)
+                  toast.success(`Showing services near ${e.target.value}.`)
+                }}
+                className="min-w-0 flex-1 bg-transparent text-base sm:text-sm font-medium focus:outline-none cursor-pointer"
+              >
+                {cities.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
             <div className="flex flex-col gap-1">
               {navItems.map((item) => (
                 <Link

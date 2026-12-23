@@ -84,7 +84,7 @@ export function AdminPayments() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-      <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <h3 className="font-heading text-xl font-bold">Payments</h3>
           <div className="flex flex-wrap items-center gap-2">
@@ -118,8 +118,7 @@ export function AdminPayments() {
           <div className="glass p-4 rounded-xl bg-canvas"><div className="text-2xl font-bold text-muted-foreground">₹{payments.filter(p => p.status === "refunded").reduce((s, p) => s + p.amount, 0).toLocaleString("en-IN")}</div><p className="text-xs text-muted-foreground">Refunded</p></div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="data-table w-full rounded-xl border border-border">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table w-full rounded-xl border border-border">
             <thead><tr className="border-b border-border">
               {["Customer", "Amount", "Method", "Status", "Date", "Transaction ID", "Actions"].map(h => <th key={h} className="font-medium text-left text-sm text-muted-foreground">{h}</th>)}
             </tr></thead>

@@ -138,7 +138,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       {/* Hero Section */}
       <section className="relative py-12 lg:py-16 px-4 sm:px-6 lg:px-8">
         <div className="particles" />
@@ -217,7 +217,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
             {/* Right: Quick Actions */}
             <div className="lg:col-span-1">
               <div className="sticky top-24 space-y-4">
-                <Card variant="glass-strong" className="p-6">
+                <Card variant="glass-strong" className="p-4 sm:p-6">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-12 h-12 rounded-xl bg-warning flex items-center justify-center">
                       <Flame className="size-6 text-white" />
@@ -441,7 +441,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                   {(showAllReviews ? pujari.reviewsList : pujari.reviewsList.slice(0, 3)).map((review: { id: number; name: string; date: string; rating: number; service: string; text: string; verified: boolean }, index: number) => (
                     <motion.article
                       key={review.id}
-                      className="glass p-6 rounded-2xl border border-border"
+                      className="glass p-4 sm:p-6 rounded-2xl border border-border"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.05, duration: 0.4 }}
@@ -490,7 +490,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                 {pujari.certificates.map((cert: { name: string; issuer: string; year: string }, index: number) => (
                   <motion.article
                     key={cert.name}
-                    className="glass group p-6 rounded-2xl border border-border hover:shadow-md hover:border-primary/20 transition-all duration-300"
+                    className="glass group p-4 sm:p-6 rounded-2xl border border-border hover:shadow-md hover:border-primary/20 transition-all duration-300"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05, duration: 0.4 }}
@@ -648,7 +648,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                   ))}
                 </div>
 
-                <div className="glass p-6 rounded-2xl border border-border">
+                <div className="glass p-4 sm:p-6 rounded-2xl border border-border">
                   <h4 className="font-heading font-semibold mb-4 flex items-center gap-2">
                     <Sparkles className="size-5 text-warning" />
                     Blitz Mode - 3 Hour Booking
@@ -842,12 +842,12 @@ function BookingModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         className="glass-strong rounded-3xl border border-border max-w-2xl w-full max-h-[90vh] overflow-y-auto"
       >
-        <div className="flex items-center justify-between p-6 border-b border-border">
+        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-border">
           <div>
             <h2 className="font-heading text-xl font-bold">Book {pujari.name}</h2>
             <p className="text-sm text-muted-foreground">Step {step} of 3</p>
           </div>
-          <button onClick={onClose} className="p-2 rounded-xl glass hover:bg-card transition-all">
+          <button onClick={onClose} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl glass hover:bg-card transition-all">
             <X className="size-5" />
           </button>
         </div>
@@ -870,7 +870,7 @@ function BookingModal({
           </div>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
           {step === 1 && (
             <div className="space-y-4">
               <h3 className="font-heading text-lg font-semibold">Ceremony Details</h3>

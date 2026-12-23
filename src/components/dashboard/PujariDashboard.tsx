@@ -87,7 +87,7 @@ export function PujariDashboard() {
 
       <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Namaste, {displayName} 🙏</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Namaste, {displayName} 🙏</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
             You have {pending.length} new booking requests and 2 ceremonies today.
           </p>
@@ -107,7 +107,7 @@ export function PujariDashboard() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">This month&apos;s earnings</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">₹{earningsThisMonth.toLocaleString("en-IN")}</p>
+              <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">₹{earningsThisMonth.toLocaleString("en-IN")}</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 grid place-items-center">📈</span>
           </div>
@@ -117,7 +117,7 @@ export function PujariDashboard() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Trust score</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">96%</p>
+              <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">96%</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-primary/10 text-primary grid place-items-center">🛡</span>
           </div>
@@ -129,7 +129,7 @@ export function PujariDashboard() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Pending requests</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">{String(pending.length).padStart(2, "0")}</p>
+              <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">{String(pending.length).padStart(2, "0")}</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-warning/10 text-warning grid place-items-center">📩</span>
           </div>
@@ -139,7 +139,7 @@ export function PujariDashboard() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Average rating</p>
-              <p className="text-[28px] font-extrabold tracking-tight mt-1.5">4.9</p>
+              <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">4.9</p>
             </div>
             <span className="w-9 h-9 rounded-lg bg-premium/10 text-premium grid place-items-center">⭐</span>
           </div>
@@ -201,7 +201,7 @@ export function PujariDashboard() {
             <span className="pill bg-emerald-50 text-emerald-600">{myBookings.filter((b) => b.status === "completed").length} completed</span>
           </div>
           <p className="text-[11px] font-semibold text-muted-foreground">Available for payout</p>
-          <p className="text-[30px] font-extrabold tracking-tight leading-none mt-1">
+          <p className="text-2xl sm:text-[30px] font-extrabold tracking-tight leading-none mt-1">
             ₹{earningsThisMonth.toLocaleString("en-IN")}<span className="text-[14px] text-muted-foreground font-semibold">.00</span>
           </p>
           <div className="h-32 flex items-end gap-1.5 mt-5">
@@ -280,8 +280,7 @@ export function PujariDashboard() {
               <p className="text-xs text-muted-foreground mt-0.5">Control what you offer and at what price</p>
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table w-full text-left">
               <thead>
                 <tr className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground border-y border-line bg-canvas/60">
                   <th className="font-bold px-5 py-2.5">Service</th>

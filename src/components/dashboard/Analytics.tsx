@@ -49,7 +49,7 @@ export function Analytics() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-      <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-8">
           <h3 className="font-heading text-xl font-bold">Analytics Dashboard</h3>
           <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
@@ -59,23 +59,23 @@ export function Analytics() {
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-8">
-          <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-primary">{totalUsers.toLocaleString("en-IN")}</div>
+          <div className="glass p-3 sm:p-4 rounded-xl min-w-0">
+            <div className="text-[22px] sm:text-3xl font-bold break-all text-primary">{totalUsers.toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground mt-1">Total Users</p>
           </div>
-          <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-success">₹{revenueThisMonth.toLocaleString("en-IN")}</div>
+          <div className="glass p-3 sm:p-4 rounded-xl min-w-0">
+            <div className="text-[22px] sm:text-3xl font-bold break-all text-success">₹{revenueThisMonth.toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground mt-1">Bookings Revenue This Month</p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-8">
-          <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-primary">{bookings.length.toLocaleString("en-IN")}</div>
+          <div className="glass p-3 sm:p-4 rounded-xl min-w-0">
+            <div className="text-[22px] sm:text-3xl font-bold break-all text-primary">{bookings.length.toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground mt-1">Total Bookings</p>
           </div>
-          <div className="glass p-4 rounded-xl">
-            <div className="text-3xl font-bold text-secondary">{verifiedPujaris}</div>
+          <div className="glass p-3 sm:p-4 rounded-xl min-w-0">
+            <div className="text-[22px] sm:text-3xl font-bold break-all text-secondary">{verifiedPujaris}</div>
             <p className="text-xs text-muted-foreground mt-1">Verified Pujaris (of {totalPujaris})</p>
           </div>
         </div>
@@ -85,13 +85,15 @@ export function Analytics() {
           {monthly.length === 0 ? (
             <p className="text-sm text-muted-foreground">No bookings yet. Monthly trends will appear here once bookings are created.</p>
           ) : (
-            <div className="flex items-end gap-2 h-48 border-b border-line pb-2">
-              {monthly.map((m) => (
-                <div key={m.name} className="flex-1 flex flex-col items-center gap-1">
-                  <div className="w-full bg-gradient-to-t from-primary to-secondary rounded-t-lg" style={{ height: `${Math.max(4, Math.round((m.booked / maxBooked) * 100))}%` }} title={`${m.name}: ${m.booked} bookings, ₹${m.revenue.toLocaleString("en-IN")}`} />
-                  <span className="text-[10px] text-muted-foreground">{m.name}</span>
-                </div>
-              ))}
+            <div className="overflow-x-auto">
+              <div className="flex h-48 min-w-[520px] items-end gap-2 border-b border-line pb-2 sm:min-w-0">
+                {monthly.map((m) => (
+                  <div key={m.name} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                    <div className="w-full bg-gradient-to-t from-primary to-secondary rounded-t-lg" style={{ height: `${Math.max(4, Math.round((m.booked / maxBooked) * 100))}%` }} title={`${m.name}: ${m.booked} bookings, ₹${m.revenue.toLocaleString("en-IN")}`} />
+                    <span className="text-[10px] text-muted-foreground">{m.name}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
           <p className="text-xs text-muted-foreground mt-3">Total paid revenue (all time): ₹{revenue.toLocaleString("en-IN")}</p>

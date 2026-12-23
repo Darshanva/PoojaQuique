@@ -32,7 +32,7 @@ export function Wallet() {
     <div className="max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Wallet</h1>
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Wallet</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
             Add money, withdraw funds and track every transaction.
           </p>
@@ -53,14 +53,14 @@ export function Wallet() {
         </div>
       ) : null}
 
-      <div className="card p-6 mb-4">
+      <div className="card p-4 sm:p-6 mb-4">
         <div className="flex items-center gap-3">
           <span className="w-11 h-11 rounded-xl bg-primary/10 text-primary grid place-items-center">
             <WalletIcon className="size-5" />
           </span>
           <div>
             <p className="text-xs font-semibold text-muted-foreground">Available balance</p>
-            <p className="text-[34px] font-extrabold tracking-tight leading-none mt-1">
+            <p className="text-[26px] sm:text-[34px] font-extrabold tracking-tight leading-none mt-1">
               ₹{balance.toLocaleString("en-IN")}
               <span className="text-[15px] text-muted-foreground font-semibold">.00</span>
             </p>

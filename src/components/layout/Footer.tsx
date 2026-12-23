@@ -66,12 +66,12 @@ const trustBadges = [
 export function Footer() {
   return (
     <footer className="relative border-t border-border bg-card">
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20">
         {/* Main Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12 mb-16">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-10 sm:gap-8 lg:gap-12 mb-12 sm:mb-16">
           {/* Brand Column */}
           <motion.div
-            className="lg:col-span-2"
+            className="col-span-2 md:col-span-4 lg:col-span-2"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -111,7 +111,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  className="p-2 rounded-xl glass text-foreground hover:text-primary hover:bg-primary/10 transition-all group"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl glass text-foreground hover:text-primary hover:bg-primary/10 transition-all group"
                 >
                   <social.icon className="size-5 group-hover:scale-110 transition-transform" />
                 </a>
@@ -195,15 +195,15 @@ export function Footer() {
             <h3 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Contact Us</h3>
             <ul className="space-y-3" role="list">
               <li>
-                <a href="tel:+918000000000" className="flex items-center gap-2 text-foreground hover:text-primary transition-colors">
-                  <Phone className="size-4 text-primary" />
-                  <span>+91 80000 00000</span>
+                <a href="tel:+918000000000" className="flex min-w-0 items-center gap-2 text-foreground hover:text-primary transition-colors">
+                  <Phone className="size-4 shrink-0 text-primary" />
+                  <span className="min-w-0 break-all">+91 80000 00000</span>
                 </a>
               </li>
               <li>
-                <a href="mailto:support@pujaquick.com" className="flex items-center gap-2 text-foreground hover:text-primary transition-colors">
-                  <Mail className="size-4 text-primary" />
-                  <span>support@pujaquick.com</span>
+                <a href="mailto:support@pujaquick.com" className="flex min-w-0 items-center gap-2 text-foreground hover:text-primary transition-colors">
+                  <Mail className="size-4 shrink-0 text-primary" />
+                  <span className="min-w-0 break-all">support@pujaquick.com</span>
                 </a>
               </li>
               <li>
@@ -260,7 +260,7 @@ export function Footer() {
 
           {/* Back to Top */}
           <motion.button
-            className="fixed bottom-6 right-6 p-3 rounded-xl glass text-foreground hover:text-primary hover:bg-primary/10 transition-all z-40"
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom,0px))] right-4 sm:right-6 inline-flex min-h-11 min-w-11 items-center justify-center p-3 rounded-xl glass text-foreground hover:text-primary hover:bg-primary/10 transition-all z-40"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             aria-label="Back to top"
             initial={{ opacity: 0, y: 20 }}

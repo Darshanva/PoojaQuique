@@ -85,7 +85,7 @@ const features = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">
+    <section id="how-it-works" className="relative py-14 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">
       <div className="particles" />
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Section Header */}
@@ -100,7 +100,7 @@ export function HowItWorks() {
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             How It Works
           </span>
-          <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-4">
+          <h2 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-4">
             <span className="text-foreground">Three Steps to</span>{" "}
             <span className="text-primary">Divine Blessings</span>
           </h2>

@@ -40,7 +40,7 @@ export function Requests() {
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
     >
-      <div className="rounded-2xl border border-border bg-card p-6 mb-8 shadow-soft">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-6">
           <h3 className="font-heading text-xl font-bold">Booking Requests</h3>
           <Button variant="outline" size="sm" onClick={() => { router.push("/dashboard/pujari/requests") }}><Search className="size-4 mr-2" /> View All</Button>

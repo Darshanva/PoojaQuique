@@ -23,9 +23,9 @@ export default function MuhurthamPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8">
+    <main className="min-h-dvh bg-background px-4 py-8">
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-soft">
           <h1 className="font-heading text-2xl font-bold">Muhurtham Finder</h1>
           <p className="text-sm text-muted-foreground mt-1">Find auspicious slots for your ceremony.</p>
           <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -36,7 +36,7 @@ export default function MuhurthamPage() {
             <div className="sm:col-span-2"><Button type="submit" disabled={loading}>{loading ? "Finding..." : "Find muhurtham"}</Button></div>
           </form>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-soft">
           <h2 className="font-heading text-lg font-semibold mb-4">Recommended slots</h2>
           <div className="space-y-3">
             {slots.length === 0 ? <p className="text-sm text-muted-foreground">No slots yet. Submit the form to see recommendations.</p> : slots.map((s, i) => (
