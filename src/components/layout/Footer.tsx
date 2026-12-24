@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { motion } from "framer-motion"
 import {
   MapPin,
   Phone,
@@ -70,12 +69,12 @@ export function Footer() {
         {/* Main Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-10 sm:gap-8 lg:gap-12 mb-12 sm:mb-16">
           {/* Brand Column */}
-          <motion.div
-            className="col-span-2 md:col-span-4 lg:col-span-2"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+          <div
+            className="col-span-2 md:col-span-4 lg:col-span-2 animate-in fade-in duration-300"
+            
+            
+            
+            
           >
             <Link href="/" className="flex items-center gap-2 mb-6" aria-label="PujaQuick Home">
               <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
@@ -117,15 +116,15 @@ export function Footer() {
                 </a>
               ))}
             </div>
-          </motion.div>
+          </div>
 
           {/* Services */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1, duration: 0.5 }}
-          >
+          <div
+            
+            
+            
+            
+           className="animate-in fade-in duration-300">
             <h3 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Services</h3>
             <ul className="space-y-3" role="list">
               {footerLinks.services.map((link) => (
@@ -139,15 +138,15 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
 
           {/* Support */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.15, duration: 0.5 }}
-          >
+          <div
+            
+            
+            
+            
+           className="animate-in fade-in duration-300">
             <h3 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Support</h3>
             <ul className="space-y-3" role="list">
               {footerLinks.support.map((link) => (
@@ -161,15 +160,15 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
 
           {/* Company */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-          >
+          <div
+            
+            
+            
+            
+           className="animate-in fade-in duration-300">
             <h3 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Company</h3>
             <ul className="space-y-3" role="list">
               {footerLinks.company.map((link) => (
@@ -183,15 +182,15 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
 
           {/* Contact */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.25, duration: 0.5 }}
-          >
+          <div
+            
+            
+            
+            
+           className="animate-in fade-in duration-300">
             <h3 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Contact Us</h3>
             <ul className="space-y-3" role="list">
               <li>
@@ -213,38 +212,38 @@ export function Footer() {
                 </address>
               </li>
             </ul>
-          </motion.div>
+          </div>
         </div>
 
         {/* Divider */}
-        <motion.div
-          className="border-t border-border mb-8"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3, duration: 0.5 }}
+        <div
+          className="border-t border-border mb-8 animate-in fade-in duration-300"
+          
+          
+          
+          
         />
 
         {/* Bottom Row */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Copyright */}
-          <motion.p
-            className="text-sm text-muted-foreground text-center md:text-left"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.35, duration: 0.5 }}
+          <p
+            className="text-sm text-muted-foreground text-center md:text-left animate-in fade-in duration-300"
+            
+            
+            
+            
           >
             © <CurrentYear /> PujaQuick Technologies Pvt Ltd. All rights reserved.
-          </motion.p>
+          </p>
 
           {/* Legal Links */}
-          <motion.nav
-            className="flex flex-wrap items-center justify-center md:justify-end gap-6"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4, duration: 0.5 }}
+          <nav
+            className="flex flex-wrap items-center justify-center md:justify-end gap-6 animate-in fade-in duration-300"
+            
+            
+            
+            
             aria-label="Legal links"
           >
             {footerLinks.legal.map((link) => (
@@ -256,29 +255,29 @@ export function Footer() {
                 {link.label}
               </Link>
             ))}
-          </motion.nav>
+          </nav>
 
           {/* Back to Top */}
-          <motion.button
-            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom,0px))] right-4 sm:right-6 inline-flex min-h-11 min-w-11 items-center justify-center p-3 rounded-xl glass text-foreground hover:text-primary hover:bg-primary/10 transition-all z-40"
+          <button
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom,0px))] right-4 sm:right-6 inline-flex min-h-11 min-w-11 items-center justify-center p-3 rounded-xl glass text-foreground hover:text-primary hover:bg-primary/10 transition-all z-40 animate-in fade-in duration-300"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             aria-label="Back to top"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-200px" }}
-            transition={{ delay: 0.5, duration: 0.5 }}
+            
+            
+            
+            
           >
             <ArrowUp className="size-5 text-primary" />
-          </motion.button>
+          </button>
         </div>
 
         {/* Language Selector */}
-        <motion.div
-          className="mt-12 pt-8 border-t border-border text-center"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.45, duration: 0.5 }}
+        <div
+          className="mt-12 pt-8 border-t border-border text-center animate-in fade-in duration-300"
+          
+          
+          
+          
         >
           <p className="text-sm text-muted-foreground mb-3">Available in:</p>
           <div className="flex flex-wrap justify-center gap-2">
@@ -291,7 +290,7 @@ export function Footer() {
               </span>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </footer>
   )

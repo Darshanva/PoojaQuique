@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -444,10 +443,10 @@ export function SignupClient() {
   return (
     <div className="w-full max-w-md">
       {/* Brand Header */}
-      <motion.div
-        className="text-center mb-8"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <div
+        className="text-center mb-8 animate-in fade-in duration-300"
+        
+        
       >
         <Link href="/" className="inline-flex items-center gap-2 mb-6">
           <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
@@ -456,7 +455,7 @@ export function SignupClient() {
         </Link>
         <h1 className="font-heading text-3xl font-bold mb-2">Create Your Account</h1>
         <p className="text-muted-foreground">Join 100,000+ families booking ceremonies with PujaQuick</p>
-      </motion.div>
+      </div>
 
       {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 font-medium">{error}</div>}
 
@@ -805,11 +804,11 @@ export function SignupClient() {
       </Tabs>
 
       {/* Social Login */}
-      <motion.div
-        className="mt-8"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3, duration: 0.5 }}
+      <div
+        className="mt-8 animate-in fade-in duration-300"
+        
+        
+        
       >
         <div className="relative mb-6">
           <div className="absolute inset-0 flex items-center">
@@ -834,27 +833,27 @@ export function SignupClient() {
           </svg>
           <span>Continue with Google</span>
         </Button>
-      </motion.div>
+      </div>
 
       {/* Sign In Link */}
-      <motion.p
-        className="mt-6 text-center text-sm text-muted-foreground"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4, duration: 0.5 }}
+      <p
+        className="mt-6 text-center text-sm text-muted-foreground animate-in fade-in duration-300"
+        
+        
+        
       >
         Already have an account?{" "}
         <Link href="/auth/login" className="text-primary font-medium hover:underline">
           Sign in
         </Link>
-      </motion.p>
+      </p>
 
       {/* Trust Indicators */}
-      <motion.div
-        className="mt-8 pt-6 border-t border-border"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5, duration: 0.5 }}
+      <div
+        className="mt-8 pt-6 border-t border-border animate-in fade-in duration-300"
+        
+        
+        
       >
         <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
@@ -870,7 +869,7 @@ export function SignupClient() {
             <span>Instant Booking</span>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

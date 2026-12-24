@@ -2,7 +2,6 @@
 import { useRouter } from "next/navigation"
 
 import * as React from "react"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -238,11 +237,11 @@ export function SearchClient() {
         <div className="grid-pattern" />
 
         <div className="relative z-10 max-w-7xl mx-auto">
-          <motion.div
-            className="text-center mb-10"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+          <div
+            className="text-center mb-10 animate-in fade-in duration-300"
+            
+            
+            
           >
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-4">
               <span className="text-primary">Find Your</span>{" "}
@@ -252,14 +251,14 @@ export function SearchClient() {
               Search verified Pujaris by ceremony, language, location, and more.
               Book instantly with our 3-hour Blitz mode.
             </p>
-          </motion.div>
+          </div>
 
           {/* Search Bar */}
-          <motion.div
-            className="max-w-4xl mx-auto mb-8"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
+          <div
+            className="max-w-4xl mx-auto mb-8 animate-in fade-in duration-300"
+            
+            
+            
           >
             <div className="glass-strong rounded-2xl p-4 shadow-soft">
               <div className="flex flex-col sm:flex-row gap-3">
@@ -296,14 +295,14 @@ export function SearchClient() {
                 </Button>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Quick Filter Chips */}
-          <motion.div
-            className="flex flex-wrap justify-center gap-2"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
+          <div
+            className="flex flex-wrap justify-center gap-2 animate-in fade-in duration-300"
+            
+            
+            
           >
             <QuickFilterChip
               label="Available Now"
@@ -319,7 +318,7 @@ export function SearchClient() {
               onClick={() => setVerifiedOnly(!verifiedOnly)}
               color="success"
             />
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -522,7 +521,7 @@ function QuickFilterChip({
   disabled?: boolean
 }) {
   return (
-    <motion.button
+    <button
       onClick={onClick}
       disabled={disabled}
       className={cn(
@@ -532,12 +531,12 @@ function QuickFilterChip({
           : "glass text-muted-foreground hover:text-foreground hover:bg-card border border-border",
         disabled && "opacity-50 cursor-not-allowed"
       )}
-      whileHover={{ scale: disabled ? 1 : 1.02 }}
-      whileTap={{ scale: disabled ? 1 : 0.98 }}
+      
+      
     >
       <Icon className={cn("size-4", active && toneText(color))} />
       {label}
-    </motion.button>
+    </button>
   )
 }
 
@@ -793,30 +792,30 @@ function PujariList({
 }) {
   if (viewMode === "list") {
     return (
-      <motion.div
-        className="space-y-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
+      <div
+        className="space-y-4 animate-in fade-in duration-300"
+        
+        
+        
       >
         {pujaris.map((pujari, index) => (
           <PujariListCard key={pujari.id} pujari={pujari} index={index} onClick={onSelectPujari} />
         ))}
-      </motion.div>
+      </div>
     )
   }
 
   return (
-    <motion.div
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+    <div
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-300"
+      
+      
+      
     >
       {pujaris.map((pujari, index) => (
         <PujariCard key={pujari.id} pujari={pujari} index={index} onClick={onSelectPujari} />
       ))}
-    </motion.div>
+    </div>
   )
 }
 
@@ -830,11 +829,11 @@ function PujariCard({
   onClick: (p: PujariItem) => void
 }) {
   return (
-    <motion.article
-      className="glass group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-1 cursor-pointer"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.4 }}
+    <article
+      className="glass group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-1 cursor-pointer animate-in fade-in duration-300"
+      
+      
+      
       onClick={() => onClick(pujari)}
     >
       <Card variant="glass" className="h-full border-border flex flex-col">
@@ -892,7 +891,7 @@ function PujariCard({
           </div>
         </CardContent>
       </Card>
-    </motion.article>
+    </article>
   )
 }
 
@@ -906,11 +905,11 @@ function PujariListCard({
   onClick: (p: PujariItem) => void
 }) {
   return (
-    <motion.article
-      className="glass group flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center sm:gap-6 p-4 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 cursor-pointer"
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.4 }}
+    <article
+      className="glass group flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center sm:gap-6 p-4 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 cursor-pointer animate-in fade-in duration-300"
+      
+      
+      
       onClick={() => onClick(pujari)}
     >
       <div className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300">
@@ -966,7 +965,7 @@ function PujariListCard({
           </Badge>
         )}
       </div>
-    </motion.article>
+    </article>
   )
 }
 
@@ -1031,17 +1030,17 @@ function PujariMap({
 
 function EmptyState() {
   return (
-    <motion.div
-      className="col-span-full text-center py-20"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+    <div
+      className="col-span-full text-center py-20 animate-in fade-in duration-300"
+      
+      
     >
       <div className="w-24 h-24 rounded-2xl bg-muted/50 flex items-center justify-center mx-auto mb-6">
         <Search className="size-12 text-muted-foreground/50" />
       </div>
       <h3 className="font-heading text-xl font-semibold text-foreground mb-2">No Pujaris found</h3>
       <p className="text-muted-foreground mb-6">Try adjusting your filters or search terms</p>
-    </motion.div>
+    </div>
   )
 }
 
@@ -1055,10 +1054,10 @@ function PujariDetailModal({
   const router = useRouter()
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="glass-strong rounded-3xl border border-border max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      <div
+        
+        
+        className="glass-strong rounded-3xl border border-border max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-in fade-in duration-300"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-border">
@@ -1168,7 +1167,7 @@ function PujariDetailModal({
             {pujari.userId && <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=" + encodeURIComponent(pujari.userId) + "&name=" + encodeURIComponent(pujari.name))}><MessageSquare className="size-4" />Chat</Button>}
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

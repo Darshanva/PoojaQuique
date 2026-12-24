@@ -2,7 +2,6 @@
 
 /* eslint-disable @next/next/no-img-element */
 import * as React from "react"
-import { motion } from "framer-motion"
 import { User, Phone, Mail, MapPin, Camera, Save } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/AuthProvider"
@@ -58,7 +57,7 @@ export function Profile() {
   }
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+    <div     className="animate-in fade-in duration-300">
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-4">
@@ -110,6 +109,6 @@ export function Profile() {
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   )
 }

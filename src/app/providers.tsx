@@ -8,8 +8,14 @@ import { Toaster } from "@/components/ui/toaster"
 import { AppToaster } from "@/components/ui/AppToaster"
 import { AuthProvider } from "@/components/auth/AuthProvider"
 import { StoreHydrator } from "@/components/StoreHydrator"
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { Suspense } from "react"
+import dynamic from "next/dynamic"
+
+// Dev-only: loaded as a separate chunk in development, never fetched in production
+const ReactQueryDevtools = dynamic(
+  () => import("@tanstack/react-query-devtools").then((m) => m.ReactQueryDevtools),
+  { ssr: false }
+)
 
 function getQueryClient() {
   return new QueryClient({
@@ -40,7 +46,7 @@ function ClientProviders({ children }: { children: React.ReactNode }) {
             {children}
             <Toaster />
             <AppToaster />
-            <ReactQueryDevtools initialIsOpen={false} />
+            {process.env.NODE_ENV === "development" && <ReactQueryDevtools initialIsOpen={false} />}
           </TooltipProvider>
         </ThemeProvider>
       </AuthProvider>

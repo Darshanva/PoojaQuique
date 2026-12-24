@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -330,12 +329,12 @@ export function BookingClient({ initialData }: BookingClientProps) {
             <span>{submitError}</span>
           </div>
         )}
-        <motion.div
+        <div
           key={step}
-          initial={{ opacity: 0, x: step > 1 ? 30 : -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3 }}
-          className="space-y-8"
+          
+          
+          
+          className="space-y-8 animate-in fade-in duration-300"
         >
           {/* Step 1: Ceremony Selection */}
           {step === 1 && (
@@ -349,7 +348,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
               {serviceOpts.length === 0 && <p className="text-sm text-muted-foreground rounded-xl border border-line bg-card p-4">No ceremonies available yet. Pujaris add services from their dashboard; check back soon.</p>}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {serviceOpts.map((service) => (
-                  <motion.button
+                  <button
                     key={service.id}
                     onClick={() => handleChange("serviceId", service.id)}
                     className={cn(
@@ -358,8 +357,8 @@ export function BookingClient({ initialData }: BookingClientProps) {
                         ? "border-primary bg-primary/5 shadow-sm"
                         : "glass border-border hover:border-primary/30 hover:bg-card"
                     )}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                    
+                    
                   >
                     {service.popular && (
                       <Badge className="absolute -top-2 -right-2 bg-warning text-white font-semibold px-2 py-0.5">
@@ -377,7 +376,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                         <CheckCircle className="size-5 text-primary" />
                       )}
                     </div>
-                  </motion.button>
+                  </button>
                 ))}
               </div>
 
@@ -385,7 +384,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
               <div>
                 <h3 className="font-heading text-lg font-semibold mb-4">Booking Mode</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <motion.button
+                  <button
                     onClick={() => handleChange("bookingType", "blitz")}
                     className={cn(
                       "relative p-5 rounded-2xl border-2 transition-all duration-200 text-left",
@@ -393,8 +392,8 @@ export function BookingClient({ initialData }: BookingClientProps) {
                         ? "border-primary bg-primary/5 shadow-sm"
                         : "glass border-border hover:border-primary/30 hover:bg-card"
                     )}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                    
+                    
                   >
                     <div className="w-12 h-12 rounded-xl bg-warning flex items-center justify-center mb-4">
                       <Zap className="size-6 text-white" />
@@ -410,9 +409,9 @@ export function BookingClient({ initialData }: BookingClientProps) {
                         <CheckCircle className="size-4" />
                       </div>
                     )}
-                  </motion.button>
+                  </button>
 
-                  <motion.button
+                  <button
                     onClick={() => handleChange("bookingType", "scheduled")}
                     className={cn(
                       "relative p-5 rounded-2xl border-2 transition-all duration-200 text-left",
@@ -420,8 +419,8 @@ export function BookingClient({ initialData }: BookingClientProps) {
                         ? "border-primary bg-primary/5 shadow-sm"
                         : "glass border-border hover:border-primary/30 hover:bg-card"
                     )}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                    
+                    
                   >
                     <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
                       <CalendarIcon className="size-6 text-primary" />
@@ -437,7 +436,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                         <CheckCircle className="size-4" />
                       </div>
                     )}
-                  </motion.button>
+                  </button>
                 </div>
               </div>
 
@@ -460,7 +459,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                     <TabsContent value="muhurtha" className="mt-4">
                       <div className="space-y-3">
                         {upcomingMuhurtha.map((m, index) => (
-                          <motion.button
+                          <button
                             key={m.date}
                             onClick={() => {
                               handleChange("selectedDate", m.date)
@@ -472,9 +471,9 @@ export function BookingClient({ initialData }: BookingClientProps) {
                                   ? "border-primary bg-primary/5 shadow-sm"
                                   : "glass border-border hover:border-primary/30 hover:bg-card"
                               )}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.05, duration: 0.4 }}
+                            
+                            
+                            
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-4">
@@ -500,7 +499,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                                 )}
                               </div>
                             </div>
-                          </motion.button>
+                          </button>
                         ))}
                       </div>
                     </TabsContent>
@@ -524,7 +523,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                   <h3 className="font-heading text-lg font-semibold mb-4">Select Time Slot</h3>
                   <div className="flex flex-wrap gap-2">
                     {["09:00 AM", "11:00 AM", "02:00 PM", "04:00 PM", "06:00 PM"].map((slot) => (
-                      <motion.button
+                      <button
                         key={slot}
                         onClick={() => handleChange("selectedTimeSlot", slot)}
                         className={cn(
@@ -533,12 +532,12 @@ export function BookingClient({ initialData }: BookingClientProps) {
                             ? "border-primary bg-primary/5 text-primary"
                             : "glass border-border hover:border-primary/30 hover:bg-card"
                         )}
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.2 }}
+                        
+                        
+                        
                       >
                         {slot}
-                      </motion.button>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -566,7 +565,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                   ) : (
                   <div className="space-y-3">
                     {availablePujaris.map((p, index) => (
-                      <motion.button
+                      <button
                         key={p.id}
                         onClick={() => handleChange("pujariId", p.id)}
                         className={cn(
@@ -575,9 +574,9 @@ export function BookingClient({ initialData }: BookingClientProps) {
                             ? "border-primary bg-primary/5 shadow-sm"
                             : "glass border-border hover:border-primary/30 hover:bg-card"
                         )}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.05, duration: 0.4 }}
+                        
+                        
+                        
                       >
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -601,7 +600,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                             <CheckCircle className="size-5 text-primary ml-4" />
                           )}
                         </div>
-                      </motion.button>
+                      </button>
                     ))}
                   </div>
                   )}
@@ -613,7 +612,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                 <h3 className="font-heading text-lg font-semibold mb-4">Add-ons</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {ADDON_OPTIONS.map((addon) => (
-                    <motion.label
+                    <label
                       key={addon.id}
                       className={cn(
                         "relative p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200",
@@ -621,9 +620,9 @@ export function BookingClient({ initialData }: BookingClientProps) {
                           ? "border-primary bg-primary/5 shadow-sm"
                           : "glass border-border hover:border-primary/30 hover:bg-card"
                       )}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3 }}
+                      
+                      
+                      
                     >
                       <input
                         type="checkbox"
@@ -646,15 +645,15 @@ export function BookingClient({ initialData }: BookingClientProps) {
                           </div>
                         </div>
                       </div>
-                    </motion.label>
+                    </label>
                   ))}
                 </div>
 
                 {formData.selectedAddons.length > 0 && (
-                  <motion.div
-                    className="mt-4 p-4 glass-strong rounded-2xl border border-primary/30"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
+                  <div
+                    className="mt-4 p-4 glass-strong rounded-2xl border border-primary/30 animate-in fade-in duration-300"
+                    
+                    
                   >
                     <h4 className="font-heading font-semibold mb-2">Selected Add-ons ({formData.selectedAddons.length})</h4>
                     <div className="space-y-2 mb-3">
@@ -669,7 +668,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                       <span>Add-on Total</span>
                       <span className="text-primary">₹{addonTotal.toLocaleString("en-IN")}</span>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
               </div>
             </div>
@@ -930,7 +929,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
               </Card>
             </div>
           )}
-        </motion.div>
+        </div>
 
         {/* Navigation */}
         <div className="flex items-center justify-between gap-3 pt-6 border-t border-border">

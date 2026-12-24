@@ -3,7 +3,6 @@
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -112,7 +111,7 @@ export function ServicesClient() {
   return (
     <section id="services" className="relative py-12 lg:py-16 px-4 sm:px-6 lg:px-8">
       <div className="relative z-10 max-w-7xl mx-auto">
-        <motion.div className="mb-10" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+        <div className="mb-10 animate-in fade-in duration-300"   >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8">
             <div>
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/20 mb-4 text-sm font-medium text-primary">
@@ -149,9 +148,9 @@ export function ServicesClient() {
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
             From daily prayers to life&apos;s biggest milestones &mdash; find the perfect Pujari for every occasion with transparent pricing and verified experts.
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div className="flex flex-wrap gap-2 mb-8" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5 }}>
+        <div className="flex flex-wrap gap-2 mb-8 animate-in fade-in duration-300"   >
           {categories.map((cat) => (
             <button
               key={cat.id}
@@ -165,7 +164,7 @@ export function ServicesClient() {
               {cat.label}
             </button>
           ))}
-        </motion.div>
+        </div>
 
         {/* Mobile filters */}
         {showFilters && (
@@ -213,11 +212,11 @@ export function ServicesClient() {
                 <Button variant="outline" className="mt-4" onClick={clearFilters}>Clear filters</Button>
               </div>
             ) : (
-              <motion.div className={cn(viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6" : "space-y-4")} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.5 }}>
+              <div className={cn(viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6" : "space-y-4")}   >
                 {visible.map((service, index) => (
                   <ServiceCard key={service.slug} service={service} index={index} viewMode={viewMode} />
                 ))}
-              </motion.div>
+              </div>
             )}
 
             {visibleCount < filteredServices.length && (
@@ -266,7 +265,7 @@ function FiltersPanel({ searchQuery, onSearchChange, selectedPriceRange, onSelec
 function ServiceCard({ service, index, viewMode }: { service: CatalogService; index: number; viewMode: "grid" | "list" }) {
   if (viewMode === "list") {
     return (
-      <motion.article className="glass group flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center sm:gap-4 p-4 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.03, duration: 0.35 }}>
+      <article className="glass group flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center sm:gap-4 p-4 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 animate-in fade-in duration-300"   >
         <div className="relative w-full min-[560px]:w-24 sm:w-28 aspect-[16/9] min-[560px]:aspect-auto min-[560px]:h-24 sm:h-28 rounded-xl overflow-hidden bg-muted shrink-0">
           <Image src={service.image} alt={service.name} fill sizes="112px" className="object-cover group-hover:scale-105 transition-transform duration-300" />
         </div>
@@ -287,12 +286,12 @@ function ServiceCard({ service, index, viewMode }: { service: CatalogService; in
           <Button size="sm" asChild className="flex-1 gap-1 min-[560px]:flex-none"><Link href={`/services/${service.slug}`}>View <ArrowRight className="size-3.5" /></Link></Button>
           <Button size="sm" variant="outline" asChild className="flex-1 min-[560px]:flex-none"><Link href={`/booking?service=${encodeURIComponent(service.name)}`}>Book Now</Link></Button>
         </div>
-      </motion.article>
+      </article>
     )
   }
 
   return (
-    <motion.article className="glass group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-1" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.03, duration: 0.35 }}>
+    <article className="glass group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-1 animate-in fade-in duration-300"   >
       <Card variant="glass" className="h-full border-border flex flex-col overflow-hidden p-0">
         <Link href={`/services/${service.slug}`} className="block relative aspect-[4/3] overflow-hidden bg-muted">
           <Image src={service.image} alt={service.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -320,6 +319,6 @@ function ServiceCard({ service, index, viewMode }: { service: CatalogService; in
           </div>
         </div>
       </Card>
-    </motion.article>
+    </article>
   )
 }

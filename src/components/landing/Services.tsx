@@ -33,7 +33,8 @@ const categories: { id: "all" | ServiceCategory; label: string; icon: React.Comp
 
 export function Services() {
   const [catalog, setCatalog] = React.useState<CatalogService[]>([])
-  React.useEffect(() => { let cancelled = false; fetch("/api/services", { cache: "no-store" }).then(async (r) => r.json()).then((d: { services?: Array<Record<string, unknown>> }) => { if (cancelled || !Array.isArray(d.services)) return; const editorial = new Map(SERVICES_CATALOG.map((x) => [x.slug, x])); setCatalog(d.services.map((row) => { const slug = String(row.slug || ""); const ed = editorial.get(slug); const base = toCatalog({ slug, name: String(row.name || slug), description: String(row.description || ""), durationMin: Number(row.durationMin || 90), basePrice: Number(row.basePrice || 0), category: String(row.category || ""), popular: Boolean(row.popular), imageUrl: String(row.imageUrl || "") }); return ed ? { ...ed, ...base, image: base.image || ed.image, gallery: base.gallery.length ? base.gallery : ed.gallery, description: base.description || ed.description } : base })) }).catch(() => null); return () => { cancelled = true } }, [])
+  const [loading, setLoading] = React.useState(true)
+  React.useEffect(() => { let cancelled = false; fetch("/api/services", { cache: "no-store" }).then(async (r) => r.json()).then((d: { services?: Array<Record<string, unknown>> }) => { if (cancelled) return; setLoading(false); if (!Array.isArray(d.services)) return; const editorial = new Map(SERVICES_CATALOG.map((x) => [x.slug, x])); setCatalog(d.services.map((row) => { const slug = String(row.slug || ""); const ed = editorial.get(slug); const base = toCatalog({ slug, name: String(row.name || slug), description: String(row.description || ""), durationMin: Number(row.durationMin || 90), basePrice: Number(row.basePrice || 0), category: String(row.category || ""), popular: Boolean(row.popular), imageUrl: String(row.imageUrl || "") }); return ed ? { ...ed, ...base, image: base.image || ed.image, gallery: base.gallery.length ? base.gallery : ed.gallery, description: base.description || ed.description } : base })) }).catch(() => { if (!cancelled) setLoading(false) }); return () => { cancelled = true } }, [])
   const [activeCategory, setActiveCategory] = React.useState<"all" | ServiceCategory>("all")
   const filtered = (activeCategory === "all" ? catalog : catalog.filter((s) => s.category === activeCategory)).slice(0, 8)
 
@@ -63,6 +64,16 @@ export function Services() {
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {loading && catalog.length === 0 && [0,1,2,3].map((i) => (
+            <div key={i} className="glass overflow-hidden rounded-2xl" aria-hidden="true">
+              <div className="aspect-[4/3] animate-pulse bg-muted" />
+              <div className="space-y-3 p-5">
+                <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
+                <div className="h-4 w-full animate-pulse rounded bg-muted" />
+                <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+              </div>
+            </div>
+          ))}
           {filtered.map((service, index) => (
             <motion.article key={service.slug} className="glass group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-1" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.03, duration: 0.35 }}>
               <Card variant="glass" className="h-full border-border flex flex-col overflow-hidden p-0">

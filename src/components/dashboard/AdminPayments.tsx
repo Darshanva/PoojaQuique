@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { CheckCircle, Download, RefreshCcw, Search } from "lucide-react"
 import { toast } from "@/lib/toast-store"
@@ -83,7 +82,7 @@ export function AdminPayments() {
   }
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+    <div     className="animate-in fade-in duration-300">
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <h3 className="font-heading text-xl font-bold">Payments</h3>
@@ -148,6 +147,6 @@ export function AdminPayments() {
         </div>
         {hasMore && <div className="pt-4 flex justify-center"><Button variant="outline" size="sm" onClick={() => { const n = limit + 50; setLimit(n); void reload(n) }}>Load more</Button></div>}
       </div>
-    </motion.div>
+    </div>
   )
 }

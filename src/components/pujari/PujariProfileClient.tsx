@@ -2,7 +2,6 @@
 import { useRouter } from "next/navigation"
 
 import * as React from "react"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -144,11 +143,11 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
         <div className="grid-pattern" />
 
         <div className="relative z-10 max-w-7xl mx-auto">
-          <motion.div
-            className="grid lg:grid-cols-3 gap-8 lg:gap-12 items-start"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+          <div
+            className="grid lg:grid-cols-3 gap-8 lg:gap-12 items-start animate-in fade-in duration-300"
+            
+            
+            
           >
             {/* Left: Profile Info */}
             <div className="lg:col-span-2 space-y-6">
@@ -272,7 +271,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                 </Card>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -379,12 +378,12 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
             <TabsContent value="services" className="mt-8 animate-in fade-in-0 zoom-in-95 duration-300">
               <div className="space-y-4">
                 {pujari.services.map((service: { name: string; price: number; duration: string; popular: boolean }, index: number) => (
-                  <motion.div
+                  <div
                     key={service.name}
-                    className="glass group flex items-center justify-between p-5 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05, duration: 0.4 }}
+                    className="glass group flex items-center justify-between p-5 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 animate-in fade-in duration-300"
+                    
+                    
+                    
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -406,7 +405,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                       <p className="font-heading text-xl font-bold text-primary">₹{service.price.toLocaleString("en-IN")}</p>
                       <p className="text-xs text-muted-foreground">Starting price</p>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </TabsContent>
@@ -437,12 +436,12 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                 {/* Reviews List */}
                 <div className="space-y-4">
                   {(showAllReviews ? pujari.reviewsList : pujari.reviewsList.slice(0, 3)).map((review: { id: number; name: string; date: string; rating: number; service: string; text: string; verified: boolean }, index: number) => (
-                    <motion.article
+                    <article
                       key={review.id}
-                      className="glass p-4 sm:p-6 rounded-2xl border border-border"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05, duration: 0.4 }}
+                      className="glass p-4 sm:p-6 rounded-2xl border border-border animate-in fade-in duration-300"
+                      
+                      
+                      
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-3">
@@ -469,7 +468,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                         </div>
                       </div>
                       <p className="text-muted-foreground leading-relaxed">&ldquo;{review.text}&rdquo;</p>
-                    </motion.article>
+                    </article>
                   ))}
                 </div>
 
@@ -486,12 +485,12 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
             <TabsContent value="certificates" className="mt-8 animate-in fade-in-0 zoom-in-95 duration-300">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {pujari.certificates.map((cert: { name: string; issuer: string; year: string }, index: number) => (
-                  <motion.article
+                  <article
                     key={cert.name}
-                    className="glass group p-4 sm:p-6 rounded-2xl border border-border hover:shadow-md hover:border-primary/20 transition-all duration-300"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05, duration: 0.4 }}
+                    className="glass group p-4 sm:p-6 rounded-2xl border border-border hover:shadow-md hover:border-primary/20 transition-all duration-300 animate-in fade-in duration-300"
+                    
+                    
+                    
                   >
                     <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                       <Award className="size-7 text-primary" />
@@ -505,7 +504,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                         Verified
                       </Badge>
                     </div>
-                  </motion.article>
+                  </article>
                 ))}
               </div>
             </TabsContent>
@@ -618,12 +617,12 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {pujari.availability.map((day: { date: string; slots: string[] }, index: number) => (
-                    <motion.article
+                    <article
                       key={day.date}
-                      className="glass p-5 rounded-2xl border border-border hover:border-primary/30 transition-all"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05, duration: 0.4 }}
+                      className="glass p-5 rounded-2xl border border-border hover:border-primary/30 transition-all animate-in fade-in duration-300"
+                      
+                      
+                      
                     >
                       <div className="flex items-center justify-between mb-4">
                         <div>
@@ -642,7 +641,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                           </Button>
                         ))}
                       </div>
-                    </motion.article>
+                    </article>
                   ))}
                 </div>
 
@@ -697,11 +696,11 @@ function TrustScoreBar({ label, value }: { label: string; value: number }) {
         <span className="font-semibold text-foreground">{value}%</span>
       </div>
       <div className="h-2 bg-muted rounded-full overflow-hidden">
-        <motion.div
-          className="h-full bg-primary rounded-full"
-          initial={{ width: 0 }}
-          animate={{ width: `${value}%` }}
-          transition={{ duration: 0.8, delay: 0.2 }}
+        <div
+          className="h-full bg-primary rounded-full animate-in fade-in duration-300"
+          
+          
+          
         />
       </div>
     </div>
@@ -739,11 +738,11 @@ function RatingBar({ star, percentage }: { star: number; percentage: number }) {
     <div className="flex items-center gap-3">
       <span className="text-sm text-muted-foreground w-8 text-right">{star}★</span>
       <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-        <motion.div
-          className="h-full bg-warning rounded-full"
-          initial={{ width: 0 }}
-          animate={{ width: `${percentage}%` }}
-          transition={{ duration: 0.8, delay: 0.1 }}
+        <div
+          className="h-full bg-warning rounded-full animate-in fade-in duration-300"
+          
+          
+          
         />
       </div>
       <span className="text-xs text-muted-foreground w-10">{percentage}%</span>
@@ -767,7 +766,7 @@ function CircularProgress({ value, size = 192, strokeWidth = 8 }: { value: numbe
         strokeWidth={strokeWidth}
         className="text-muted-foreground/20"
       />
-      <motion.circle
+      <circle
         cx={size / 2}
         cy={size / 2}
         r={radius}
@@ -776,11 +775,8 @@ function CircularProgress({ value, size = 192, strokeWidth = 8 }: { value: numbe
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeDasharray={circumference}
-        strokeDashoffset={circumference}
-        initial={{ strokeDashoffset: circumference }}
-        animate={{ strokeDashoffset: offset }}
-        transition={{ duration: 1.5, delay: 0.3, ease: "easeOut" }}
-        style={{ filter: "url(#glow)" }}
+        strokeDashoffset={offset}
+        style={{ filter: "url(#glow)", transition: "stroke-dashoffset 1s ease" }}
       />
       <defs>
         <linearGradient id="trust-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -835,10 +831,10 @@ function BookingModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="glass-strong rounded-3xl border border-border max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      <div
+        
+        
+        className="glass-strong rounded-3xl border border-border max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-in fade-in duration-300"
       >
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-border">
           <div>
@@ -914,7 +910,7 @@ function BookingModal({
             </div>
           )}
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

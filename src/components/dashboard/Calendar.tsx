@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { motion } from "framer-motion"
 import { Sun, CheckCircle, Clock } from "lucide-react"
 
 export function Calendar() {
@@ -41,7 +40,7 @@ export function Calendar() {
     const hasBooked = dayBookings.some(b => b.status === "booked")
 
     return (
-      <motion.div
+      <div
         key={date.toISOString()}
         className={cn(
           "relative flex items-center justify-center w-9 h-9 rounded-xl text-sm font-medium transition-colors",
@@ -54,7 +53,7 @@ export function Calendar() {
       >
         {date.getDate()}
         {hasCompleted && <CheckCircle className="absolute -top-1 -right-1 size-3 text-success" />}
-      </motion.div>
+      </div>
     )
   }
 

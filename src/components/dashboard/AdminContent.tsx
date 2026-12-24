@@ -3,7 +3,6 @@
 import * as React from "react"
 import { toast } from "@/lib/toast-store"
 import { cn } from "@/lib/utils"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Palette } from "lucide-react"
 
@@ -46,12 +45,12 @@ export function AdminContent() {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-    >
+    <div
+      
+      
+      
+      
+     className="animate-in fade-in duration-300">
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
         <div className="flex items-center justify-between mb-6">
           <h3 className="font-heading text-xl font-bold">Content Management</h3>
@@ -130,6 +129,6 @@ export function AdminContent() {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }
