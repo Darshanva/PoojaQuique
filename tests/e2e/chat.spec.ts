@@ -155,7 +155,7 @@ test.describe("chat flows (mocked APIs)", () => {
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, user: null }) })
     })
     await page.goto(`/dashboard/chat?with=${PUJARI.id}&name=${encodeURIComponent(PUJARI.name)}`)
-    await expect(page).toHaveURL(/\/auth\/login\?next=/)
+    await expect(page).toHaveURL(/\/auth\/login\?next=/, { timeout: 15_000 })
     expect(decodeURIComponent(page.url())).toContain(`/dashboard/chat?with=${PUJARI.id}`)
   })
 
@@ -191,7 +191,8 @@ test.describe("chat flows (mocked APIs)", () => {
     const msgBtn = page.getByRole("button", { name: /Message/i }).first()
     await expect(msgBtn).toBeVisible()
     await msgBtn.click()
-    await expect(page).toHaveURL(new RegExp(`/dashboard/chat\\?with=${PUJARI.id}`))
+    // 15s: cold dev server may be compiling the /dashboard/chat route on navigation
+    await expect(page).toHaveURL(new RegExp(`/dashboard/chat\\?with=${PUJARI.id}`), { timeout: 15_000 })
     await expect(page.getByRole("button", { name: new RegExp(`Video call with ${PUJARI.name}`) })).toBeVisible()
     await expect(page.locator("p.whitespace-pre-wrap", { hasText: "Namaste, how can I help?" })).toBeVisible()
     void posts
@@ -228,6 +229,6 @@ test.describe("chat flows (mocked APIs)", () => {
     const findBtn = page.getByRole("button", { name: /Find pujari/i }).first()
     await expect(findBtn).toBeVisible()
     await findBtn.click()
-    await expect(page).toHaveURL(/\/search/)
+    await expect(page).toHaveURL(/\/search/, { timeout: 15_000 })
   })
 })

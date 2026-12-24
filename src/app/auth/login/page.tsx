@@ -1,4 +1,3 @@
-import Image from "next/image"
 import { LoginClient } from "@/components/auth/LoginClient"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
@@ -13,14 +12,24 @@ export default function LoginPage() {
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
       <Header />
-      <main className="relative flex-1 overflow-hidden pt-16 lg:pt-18 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <Image src="https://images.unsplash.com/photo-1567591370504-80142b28f1c1?auto=format&fit=crop&w=2000&q=80" alt="" fill sizes="100vw" className="object-cover object-center opacity-50" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background/90" />
-        </div>
+      <main className="relative flex-1 overflow-hidden pt-16 lg:pt-18 flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8">
+        {/* Sunset canvas — same visual language as the dashboards */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#E8A173_0%,#F5AE7E_38%,#F7C7A6_72%,#F5D7BA_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 60% 45% at 72% 22%, rgba(249,175,124,0.75) 0%, rgba(249,175,124,0) 65%)",
+          }}
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#FFF8F0] to-transparent" />
         <div className="relative z-10 flex w-full justify-center">
-        <LoginClient />
-      </div>
+          <LoginClient />
+        </div>
       </main>
       <Suspense fallback={<div className="h-80" />}>
         <Footer />

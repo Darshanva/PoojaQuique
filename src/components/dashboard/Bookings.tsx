@@ -64,12 +64,12 @@ export function Bookings() {
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
-      <div className="flex items-center justify-between mb-4 gap-3">
-        <div>
+      <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h3 className="font-heading text-xl font-bold">My Bookings</h3>
           <p className="text-sm text-muted-foreground">{bookings.length} total bookings</p>
         </div>
-        <Button variant="outline" size="sm" className="w-full sm:w-auto justify-center" onClick={() => router.push("/search")}>Book another</Button>
+        <Button variant="outline" size="sm" className="w-full shrink-0 justify-center sm:w-auto" onClick={() => router.push("/search")}>Book another</Button>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-4">

@@ -12,7 +12,10 @@ test("search page loads", async ({ page }) => {
 
 test("service detail loads", async ({ page }) => {
   await page.goto("/services/ganesh-puja")
-  await expect(page.getByRole("heading", { name: /ganesh puja/i })).toBeVisible(undefined, { timeout: 15000 })
+  // 30s: dev server may still be compiling this route's client chunks when
+  // several projects hit it in parallel (cold start); the catalog fallback
+  // resolves the heading as soon as hydration completes.
+  await expect(page.getByRole("heading", { name: /ganesh puja/i })).toBeVisible({ timeout: 30_000 })
 })
 
 test("booking page loads", async ({ page }) => {

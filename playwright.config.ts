@@ -18,5 +18,10 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 120_000,
+    // Tests must never reach the production socket server: parallel workers
+    // share the same fake user ids, so a live room would broadcast one
+    // worker's messages into another worker's thread (flaky duplicates).
+    // Chat E2E covers the REST + polling fallback, which must work without realtime.
+    env: { ...process.env, NEXT_PUBLIC_SOCKET_URL: "http://127.0.0.1:9" },
   },
 })

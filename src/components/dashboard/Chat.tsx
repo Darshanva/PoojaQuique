@@ -471,8 +471,10 @@ export function Chat() {
                           {m.failed && mine && (
                             <button
                               type="button"
+                              // Event handler only — runs on click, never during render.
+                              // eslint-disable-next-line react-hooks/refs
                               onClick={() => void resend(m)}
-                              className="mt-1 block rounded bg-red-500/25 px-1.5 py-0.5 text-[11px] font-semibold text-red-100 underline underline-offset-2"
+                              className="mt-1 block rounded bg-danger/25 px-1.5 py-0.5 text-[11px] font-semibold text-[#FFE4DA] underline underline-offset-2"
                             >
                               Failed to send — tap to resend
                             </button>

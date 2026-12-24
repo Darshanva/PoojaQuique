@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover active:bg-primary-hover",
+          "btn-terracotta text-[#FFF8F0]",
         outline:
           "border-border bg-card text-foreground shadow-sm hover:bg-muted hover:border-border",
         secondary:

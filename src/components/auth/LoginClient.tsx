@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "@/components/auth/AuthProvider"
+import { AuthShell } from "@/components/auth/AuthShell"
 
 function dashboardPathForRole(role: string) {
   if (role === "pujari") return "/pujari-dashboard"
@@ -299,13 +300,13 @@ export function LoginClient() {
             />
             <span className="text-sm text-muted-foreground">Remember me</span>
           </label>
-          <Link href="/auth/login" className="text-sm text-primary hover:underline">
+          <Link href="/auth/forgot-password" className="text-sm text-primary hover:underline">
             Forgot Password?
           </Link>
         </div>
 
         {error && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
             <p>{error}</p>
             {needsVerification && (
               <button type="button" onClick={() => void resendVerification()} className="mt-1 font-semibold underline">Resend verification email</button>
@@ -336,24 +337,9 @@ export function LoginClient() {
   )
 
   return (
-    <div className="w-full max-w-md">
-      {/* Brand Header */}
-      <div
-        className="text-center mb-8 animate-in fade-in duration-300"
-        
-        
-      >
-        <Link href="/" className="inline-flex items-center gap-2 mb-6">
-          <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
-            <span className="font-heading text-2xl font-bold text-white">PQ</span>
-          </div>
-        </Link>
-        <h1 className="font-heading text-3xl font-bold mb-2">Welcome Back</h1>
-        <p className="text-muted-foreground">Sign in to book ceremonies, track bookings, and more</p>
-      </div>
-
+    <AuthShell title="Welcome Back" subtitle="Sign in to book ceremonies, track bookings, and more">
       {/* Auth Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mb-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="glass w-full justify-center gap-1 p-1 rounded-xl border border-border">
           <TabsTrigger value="phone" className="px-4 py-2.5 text-sm flex items-center gap-2">
             <Smartphone className="size-4" />
@@ -407,40 +393,12 @@ export function LoginClient() {
       </div>
 
       {/* Sign Up Link */}
-      <p
-        className="mt-6 text-center text-sm text-muted-foreground animate-in fade-in duration-300"
-        
-        
-        
-      >
+      <p className="mt-6 text-center text-sm text-muted-foreground animate-in fade-in duration-300">
         Don&apos;t have an account?{" "}
         <Link href="/auth/signup" className="text-primary font-medium hover:underline">
           Sign up
         </Link>
       </p>
-
-      {/* Trust Indicators */}
-      <div
-        className="mt-8 pt-6 border-t border-border animate-in fade-in duration-300"
-        
-        
-        
-      >
-        <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <Shield className="size-3.5" />
-            <span>Secure & Private</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="size-3.5" />
-            <span>Verified Pujaris</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Shield className="size-3.5" />
-            <span>Instant Booking</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }

@@ -18,6 +18,7 @@ import {
 import Link from "next/link"
 
 import { useAuth, type UserRole } from "@/components/auth/AuthProvider"
+import { AuthShell } from "@/components/auth/AuthShell"
 
 function dashboardPathForRole(role: string) {
   if (role === "pujari") return "/pujari-dashboard"
@@ -459,23 +460,8 @@ export function SignupClient() {
   )
 
   return (
-    <div className="w-full max-w-md">
-      {/* Brand Header */}
-      <div
-        className="text-center mb-8 animate-in fade-in duration-300"
-        
-        
-      >
-        <Link href="/" className="inline-flex items-center gap-2 mb-6">
-          <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
-            <span className="font-heading text-2xl font-bold text-white">PQ</span>
-          </div>
-        </Link>
-        <h1 className="font-heading text-3xl font-bold mb-2">Create Your Account</h1>
-        <p className="text-muted-foreground">Join 100,000+ families booking ceremonies with PujaQuick</p>
-      </div>
-
-      {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 font-medium">{error}</div>}
+    <AuthShell title="Create Your Account" subtitle="Join 100,000+ families booking ceremonies with PujaQuick">
+      {error && <div className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-danger">{error}</div>}
 
       {/* Auth Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mb-6">
@@ -854,40 +840,12 @@ export function SignupClient() {
       </div>
 
       {/* Sign In Link */}
-      <p
-        className="mt-6 text-center text-sm text-muted-foreground animate-in fade-in duration-300"
-        
-        
-        
-      >
+      <p className="mt-6 text-center text-sm text-muted-foreground animate-in fade-in duration-300">
         Already have an account?{" "}
         <Link href="/auth/login" className="text-primary font-medium hover:underline">
           Sign in
         </Link>
       </p>
-
-      {/* Trust Indicators */}
-      <div
-        className="mt-8 pt-6 border-t border-border animate-in fade-in duration-300"
-        
-        
-        
-      >
-        <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <Shield className="size-3.5" />
-            <span>Secure & Private</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="size-3.5" />
-            <span>Verified Pujaris</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Shield className="size-3.5" />
-            <span>Instant Booking</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }

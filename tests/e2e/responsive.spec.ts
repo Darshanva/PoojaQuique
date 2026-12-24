@@ -119,7 +119,16 @@ test("mobile menu opens, shows city + sign in, and closes", async ({ page }, tes
   test.skip(testInfo.project.name === "desktop", "mobile/tablet only")
   await page.goto("/", { waitUntil: "domcontentloaded" })
   await page.waitForTimeout(600)
-  await page.getByRole("button", { name: /open menu/i }).click()
+  const menuBtn = page.getByRole("button", { name: /open menu/i })
+  await menuBtn.waitFor()
+  // Click may land before React hydration attaches handlers (cold dev server);
+  // retry until the menu panel itself is visible. (The button renames to
+  // "Close menu" when open, so assert on the panel, not the button.)
+  await expect(async () => {
+    const open = await page.locator("#mobile-nav-menu").isVisible().catch(() => false)
+    if (!open) await page.getByRole("button", { name: /open menu/i }).click()
+    await expect(page.locator("#mobile-nav-menu")).toBeVisible({ timeout: 1500 })
+  }).toPass({ timeout: 15_000 })
   await expect(page.locator("#mobile-nav-menu select")).toBeVisible()
   await expect(page.getByRole("link", { name: /services/i }).first()).toBeVisible()
   await page.getByRole("button", { name: /close menu/i }).click()

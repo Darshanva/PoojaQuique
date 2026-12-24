@@ -4,10 +4,8 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Sparkles, Heart, Home, Moon, Clock, IndianRupee, Star, ArrowRight } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { SERVICES_CATALOG, type CatalogService, type ServiceCategory } from "@/lib/services-catalog"
+import { Clock, IndianRupee, Star, ArrowRight } from "lucide-react"
+import { SERVICES_CATALOG, type CatalogService } from "@/lib/services-catalog"
 
 function toCatalog(d: { slug: string; name: string; description?: string; durationMin?: number; basePrice?: number; category?: string; popular?: boolean; imageUrl?: string }): CatalogService {
   return {
@@ -21,93 +19,108 @@ function toCatalog(d: { slug: string; name: string; description?: string; durati
   }
 }
 
-
-const categories: { id: "all" | ServiceCategory; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "all", label: "All", icon: Sparkles },
-  { id: "popular", label: "Popular", icon: Sparkles },
-  { id: "ceremonies", label: "Life Ceremonies", icon: Heart },
-  { id: "home", label: "Home & Property", icon: Home },
-  { id: "planetary", label: "Planetary Peace", icon: Moon },
-]
-
 export function Services() {
   const [catalog, setCatalog] = React.useState<CatalogService[]>([])
   const [loading, setLoading] = React.useState(true)
   React.useEffect(() => { let cancelled = false; fetch("/api/services", { cache: "no-store" }).then(async (r) => r.json()).then((d: { services?: Array<Record<string, unknown>> }) => { if (cancelled) return; setLoading(false); if (!Array.isArray(d.services)) return; const editorial = new Map(SERVICES_CATALOG.map((x) => [x.slug, x])); setCatalog(d.services.map((row) => { const slug = String(row.slug || ""); const ed = editorial.get(slug); const base = toCatalog({ slug, name: String(row.name || slug), description: String(row.description || ""), durationMin: Number(row.durationMin || 90), basePrice: Number(row.basePrice || 0), category: String(row.category || ""), popular: Boolean(row.popular), imageUrl: String(row.imageUrl || "") }); return ed ? { ...ed, ...base, image: base.image || ed.image, gallery: base.gallery.length ? base.gallery : ed.gallery, description: base.description || ed.description } : base })) }).catch(() => { if (!cancelled) setLoading(false) }); return () => { cancelled = true } }, [])
-  const [activeCategory, setActiveCategory] = React.useState<"all" | ServiceCategory>("all")
-  const filtered = (activeCategory === "all" ? catalog : catalog.filter((s) => s.category === activeCategory)).slice(0, 8)
+
+  // Popular ceremonies first — matches the approved "Popular Pooja Services" row
+  const filtered = [...catalog].sort((a, b) => Number(b.popular) - Number(a.popular)).slice(0, 8)
 
   return (
-    <section id="services" className="relative py-14 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">
+    <section id="services" className="relative py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8">
       <div className="relative z-10 max-w-7xl mx-auto">
-        <div className="text-center mb-16 animate-in fade-in duration-300"    >
-          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/20 mb-6 text-sm font-medium text-primary">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            Our Spiritual Services
-          </span>
-          <h2 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-4">
-            <span className="text-foreground">Explore</span> <span className="text-primary">Ceremonies</span>
+        {/* Reference heading row: title left, view-all link right */}
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 animate-in fade-in duration-300">
+          <h2 className="font-heading text-[26px] font-bold leading-tight tracking-tight text-[#292524] sm:text-[32px]">
+            Popular Pooja Services
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            From daily prayers to life&apos;s biggest milestones &mdash; find the perfect Pujari for every occasion with transparent pricing and verified experts.
-          </p>
+          <Link
+            href="/services"
+            className="group inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-[#303D25] transition-colors hover:text-[#9C4C30]"
+          >
+            View All Services
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </Link>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2 mb-12 animate-in fade-in duration-300"    >
-          {categories.map((cat) => (
-            <button key={cat.id} onClick={() => setActiveCategory(cat.id)} className={cn("flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border", activeCategory === cat.id ? "bg-primary/10 text-foreground border-primary/30 shadow-sm" : "glass text-muted-foreground hover:text-foreground hover:bg-card border-border")}>
-              <cat.icon className={cn("size-4", activeCategory === cat.id && "text-primary")} />
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {loading && catalog.length === 0 && [0,1,2,3].map((i) => (
-            <div key={i} className="glass overflow-hidden rounded-2xl" aria-hidden="true">
-              <div className="aspect-[4/3] animate-pulse bg-muted" />
-              <div className="space-y-3 p-5">
-                <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
-                <div className="h-4 w-full animate-pulse rounded bg-muted" />
-                <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {loading && catalog.length === 0 && [0, 1, 2, 3].map((i) => (
+            <div key={i} className="overflow-hidden rounded-2xl border border-[#EBD6C4] bg-white/70" aria-hidden="true">
+              <div className="aspect-[4/3] animate-pulse bg-[#F5D7BA]/60" />
+              <div className="space-y-3 p-4">
+                <div className="h-5 w-2/3 animate-pulse rounded bg-[#F5D7BA]/70" />
+                <div className="h-4 w-1/2 animate-pulse rounded bg-[#F5D7BA]/50" />
               </div>
             </div>
           ))}
-          {filtered.map((service, index) => (
-            <article key={service.slug} className="glass group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-1 animate-in fade-in duration-300"    >
-              <Card variant="glass" className="h-full border-border flex flex-col overflow-hidden p-0">
-                <Link href={`/services/${service.slug}`} className="block relative aspect-[4/3] overflow-hidden bg-muted">
-                  <Image src={service.image} alt={service.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/0 to-black/0" />
-                  <div className="absolute top-3 left-3 right-3 flex justify-between gap-2">
-                    {service.popular ? <span className="px-3 py-1 text-xs font-bold bg-warning text-white rounded-full shadow">Popular</span> : <span />}
-                    <span className="px-2 py-1 text-xs font-medium text-white/95 bg-black/35 backdrop-blur rounded-full">{service.categoryLabel}</span>
-                  </div>
-                  <div className="absolute bottom-3 left-3 flex items-center gap-1 text-white text-xs font-medium">
-                    <Star className="size-3.5 fill-warning text-warning" />
-                    <span>{service.rating}</span>
-                  </div>
-                </Link>
-                <div className="p-5 flex flex-col flex-1">
-                  <h3 className="font-heading text-lg font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">{service.name}</h3>
-                  <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{service.description}</p>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="flex items-center gap-1 text-sm text-muted-foreground"><Clock className="size-4" />{service.duration}</span>
-                    <span className="font-heading text-lg font-bold text-primary flex items-center"><IndianRupee className="size-4" />{service.price.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="flex gap-2 mt-auto">
-                    <Button size="sm" variant="outline" className="flex-1" asChild><Link href={`/services/${service.slug}`}>Details</Link></Button>
-                    <Button size="sm" className="flex-1" asChild><Link href={`/booking?service=${encodeURIComponent(service.name)}`}>Book</Link></Button>
-                  </div>
+          {filtered.map((service) => (
+            <article key={service.slug} className="group flex flex-col animate-in fade-in duration-300">
+              <Link
+                href={`/services/${service.slug}`}
+                className="block relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#EBD6C4] bg-[#F5D7BA]/40 shadow-[0_20px_40px_-28px_rgba(41,37,36,0.6)] transition-shadow hover:shadow-[0_26px_48px_-26px_rgba(41,37,36,0.6)]"
+              >
+                <Image
+                  src={service.image}
+                  alt={service.name}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#25351F]/40 via-transparent to-transparent" />
+                {service.popular ? (
+                  <span className="absolute left-3 top-3 rounded-full bg-[#C97858] px-2.5 py-1 text-[10.5px] font-bold text-[#FFF8F0] shadow-sm">
+                    Popular
+                  </span>
+                ) : null}
+                <span className="absolute right-3 top-3 rounded-full bg-[#FFF8F0]/92 px-2.5 py-1 text-[10.5px] font-semibold text-[#303D25] shadow-sm">
+                  {service.categoryLabel}
+                </span>
+                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#FFF8F0]/92 px-2.5 py-1 text-[11px] font-bold text-[#292524] shadow-sm">
+                  <Star className="size-3 fill-[#D4A853] text-[#D4A853]" />
+                  {service.rating > 0 ? service.rating.toFixed(1) : "New"}
+                </span>
+              </Link>
+
+              <div className="mt-3.5 flex flex-1 flex-col text-center">
+                <h3 className="font-heading text-[16.5px] font-bold leading-snug text-[#292524] transition-colors group-hover:text-[#9C4C30]">
+                  {service.name}
+                </h3>
+                <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12.5px] text-[#74665C]">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="size-3.5 text-[#C97858]" />
+                    {service.duration}
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 font-bold text-[#303D25]">
+                    <IndianRupee className="size-3.5" />
+                    {service.price.toLocaleString("en-IN")}
+                  </span>
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-9 flex-1 rounded-full border-[#EBD6C4] bg-white/85 text-[12.5px] font-semibold text-[#303D25] hover:bg-white hover:text-[#25351F]"
+                    asChild
+                  >
+                    <Link href={`/services/${service.slug}`}>View Details</Link>
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="btn-terracotta h-9 flex-1 rounded-full text-[12.5px]"
+                    asChild
+                  >
+                    <Link href={`/booking?service=${encodeURIComponent(service.name)}`}>Book Now</Link>
+                  </Button>
                 </div>
-              </Card>
+              </div>
             </article>
           ))}
         </div>
 
-        <div className="text-center mt-12 animate-in fade-in duration-300"    >
-          <Button size="lg" variant="glass" className="gap-2" asChild>
-            <Link href="/services">View All Services <ArrowRight className="size-4" /></Link>
+        <div className="mt-10 text-center animate-in fade-in duration-300">
+          <Button size="lg" variant="outline" className="gap-2 rounded-full border-[#EBD6C4] bg-white/85 px-7 font-semibold text-[#303D25] hover:bg-white" asChild>
+            <Link href="/services">Explore All Ceremonies <ArrowRight className="size-4" /></Link>
           </Button>
         </div>
       </div>
