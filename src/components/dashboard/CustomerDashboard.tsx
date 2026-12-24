@@ -6,7 +6,7 @@ import { useAuth } from "@/components/auth/AuthProvider"
 import { useBookingsStore } from "@/lib/bookings-store"
 import { useWalletStore } from "@/lib/wallet-store"
 import { useWishlistStore } from "@/lib/wishlist-store"
-import { MessageSquare } from "lucide-react"
+import { MessageSquare, CalendarDays, Wallet, Star, Heart } from "lucide-react"
 
 function statusPill(status: string) {
   const map: Record<string, string> = {
@@ -142,7 +142,7 @@ export function CustomerDashboard() {
               <p className="text-xs font-semibold text-muted-foreground">Upcoming bookings</p>
               <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">{String(upcoming.length).padStart(2, "0")}</p>
             </div>
-            <span className="w-9 h-9 rounded-lg bg-primary/10 text-primary grid place-items-center">📅</span>
+            <span className="w-9 h-9 rounded-lg bg-primary/10 text-primary grid place-items-center"><CalendarDays className="size-4" /></span>
           </div>
           <div className="flex items-center gap-2 mt-3">
             {upcoming[0] ? (<>
@@ -159,7 +159,7 @@ export function CustomerDashboard() {
               <p className="text-xs font-semibold text-muted-foreground">Wallet balance</p>
               <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">₹{walletBalance.toLocaleString("en-IN")}</p>
             </div>
-            <span className="w-9 h-9 rounded-lg bg-secondary/10 text-secondary grid place-items-center">💳</span>
+            <span className="w-9 h-9 rounded-lg bg-champagne/20 text-[#8F6520] grid place-items-center"><Wallet className="size-4" /></span>
           </div>
           <div className="flex items-center gap-1.5 mt-3">
             <span className="text-[11px] font-semibold text-success">₹{walletTx.filter((t) => t.type === "credit" && t.date >= weekAgo).reduce((s, t) => s + Number(t.amount || 0), 0).toLocaleString("en-IN")}</span>
@@ -172,7 +172,7 @@ export function CustomerDashboard() {
               <p className="text-xs font-semibold text-muted-foreground">Loyalty points</p>
               <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">{(myBookings.filter((b) => b.status === "completed").length * 100).toLocaleString("en-IN")}</p>
             </div>
-            <span className="w-9 h-9 rounded-lg bg-premium/10 text-premium grid place-items-center">⭐</span>
+            <span className="w-9 h-9 rounded-lg bg-premium/10 text-premium grid place-items-center"><Star className="size-4" /></span>
           </div>
           <div className="mt-3">
             <div className="h-1.5 bg-muted rounded-full overflow-hidden">
@@ -187,7 +187,7 @@ export function CustomerDashboard() {
               <p className="text-xs font-semibold text-muted-foreground">Wishlist</p>
               <p className="text-[22px] sm:text-[28px] font-extrabold tracking-tight mt-1.5">{String(wishlistCount).padStart(2, "0")}</p>
             </div>
-            <span className="w-9 h-9 rounded-lg bg-warning/10 text-warning grid place-items-center">♥</span>
+            <span className="w-9 h-9 rounded-lg bg-warning/10 text-warning grid place-items-center"><Heart className="size-4" /></span>
           </div>
           <div className="flex items-center gap-2 mt-3">
             <span className="text-[11px] text-muted-foreground">{wishlistCount} saved service{wishlistCount === 1 ? "" : "s"}</span>

@@ -34,7 +34,7 @@ export function AdminSidebar() {
       portalLabel="Admin console"
       items={items}
       footer={
-        <div className="rounded-xl bg-primary p-4 text-white">
+        <div className="rounded-xl border border-white/15 bg-white/10 p-4 text-sidebar-accent-foreground">
           <p className="text-[13px] font-semibold">Enterprise controls</p>
           <p className="text-[11px] text-white/70 mt-0.5">All systems monitored</p>
         </div>

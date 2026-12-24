@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 
 import * as React from "react"
 import Link from "next/link"
@@ -38,7 +39,12 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-background">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background p-4 sm:p-6">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <Image src="https://images.unsplash.com/photo-1567591370504-80142b28f1c1?auto=format&fit=crop&w=2000&q=80" alt="" fill sizes="100vw" className="object-cover object-center opacity-50" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background/90" />
+        </div>
+      <div className="relative z-10 flex w-full justify-center">
       <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-4 shadow-soft">
         <div className="text-center">
           <Link href="/" className="inline-flex items-center gap-2 mb-4">
@@ -58,6 +64,7 @@ export default function ForgotPasswordPage() {
           Remembered it? <Link href="/auth/login" className="text-primary hover:underline font-medium">Sign in</Link>
         </p>
       </form>
+    </div>
     </main>
   )
 }

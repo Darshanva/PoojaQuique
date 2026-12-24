@@ -27,14 +27,13 @@ export function setMyAvailability(online: boolean): void {
   emitRealtime("availability:update", { isOnline: online, acceptingBookings: online, at: Date.now() })
 }
 
-export async function refreshMyAvailability(): Promise<boolean> {
+export async function refreshMyAvailability(userId?: string): Promise<boolean> {
   try {
     const res = await fetch("/api/pujari/availability", { credentials: "include", cache: "no-store" })
     const data = (await res.json()) as { success?: boolean; availability?: Array<{ isOnline?: boolean; acceptingBookings?: boolean; userId?: string }> }
     if (data.success && Array.isArray(data.availability)) {
-      // Server returns all; client-side component will use /api/auth/me context in future.
-      // Keep first matching record as fallback.
-      const me = data.availability[0]
+      // Server returns all pujaris; pick the caller's own row when id is known
+      const me = (userId ? data.availability.find((a) => a.userId === userId) : undefined) ?? data.availability[0]
       cachedOnline = Boolean(me?.isOnline)
       cacheAt = Date.now()
       return cachedOnline

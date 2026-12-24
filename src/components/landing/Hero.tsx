@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -50,9 +51,17 @@ export function Hero() {
 
   return (
     <section className="relative min-h-dvh flex items-center justify-center overflow-hidden">
-      {/* Subtle brand wash */}
-      <div className="absolute top-1/4 left-1/4 aspect-square w-[min(600px,130vw)] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 aspect-square w-[min(500px,110vw)] rounded-full bg-secondary/5 blur-3xl pointer-events-none" />
+      {/* Sunset temple atmosphere */}
+      <Image
+        src="https://images.unsplash.com/photo-1567591370504-80142b28f1c1?auto=format&fit=crop&w=2400&q=80"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center opacity-45"
+      />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-background/45 via-background/30 to-background" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-background/55 via-transparent to-transparent" />
 
       <div className="relative z-10 w-full min-w-0 max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div
@@ -78,14 +87,14 @@ export function Hero() {
           </div>
 
           {/* Main Headline */}
-          <h1 className="font-heading text-4xl min-[420px]:text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6">
+          <h1 className="font-heading text-4xl min-[420px]:text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6 [text-shadow:0_1px_18px_rgba(255,248,240,0.85)]">
             <span className="text-foreground">Your Personal</span>{" "}
             <span className="text-primary">Spiritual Gateway</span>
           </h1>
 
           {/* Subheadline */}
           <p
-            className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-10 leading-relaxed animate-in fade-in duration-300"
+            className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-10 leading-relaxed animate-in fade-in duration-300 [text-shadow:0_1px_10px_rgba(255,248,240,0.9)]"
             
             
             

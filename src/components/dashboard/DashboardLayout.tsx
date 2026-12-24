@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useNotificationsStore } from "@/lib/notifications-store"
@@ -41,10 +42,21 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
   }
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="relative min-h-dvh bg-background text-foreground">
+      {/* Warm temple atmosphere (restrained for data-heavy pages) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <Image
+          src="https://images.unsplash.com/photo-1567591370504-80142b28f1c1?auto=format&fit=crop&w=2000&q=80"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover object-center opacity-40"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/45 via-background/75 to-background" />
+      </div>
       {sidebar}
 
-      <div className={cn(sidebar && "lg:pl-64")}>
+      <div className={cn(sidebar && "lg:pl-64", "relative z-10")}>
         <nav
           className={cn(
             "sticky top-0 z-30 bg-card border-b border-border",

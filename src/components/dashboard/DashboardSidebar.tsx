@@ -63,12 +63,12 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
   const sidebarContent = (
     <>
       <div className="px-5 pt-6 pb-5 flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center">
-          <span className="font-heading text-xl font-bold text-white">PQ</span>
+        <div className="w-9 h-9 rounded-xl bg-sidebar-primary flex items-center justify-center shadow-sm">
+          <span className="font-heading text-xl font-bold text-sidebar-primary-foreground">PQ</span>
         </div>
         <div>
-          <p className="text-[17px] font-extrabold tracking-tight leading-none text-foreground">PujaQuick</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">{portalLabel}</p>
+          <p className="font-heading text-[17px] font-bold tracking-tight leading-none text-sidebar-accent-foreground">PujaQuick</p>
+          <p className="text-[11px] text-sidebar-foreground/70 mt-0.5">{portalLabel}</p>
         </div>
       </div>
 
@@ -82,8 +82,8 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
               className={cn(
                 "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                 active
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-sm"
+                  : "text-sidebar-foreground/80 hover:bg-white/5 hover:text-sidebar-accent-foreground"
               )}
             >
               {item.icon}
@@ -92,7 +92,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
                 <span
                   className={cn(
                     "text-[10px] font-bold px-2 py-0.5 rounded-full",
-                    active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                    active ? "bg-champagne text-[#25351F]" : "bg-white/10 text-sidebar-foreground"
                   )}
                 >
                   {item.badge}
@@ -110,14 +110,14 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
             logout()
             router.push("/")
           }}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-white/5 hover:text-sidebar-accent-foreground"
         >
           <LogOut className="size-4" />
           <span>Sign out</span>
         </button>
       </div>
 
-      {footer ? <div className="p-3 border-t border-border">{footer}</div> : null}
+      {footer ? <div className="border-t border-sidebar-border p-3">{footer}</div> : null}
     </>
   )
 
@@ -131,13 +131,13 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <aside className="absolute inset-y-0 left-0 w-[min(85vw,18rem)] max-w-[85vw] bg-surface border-r border-border flex flex-col pb-safe" role="dialog" aria-modal="true" aria-label="Dashboard menu">
+          <aside className="absolute inset-y-0 left-0 w-[min(85vw,18rem)] max-w-[85vw] flex flex-col border-r border-sidebar-border bg-sidebar pb-safe text-sidebar-foreground" role="dialog" aria-modal="true" aria-label="Dashboard menu">
             <div className="flex items-center justify-between px-4 pt-4 pb-2">
-              <p className="text-sm font-semibold text-foreground">Menu</p>
+              <p className="text-sm font-semibold text-sidebar-accent-foreground">Menu</p>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg hover:bg-muted text-muted-foreground"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-sidebar-foreground hover:bg-white/10"
                 aria-label="Close menu"
               >
                 <X className="size-5" />
@@ -149,22 +149,22 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
       ) : null}
 
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 flex-col bg-surface border-r border-border">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
         {sidebarContent}
       </aside>
 
       {/* Mobile trigger */}
-      <div className="lg:hidden sticky top-0 z-40 bg-surface border-b border-border px-4 py-3 flex items-center justify-between">
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-sidebar-border bg-sidebar px-4 py-3 text-sidebar-foreground lg:hidden">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center">
-            <span className="font-heading text-xl font-bold text-white">PQ</span>
+          <div className="w-9 h-9 rounded-xl bg-sidebar-primary flex items-center justify-center shadow-sm">
+            <span className="font-heading text-xl font-bold text-sidebar-primary-foreground">PQ</span>
           </div>
-          <p className="text-[17px] font-extrabold tracking-tight leading-none text-foreground">PujaQuick</p>
+          <p className="font-heading text-[17px] font-bold tracking-tight leading-none text-sidebar-accent-foreground">PujaQuick</p>
         </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl border border-border bg-surface text-foreground"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-sidebar-border bg-sidebar-accent p-2 text-sidebar-accent-foreground"
           aria-label="Open menu"
           aria-expanded={open}
         >

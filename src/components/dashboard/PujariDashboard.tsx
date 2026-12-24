@@ -4,6 +4,8 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useBookingsStore, type Booking } from "@/lib/bookings-store"
+import { Switch } from "@/components/ui/switch"
+import { getMyAvailability, refreshMyAvailability, setMyAvailability } from "@/lib/availability"
 
 function initials(name: string) {
   return name
@@ -37,6 +39,33 @@ export function PujariDashboard() {
   const earningsThisMonth = myBookings
     .filter((b) => b.status === "accepted" || b.status === "completed")
     .reduce((s, b) => s + b.amount, 0)
+  const todayStr = new Date().toISOString().slice(0, 10)
+  const ceremoniesToday = myBookings.filter((b) => b.date === todayStr && b.status !== "cancelled").length
+  const completedThisMonth = myBookings.filter((b) => b.status === "completed" && b.date.startsWith(todayStr.slice(0, 7))).length
+
+  // Availability (server-backed; survives refresh)
+  const [availOnline, setAvailOnline] = React.useState(false)
+  React.useEffect(() => {
+    let alive = true
+    void refreshMyAvailability(user?.id).then((v) => { if (alive) setAvailOnline(v) })
+    const onLocal = () => setAvailOnline(getMyAvailability())
+    window.addEventListener("pujaquick:availability", onLocal as EventListener)
+    return () => {
+      alive = false
+      window.removeEventListener("pujaquick:availability", onLocal as EventListener)
+    }
+  }, [user?.id])
+  const toggleAvailability = (next: boolean) => {
+    setMyAvailability(next)
+    setAvailOnline(next)
+    try {
+      if (typeof window !== "undefined" && "BroadcastChannel" in window) {
+        const bc = new BroadcastChannel("pujaquick-availability")
+        bc.postMessage({ type: "availability", online: next, at: Date.now() })
+        bc.close()
+      }
+    } catch { /* ignore */ }
+  }
 
   React.useEffect(() => {
     const close = () => {
@@ -89,7 +118,7 @@ export function PujariDashboard() {
         <div>
           <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Namaste, {displayName} 🙏</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
-            You have {pending.length} new booking requests and 2 ceremonies today.
+            You have {pending.length} new booking requests and {ceremoniesToday} {ceremoniesToday === 1 ? "ceremony" : "ceremonies"} today.
           </p>
         </div>
         <button
@@ -101,9 +130,24 @@ export function PujariDashboard() {
         </button>
       </div>
 
+      {/* Availability toggle (prominent, server-backed) */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4 shadow-soft">
+        <div className="flex items-center gap-3">
+          <span className={`size-3 shrink-0 rounded-full ${availOnline ? "animate-pulse bg-success" : "bg-muted-foreground/40"}`} aria-hidden="true" />
+          <div>
+            <p className="font-semibold text-foreground">{availOnline ? "You are available for bookings" : "You are currently unavailable"}</p>
+            <p className="text-xs text-muted-foreground">{availOnline ? "Customers can book you instantly right now." : "Turn on to receive booking requests."}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-foreground">Available for bookings</span>
+          <Switch checked={availOnline} onCheckedChange={(v) => toggleAvailability(Boolean(v))} aria-label="Toggle availability" />
+        </div>
+      </div>
+
       {/* KPIs */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-        <div className="card p-5">
+        <div className="glass rounded-2xl p-5 shadow-soft">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">This month&apos;s earnings</p>
@@ -111,9 +155,9 @@ export function PujariDashboard() {
             </div>
             <span className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 grid place-items-center">📈</span>
           </div>
-          <p className="text-[11px] text-emerald-600 font-semibold mt-3">+12.4% vs last month</p>
+          <p className="text-[11px] font-semibold text-emerald-600 mt-3">{completedThisMonth} completed this month</p>
         </div>
-        <div className="card p-5">
+        <div className="glass rounded-2xl p-5 shadow-soft">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Trust score</p>
@@ -125,7 +169,7 @@ export function PujariDashboard() {
             <div className="h-full w-[96%] bg-gradient-to-r from-primary to-secondary rounded-full" />
           </div>
         </div>
-        <div className="card p-5">
+        <div className="glass rounded-2xl p-5 shadow-soft">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Pending requests</p>
@@ -135,7 +179,7 @@ export function PujariDashboard() {
           </div>
           <p className="text-[11px] text-warning font-semibold mt-3">Respond quickly</p>
         </div>
-        <div className="card p-5">
+        <div className="glass rounded-2xl p-5 shadow-soft">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Average rating</p>
@@ -195,7 +239,7 @@ export function PujariDashboard() {
           </div>
         </div>
 
-        <div className="card p-5">
+        <div className="glass rounded-2xl p-5 shadow-soft">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-[15px] font-bold">Earnings</h2>
             <span className="pill bg-emerald-50 text-emerald-600">{myBookings.filter((b) => b.status === "completed").length} completed</span>
@@ -226,7 +270,7 @@ export function PujariDashboard() {
 
       {/* Calendar + Services */}
       <section className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-4">
-        <div className="card p-5">
+        <div className="glass rounded-2xl p-5 shadow-soft">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[15px] font-bold">Calendar</h2>
             <div className="flex items-center gap-1">

@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 
 import * as React from "react"
 import { Suspense } from "react"
@@ -35,7 +36,12 @@ function ResetPasswordInner() {
   }
 
   return (
-    <main className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-background">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background p-4 sm:p-6">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <Image src="https://images.unsplash.com/photo-1567591370504-80142b28f1c1?auto=format&fit=crop&w=2000&q=80" alt="" fill sizes="100vw" className="object-cover object-center opacity-50" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background/90" />
+        </div>
+      <div className="relative z-10 flex w-full justify-center">
       <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-4">
         <h1 className="font-heading text-2xl font-bold">Reset password</h1>
         <p className="text-sm text-muted-foreground">Enter a new password for your account.</p>
@@ -44,6 +50,7 @@ function ResetPasswordInner() {
         {!token && <p className="text-sm text-danger">Missing reset token.</p>}
         {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
       </form>
+    </div>
     </main>
   )
 }

@@ -4,9 +4,11 @@ import * as React from "react"
 import { onRealtime } from "@/lib/realtime"
 import { Wifi, WifiOff } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
+import { useAuth } from "@/components/auth/AuthProvider"
 import {
   AVAILABILITY_CHANNEL,
   getMyAvailability,
+  refreshMyAvailability,
   setMyAvailability,
   type AvailabilityStatus,
 } from "@/lib/availability"
@@ -32,16 +34,18 @@ const STATUS_COPY: Record<
 }
 
 export function Availability() {
+  const { user } = useAuth()
   const [status, setStatus] = React.useState<AvailabilityStatus>("offline")
   const [hydrated, setHydrated] = React.useState(false)
 
-  // Load persisted availability and subscribe to realtime updates.
+  // Load persisted availability from the server (survives refresh), then subscribe.
   React.useEffect(() => {
-    const read = () => {
-      setStatus(getMyAvailability() ? "online" : "offline")
+    const read = async () => {
+      const online = await refreshMyAvailability(user?.id)
+      setStatus(online ? "online" : "offline")
       setHydrated(true)
     }
-    read()
+    void read()
 
     let bc: BroadcastChannel | null = null
     try {
