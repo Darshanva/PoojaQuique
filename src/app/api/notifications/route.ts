@@ -4,13 +4,6 @@ import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
 
-function demoNotifications() {
-  const now = Date.now()
-  return [
-    { id: "n1", title: "Booking confirmed", body: "Your puja is scheduled. Tap to view details.", read: false, createdAt: new Date(now - 2 * 3600000).toISOString() },
-  ]
-}
-
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const userIdParam = searchParams.get("userId")

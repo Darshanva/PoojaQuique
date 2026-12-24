@@ -179,6 +179,7 @@ export function Bookings() {
                     <Button size="sm" variant="outline" onClick={() => handleRefund(selected)}>Request refund</Button>
                   )}
                   {selected.pujariUserId && <Button size="sm" variant="ghost" onClick={() => router.push(`/dashboard/chat?with=${encodeURIComponent(selected.pujariUserId!)}&name=${encodeURIComponent(selected.pujari)}`)}>Message pujari</Button>}
+                  <Button size="sm" variant="outline" onClick={() => window.open(`/api/bookings/invoice?id=${encodeURIComponent(selected.id)}`, "_blank", "noopener")}>Invoice</Button>
                 </div>
               )}
             </div>

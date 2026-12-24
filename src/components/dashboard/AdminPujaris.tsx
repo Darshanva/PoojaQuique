@@ -10,7 +10,7 @@ import { toast } from "@/lib/toast-store"
 export { AdminPujaris as Pujaris }
 
 type Status = "active" | "verified" | "suspended" | "pending"
-type Pujari = { id: string; name: string; email: string; phone: string; rating: number; trustScore: number; status: Status; totalBookings: number; totalEarnings: number; joinDate: string }
+type Pujari = { id: string; name: string; email: string; phone: string; rating: number; trustScore: number; status: Status; totalBookings: number; totalEarnings: number; joinDate: string; documents?: string[] }
 
 export function AdminPujaris() {
   const router = useRouter()
@@ -60,7 +60,7 @@ export function AdminPujaris() {
 
         {viewed && (
           <div className="mb-5 rounded-xl border border-line bg-canvas/60 p-4">
-            <div className="flex justify-between items-center mb-2"><h4 className="font-semibold">{viewed.name}</h4><button onClick={() => setViewId(null)} className="p-1 rounded hover:bg-muted"><X className="size-4" /></button></div>
+            <div className="flex justify-between items-center mb-2"><h4 className="font-semibold">{viewed.name}</h4><button type="button" aria-label="Close details" onClick={() => setViewId(null)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1 hover:bg-muted"><X className="size-4" /></button></div>
             <div className="grid sm:grid-cols-3 gap-3 text-sm">
               <p className="break-all"><span className="text-muted-foreground">Email: </span>{viewed.email}</p>
               <p className="break-all"><span className="text-muted-foreground">Phone: </span>{viewed.phone}</p>
@@ -68,6 +68,22 @@ export function AdminPujaris() {
               <p><span className="text-muted-foreground">Bookings: </span>{viewed.totalBookings}</p>
               <p><span className="text-muted-foreground">Earnings: </span>â‚¹{viewed.totalEarnings.toLocaleString("en-IN")}</p>
               <p><span className="text-muted-foreground">Joined: </span>{viewed.joinDate}</p>
+            </div>
+            <div className="mt-4 border-t border-line pt-3">
+              <p className="text-sm font-semibold">Submitted documents</p>
+              {viewed.documents && viewed.documents.length > 0 ? (
+                <ul className="mt-2 space-y-1.5">
+                  {viewed.documents.map((doc, i) => (
+                    <li key={i} className="min-w-0">
+                      <a href={doc} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-primary underline-offset-2 hover:underline">
+                        Document {i + 1}: {doc.split("/").pop()?.split("?")[0] || doc}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-sm text-muted-foreground">No documents submitted yet.</p>
+              )}
             </div>
           </div>
         )}

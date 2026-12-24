@@ -2,23 +2,27 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { Sun, CheckCircle, Clock } from "lucide-react"
+import { CheckCircle, ChevronLeft, ChevronRight } from "lucide-react"
+import { useBookingsStore } from "@/lib/bookings-store"
 
 export function Calendar() {
   const [selectedDate, setSelectedDate] = React.useState<Date | null>(new Date())
-  const [bookings] = React.useState<Array<{
-    id: string
-    date: string
-    ceremony: string
-    pujari: string
-    amount: number
-    status: "completed" | "booked" | "cancelled"
-  }>>([
-    { id: "1", date: "2026-12-15", ceremony: "Ganesh Puja", pujari: "Pandit Ravi Sharma", amount: 5200, status: "completed" },
-    { id: "2", date: "2026-12-20", ceremony: "Wedding Ceremony", pujari: "Priya Singh", amount: 15000, status: "booked" },
-    { id: "3", date: "2026-12-25", ceremony: "Lakshmi Puja", pujari: "Vikram Patel", amount: 3800, status: "booked" },
-    { id: "4", date: "2027-01-10", ceremony: "Mundan Ceremony", pujari: "Pandit Venkatesh", amount: 3100, status: "booked" },
-  ])
+  const storeBookings = useBookingsStore((s) => s.bookings)
+  // Real bookings only (hydrated from /api/bookings) — no placeholder data
+  const bookings = React.useMemo(
+    () =>
+      storeBookings
+        .filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b.date))
+        .map((b) => ({
+          id: b.id,
+          date: b.date,
+          ceremony: b.ceremony,
+          pujari: b.customerName || b.pujari,
+          amount: b.amount,
+          status: (b.status === "completed" ? "completed" : b.status === "cancelled" ? "cancelled" : "booked") as "completed" | "booked" | "cancelled",
+        })),
+    [storeBookings]
+  )
 
   const nextMonth = () => {
     setSelectedDate(new Date(selectedDate!.getFullYear(), selectedDate!.getMonth() + 1, 1))
@@ -43,7 +47,7 @@ export function Calendar() {
       <div
         key={date.toISOString()}
         className={cn(
-          "relative flex items-center justify-center w-9 h-9 rounded-xl text-sm font-medium transition-colors",
+          "relative flex items-center justify-center size-9 min-[480px]:size-11 rounded-xl text-sm font-medium transition-colors",
           hasCompleted
             ? "bg-success/10 text-success"
             : hasBooked
@@ -63,16 +67,20 @@ export function Calendar() {
         <h3 className="font-heading text-xl font-bold">Availability Calendar</h3>
         <div className="flex gap-2">
           <button
+            type="button"
+            aria-label="Previous month"
             onClick={prevMonth}
             className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors"
           >
-            <Clock className="size-4" />
+            <ChevronLeft className="size-4" />
           </button>
           <button
+            type="button"
+            aria-label="Next month"
             onClick={nextMonth}
             className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors"
           >
-            <Sun className="size-4" />
+            <ChevronRight className="size-4" />
           </button>
         </div>
       </div>

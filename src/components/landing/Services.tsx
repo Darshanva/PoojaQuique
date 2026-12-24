@@ -3,7 +3,6 @@
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Sparkles, Heart, Home, Moon, Clock, IndianRupee, Star, ArrowRight } from "lucide-react"
@@ -41,7 +40,7 @@ export function Services() {
   return (
     <section id="services" className="relative py-14 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8">
       <div className="relative z-10 max-w-7xl mx-auto">
-        <motion.div className="text-center mb-16" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.6 }}>
+        <div className="text-center mb-16 animate-in fade-in duration-300"    >
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/20 mb-6 text-sm font-medium text-primary">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             Our Spiritual Services
@@ -52,16 +51,16 @@ export function Services() {
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             From daily prayers to life&apos;s biggest milestones &mdash; find the perfect Pujari for every occasion with transparent pricing and verified experts.
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div className="flex flex-wrap justify-center gap-2 mb-12" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1, duration: 0.5 }}>
+        <div className="flex flex-wrap justify-center gap-2 mb-12 animate-in fade-in duration-300"    >
           {categories.map((cat) => (
             <button key={cat.id} onClick={() => setActiveCategory(cat.id)} className={cn("flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border", activeCategory === cat.id ? "bg-primary/10 text-foreground border-primary/30 shadow-sm" : "glass text-muted-foreground hover:text-foreground hover:bg-card border-border")}>
               <cat.icon className={cn("size-4", activeCategory === cat.id && "text-primary")} />
               {cat.label}
             </button>
           ))}
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {loading && catalog.length === 0 && [0,1,2,3].map((i) => (
@@ -75,7 +74,7 @@ export function Services() {
             </div>
           ))}
           {filtered.map((service, index) => (
-            <motion.article key={service.slug} className="glass group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-1" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.03, duration: 0.35 }}>
+            <article key={service.slug} className="glass group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-1 animate-in fade-in duration-300"    >
               <Card variant="glass" className="h-full border-border flex flex-col overflow-hidden p-0">
                 <Link href={`/services/${service.slug}`} className="block relative aspect-[4/3] overflow-hidden bg-muted">
                   <Image src={service.image} alt={service.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -102,15 +101,15 @@ export function Services() {
                   </div>
                 </div>
               </Card>
-            </motion.article>
+            </article>
           ))}
         </div>
 
-        <motion.div className="text-center mt-12" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.4, duration: 0.4 }}>
+        <div className="text-center mt-12 animate-in fade-in duration-300"    >
           <Button size="lg" variant="glass" className="gap-2" asChild>
             <Link href="/services">View All Services <ArrowRight className="size-4" /></Link>
           </Button>
-        </motion.div>
+        </div>
       </div>
     </section>
   )

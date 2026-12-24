@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { motion } from "framer-motion"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Search,
@@ -89,12 +88,12 @@ export function HowItWorks() {
       <div className="particles" />
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Section Header */}
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
+        <div
+          className="text-center mb-16 animate-in fade-in duration-300"
+          
+          
+          
+          
         >
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/20 mb-6 text-sm font-medium text-primary">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
@@ -108,20 +107,20 @@ export function HowItWorks() {
             From booking to blessings in just a few taps. Our streamlined process ensures
             you get the right Pujari at the right time, every time.
           </p>
-        </motion.div>
+        </div>
 
         {/* Steps */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ delay: 0.1, duration: 0.5 }}
+        <div
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20 animate-in fade-in duration-300"
+          
+          
+          
+          
         >
           {steps.map((step, index) => (
             <StepCard key={step.number} step={step} index={index} />
           ))}
-        </motion.div>
+        </div>
 
         {/* Connecting Line */}
         <div className="hidden md:block relative h-1 mb-16">
@@ -129,17 +128,17 @@ export function HowItWorks() {
         </div>
 
         {/* Features Grid */}
-        <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ delay: 0.2, duration: 0.5 }}
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-300"
+          
+          
+          
+          
         >
           {features.map((feature, index) => (
             <FeatureCard key={feature.title} feature={feature} index={index} />
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   )
@@ -155,11 +154,11 @@ function StepCard({
   const Icon = step.icon
 
   return (
-    <motion.article
-      className="relative group"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1, duration: 0.5 }}
+    <article
+      className="relative group animate-in fade-in duration-300"
+      
+      
+      
     >
       <Card variant="glass-strong" className="h-full relative overflow-hidden group-hover:shadow-md transition-all duration-500">
         {/* Number Badge */}
@@ -188,16 +187,16 @@ function StepCard({
           {/* Features */}
           <ul className="space-y-2">
             {step.features.map((feature, i) => (
-              <motion.li
+              <li
                 key={i}
-                className="flex items-center gap-2 text-sm text-muted-foreground/80"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + i * 0.1, duration: 0.3 }}
+                className="flex items-center gap-2 text-sm text-muted-foreground/80 animate-in fade-in duration-300"
+                
+                
+                
               >
                 <CheckCircle className="size-4 text-success flex-shrink-0" />
                 {feature}
-              </motion.li>
+              </li>
             ))}
           </ul>
         </CardContent>
@@ -208,7 +207,7 @@ function StepCard({
           toneTint(step.color)
         )} />
       </Card>
-    </motion.article>
+    </article>
   )
 }
 
@@ -222,11 +221,11 @@ function FeatureCard({
   const Icon = feature.icon
 
   return (
-    <motion.article
-      className="group"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.4 }}
+    <article
+      className="group animate-in fade-in duration-300"
+      
+      
+      
     >
       <Card variant="glass" className="h-full group-hover:shadow-md group-hover:border-primary/20 transition-all duration-300">
         <CardContent className="pt-6">
@@ -240,6 +239,6 @@ function FeatureCard({
           <p className="text-sm text-muted-foreground text-center leading-relaxed">{feature.description}</p>
         </CardContent>
       </Card>
-    </motion.article>
+    </article>
   )
 }

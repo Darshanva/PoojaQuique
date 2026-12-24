@@ -1,8 +1,13 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://accounts.google.com https://*.vercel-scripts.com",
+  // Prod: SRI hashes cover Next's external bundles; 'unsafe-inline' remains for
+  // Next's inline bootstrap/data scripts (nonce CSP would force dynamic rendering
+  // everywhere and disable CDN caching). 'unsafe-eval' is dev-only (React debug).
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://accounts.google.com https://*.vercel-scripts.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https: http:",
   "font-src 'self' data: https://fonts.gstatic.com",
@@ -29,6 +34,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    sri: {
+      algorithm: "sha256",
+    },
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

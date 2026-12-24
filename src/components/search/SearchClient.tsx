@@ -1065,7 +1065,7 @@ function PujariDetailModal({
             <h2 className="font-heading text-xl font-bold">{pujari.name}</h2>
             <p className="text-sm text-muted-foreground">{pujari.location} • {pujari.distance}</p>
           </div>
-          <button onClick={onClose} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl glass hover:bg-card transition-all">
+          <button type="button" aria-label="Close" onClick={onClose} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl glass hover:bg-card transition-all">
             <X className="size-5" />
           </button>
         </div>

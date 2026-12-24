@@ -171,7 +171,7 @@ export function PujariServices() {
         <div className="rounded-2xl border border-line bg-card p-5 mb-6 shadow-soft">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-heading text-lg font-bold">{editingId ? "Edit service" : "Add new service"}</h2>
-            <button onClick={resetForm} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg hover:bg-muted"><X className="size-4" /></button>
+            <button type="button" aria-label="Close form" onClick={resetForm} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg hover:bg-muted"><X className="size-4" /></button>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
                           <label className="block">

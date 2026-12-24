@@ -7,6 +7,7 @@ import {
   ClipboardList,
   CreditCard,
   FileText,
+  ScrollText,
   Settings as SettingsIcon,
   ShieldAlert,
   Users,
@@ -24,6 +25,7 @@ const items: DashboardNavItem[] = [
   { href: "/dashboard/admin/reports", label: "Reports", icon: <BarChart3 className="size-4" /> },
   { href: "/dashboard/admin/content", label: "Content", icon: <FileText className="size-4" /> },
   { href: "/dashboard/admin/settings", label: "Settings", icon: <SettingsIcon className="size-4" /> },
+  { href: "/dashboard/admin/audit", label: "Audit Log", icon: <ScrollText className="size-4" /> },
 ]
 
 export function AdminSidebar() {

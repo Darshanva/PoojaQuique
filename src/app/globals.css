@@ -402,7 +402,16 @@
   }
 }
 
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-3000px); }
+}
+
 @layer utilities {
+  .animate-marquee {
+    animation: marquee 30s linear infinite;
+    will-change: transform;
+  }
   .no-scrollbar {
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;

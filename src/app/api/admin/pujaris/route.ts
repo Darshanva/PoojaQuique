@@ -36,6 +36,7 @@ export async function GET(req: NextRequest) {
     totalBookings: p.bookings.length,
     totalEarnings: p.bookings.filter((b) => b.status === "COMPLETED" || b.status === "ACCEPTED" || b.status === "ONGOING").reduce((s, b) => s + Number(b.fare || 0), 0),
     joinDate: (p.user?.createdAt ? p.user.createdAt.toISOString().slice(0, 10) : ""),
+    documents: Array.isArray(p.documents) ? (p.documents as unknown[]).filter((d): d is string => typeof d === "string").slice(0, 20) : [],
   }))
   return NextResponse.json({ success: true, pujaris: mapped })
 }

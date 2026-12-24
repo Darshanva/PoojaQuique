@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ArrowRight, QrCode, Sparkles, Shield, Star, Bell } from "lucide-react"
@@ -11,12 +10,12 @@ export function AppDownload() {
   return (
     <section id="download" className="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-background">
       <div className="relative z-10 max-w-7xl mx-auto">
-        <motion.div
-          className="relative overflow-hidden rounded-3xl"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
+        <div
+          className="relative overflow-hidden rounded-3xl animate-in fade-in duration-300"
+          
+          
+          
+          
         >
           <Card className="relative p-4 sm:p-6 sm:p-10 lg:p-14 border-border bg-card">
             <div className="absolute inset-0 bg-primary/[0.03] pointer-events-none" />
@@ -65,7 +64,7 @@ export function AppDownload() {
                 </div>
               </div>
 
-              <motion.div className="relative lg:w-1/2 flex-shrink-0" initial={{ opacity: 0, x: 50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: 0.2, duration: 0.6 }}>
+              <div className="relative lg:w-1/2 flex-shrink-0 animate-in fade-in duration-300"    >
                 <div className="glass rounded-3xl p-4 sm:p-6 border border-border max-w-sm mx-auto">
                   <div className="rounded-2xl bg-canvas border border-border p-5 space-y-4">
                     <div className="flex items-center justify-between">
@@ -88,10 +87,10 @@ export function AppDownload() {
                     <Button className="w-full" asChild><Link href="/booking">Book a Puja Now</Link></Button>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </Card>
-        </motion.div>
+        </div>
       </div>
     </section>
   )
