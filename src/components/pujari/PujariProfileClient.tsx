@@ -31,6 +31,7 @@ import {
   BarChart2,
   Languages,
   Clock as ClockLucide,
+  Video,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toneText, toneTint } from "@/lib/tone"
@@ -231,6 +232,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                     Book Now
                   </Button>
                   {dbPujari?.userId ? <Button variant="outline" className="w-full gap-2 mt-3" onClick={() => router.push("/dashboard/chat?with=" + encodeURIComponent(String(dbPujari.userId)) + "&name=" + encodeURIComponent(pujari.name))}><MessageSquare className="size-4" />Chat with Pujari</Button> : null}
+                  {dbPujari?.userId ? <Button variant="outline" className="w-full gap-2 mt-3" onClick={() => router.push("/dashboard/chat?with=" + encodeURIComponent(String(dbPujari.userId)) + "&name=" + encodeURIComponent(pujari.name) + "&call=1")}><Video className="size-4" />Video Consultation</Button> : null}
                 </Card>
 
                 <Card variant="glass">

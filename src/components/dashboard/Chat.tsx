@@ -3,11 +3,12 @@
 
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
-import { Send, MessageSquare, ImagePlus, Check, CheckCheck, ArrowLeft, Search } from "lucide-react"
+import { Send, MessageSquare, ImagePlus, Check, CheckCheck, ArrowLeft, Search, Video } from "lucide-react"
 import { toast } from "@/lib/toast-store"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useChatStore, type ChatMessage } from "@/lib/chat-store"
 import { emitRealtime, getRealtimeSocket } from "@/lib/realtime"
+import { VideoCall } from "@/components/chat/VideoCall"
 import { cn } from "@/lib/utils"
 
 type InboxItem = {
@@ -92,6 +93,10 @@ export function Chat() {
   // Mobile/tablet: single-pane (inbox OR thread). Desktop (lg+) shows both.
   const [mobileThread, setMobileThread] = React.useState(() => Boolean(params.get("with")))
   const pickedRef = React.useRef(Boolean(params.get("with")))
+  const [call, setCall] = React.useState<null | { stage: "incoming"; offer: RTCSessionDescriptionInit; fromName: string } | { stage: "active"; role: "caller" | "callee"; offer?: RTCSessionDescriptionInit | null }>(null)
+  const callRef = React.useRef(call)
+  React.useEffect(() => { callRef.current = call }, [call])
+  const autoStartedRef = React.useRef(false)
   const inboxSeededRef = React.useRef(false)
 
   const hasThread = Boolean(activeWith && activeWith !== me && me !== "guest")
@@ -169,6 +174,28 @@ export function Chat() {
     socket.on("connect", joinRoom)
     return () => { socket.off("connect", joinRoom) }
   }, [conversationId, hasThread])
+
+  // Incoming video call ringing (only when this thread is open and no call active)
+  React.useEffect(() => {
+    if (!hasThread || !conversationId) return
+    const socket = getRealtimeSocket()
+    if (!socket) return
+    const onOffer = (payload: unknown) => {
+      const p = payload as { room?: string; offer?: RTCSessionDescriptionInit; fromName?: string } | null
+      if (!p || p.room !== conversationId || !p.offer) return
+      if (callRef.current) return
+      setCall({ stage: "incoming", offer: p.offer, fromName: p.fromName || "Caller" })
+    }
+    socket.on("call:offer", onOffer)
+    return () => { socket.off("call:offer", onOffer) }
+  }, [conversationId, hasThread])
+
+  // Deep-link autostart: /dashboard/chat?with=<userId>&call=1 (from profile/search Video buttons)
+  React.useEffect(() => {
+    if (params.get("call") !== "1" || !hasThread || call || autoStartedRef.current) return
+    autoStartedRef.current = true
+    queueMicrotask(() => setCall({ stage: "active", role: "caller" }))
+  }, [params, hasThread, call])
 
   // Delivery fallback: poll for new messages + inbox (covers sleeping socket server)
   React.useEffect(() => {
@@ -354,7 +381,37 @@ export function Chat() {
                 <p className="truncate text-[15px] font-semibold text-foreground">{theirName}</p>
                 {theirRole && <p className="truncate text-[11px] capitalize text-muted-foreground">{theirRole === "devotee" ? "Devotee" : theirRole === "pujari" ? "Pujari" : "Admin"}</p>}
               </div>
+              <button
+                type="button"
+                onClick={() => setCall({ stage: "active", role: "caller" })}
+                aria-label={`Video call with ${theirName}`}
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary/10"
+              >
+                <Video className="size-5" />
+              </button>
             </div>
+            {call?.stage === "incoming" && (
+              <div className="flex flex-wrap items-center gap-3 border-b border-line bg-primary/5 px-4 py-3" role="alert">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-foreground">{call.fromName} is calling…</span>
+                  <span className="text-xs text-muted-foreground">Video call</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCall({ stage: "active", role: "callee", offer: call.offer })}
+                  className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover"
+                >
+                  Accept
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { getRealtimeSocket()?.emit("call:reject", { room: conversationId }); setCall(null) }}
+                  className="inline-flex min-h-11 items-center rounded-full bg-danger px-5 text-sm font-semibold text-white shadow-sm hover:bg-danger-hover"
+                >
+                  Decline
+                </button>
+              </div>
+            )}
 
             <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain bg-canvas/50 px-3 py-4 sm:px-5">
               {nextCursor && (
@@ -440,6 +497,16 @@ export function Chat() {
           </div>
         )}
       </div>
+      {call?.stage === "active" && hasThread && (
+        <VideoCall
+          conversationId={conversationId}
+          peerName={theirName}
+          myName={myName}
+          role={call.role}
+          offer={call.offer ?? null}
+          onClose={() => setCall(null)}
+        />
+      )}
     </div>
   )
 }

@@ -35,6 +35,7 @@ import {
   Sparkles,
   User,
   BookOpen,
+  Video,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toneText, toneTint } from "@/lib/tone"
@@ -1165,6 +1166,7 @@ function PujariDetailModal({
               Book Now
             </Button>
             {pujari.userId && <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=" + encodeURIComponent(pujari.userId) + "&name=" + encodeURIComponent(pujari.name))}><MessageSquare className="size-4" />Chat</Button>}
+            {pujari.userId && <Button variant="outline" className="flex-1 gap-2" onClick={() => router.push("/dashboard/chat?with=" + encodeURIComponent(pujari.userId) + "&name=" + encodeURIComponent(pujari.name) + "&call=1")}><Video className="size-4" />Video</Button>}
           </div>
         </div>
       </div>

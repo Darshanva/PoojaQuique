@@ -22,6 +22,18 @@ io.on("connection", (socket) => {
     // Room-only delivery: never broadcast private messages to all clients
     if (room) io.to(room).emit("chat:message", payload)
   })
+  // WebRTC signaling relay (room-scoped; sender excluded via socket.to)
+  const relayCall = (event: string) => (payload: unknown) => {
+    if (typeof payload !== "object" || !payload) return
+    const room = typeof (payload as { room?: unknown }).room === "string" && ((payload as { room: string }).room.length <= 200) ? (payload as { room: string }).room : null
+    if (!room) return
+    socket.to(room).emit(event, payload)
+  }
+  socket.on("call:offer", relayCall("call:offer"))
+  socket.on("call:answer", relayCall("call:answer"))
+  socket.on("call:ice", relayCall("call:ice"))
+  socket.on("call:end", relayCall("call:end"))
+  socket.on("call:reject", relayCall("call:reject"))
   socket.on("availability:update", (payload) => {
     io.emit("availability:update", payload)
   })

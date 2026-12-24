@@ -78,6 +78,19 @@ io.on("connection", (socket) => {
     if (room) io.to(room).emit("chat:message", payload);
   });
 
+  // WebRTC signaling relay (room-scoped; sender excluded via socket.to)
+  const relayCall = (event) => (payload) => {
+    if (!payload || typeof payload !== "object") return;
+    const room = typeof payload.room === "string" && payload.room.length > 0 && payload.room.length <= 200 ? payload.room : null;
+    if (!room) return;
+    socket.to(room).emit(event, payload);
+  };
+  socket.on("call:offer", relayCall("call:offer"));
+  socket.on("call:answer", relayCall("call:answer"));
+  socket.on("call:ice", relayCall("call:ice"));
+  socket.on("call:end", relayCall("call:end"));
+  socket.on("call:reject", relayCall("call:reject"));
+
   socket.on("notification:new", (payload) => {
     const userId = payload && typeof payload === "object" && payload.userId ? String(payload.userId) : null;
     if (userId) io.to(`user:${userId}`).emit("notification:new", payload);
