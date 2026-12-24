@@ -63,8 +63,17 @@ export async function GET(req: NextRequest) {
     role: (user.role === Role.PUJARI ? "pujari" : user.role === Role.ADMIN ? "admin" : "devotee") as "devotee" | "pujari" | "admin",
   }
   await setSessionCookie(sessionUser)
-  const target = sessionUser.role === "pujari" ? "/dashboard/pujari" : sessionUser.role === "admin" ? "/dashboard/admin" : "/dashboard"
+  const roleTarget = sessionUser.role === "pujari" ? "/dashboard/pujari" : sessionUser.role === "admin" ? "/dashboard/admin" : "/dashboard"
+  // Return-to deep link preserved across the OAuth round trip (set by login page)
+  const rawNext = req.cookies.get("pq_next")?.value || ""
+  let nextPath: string | null = null
+  try {
+    const decoded = decodeURIComponent(rawNext)
+    if (decoded.startsWith("/") && !decoded.startsWith("//") && !decoded.startsWith("/auth/")) nextPath = decoded
+  } catch {}
+  const target = nextPath || roleTarget
   const res = NextResponse.redirect(new URL(target, origin))
+  res.cookies.set("pq_next", "", { path: "/", maxAge: 0 })
   res.cookies.set("pq_oauth_state", "", { path: "/", maxAge: 0 })
   res.cookies.set("pq_oauth_role", "", { path: "/", maxAge: 0 })
   void isNew

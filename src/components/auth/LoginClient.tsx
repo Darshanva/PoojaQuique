@@ -23,6 +23,23 @@ function dashboardPathForRole(role: string) {
   return "/customer-dashboard"
 }
 
+function safeNextPath(): string | null {
+  try {
+    const next = new URLSearchParams(window.location.search).get("next")
+    if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/auth/")) return next
+  } catch {}
+  return null
+}
+
+function postLoginTarget(role: string) {
+  return safeNextPath() || dashboardPathForRole(role)
+}
+
+function rememberNextForGoogle() {
+  const next = safeNextPath()
+  if (next) document.cookie = `pq_next=${encodeURIComponent(next)}; path=/; max-age=600; SameSite=Lax`
+}
+
 export function LoginClient() {
   const { login, loginWithOtp } = useAuth()
 
@@ -57,7 +74,7 @@ export function LoginClient() {
       setError(res.error || "Login failed. Please try again.")
       return
     }
-    window.location.href = dashboardPathForRole(res.user.role)
+    window.location.href = postLoginTarget(res.user.role)
   }
 
   const [needsVerification, setNeedsVerification] = React.useState(false)
@@ -73,7 +90,7 @@ export function LoginClient() {
       if (res.needsVerification) setNeedsVerification(true)
       return
     }
-    window.location.href = dashboardPathForRole(res.user.role)
+    window.location.href = postLoginTarget(res.user.role)
   }
 
   const resendVerification = async () => {
@@ -89,6 +106,7 @@ export function LoginClient() {
   }
 
   const handleGoogleLogin = async () => {
+    rememberNextForGoogle()
     window.location.href = "/api/auth/google?role=devotee"
   }
 

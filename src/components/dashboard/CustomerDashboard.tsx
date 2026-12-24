@@ -6,6 +6,7 @@ import { useAuth } from "@/components/auth/AuthProvider"
 import { useBookingsStore } from "@/lib/bookings-store"
 import { useWalletStore } from "@/lib/wallet-store"
 import { useWishlistStore } from "@/lib/wishlist-store"
+import { MessageSquare } from "lucide-react"
 
 function statusPill(status: string) {
   const map: Record<string, string> = {
@@ -225,12 +226,13 @@ export function CustomerDashboard() {
                   <th className="font-bold px-3 py-2.5">Pujari</th>
                   <th className="font-bold px-3 py-2.5">Amount</th>
                   <th className="font-bold px-3 py-2.5">Status</th>
+                  <th className="font-bold px-3 py-2.5">Actions</th>
                 </tr>
               </thead>
               <tbody className="text-[13px] divide-y divide-line">
                 {shown.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-5 py-8 text-center text-muted-foreground">
+                    <td colSpan={6} className="px-5 py-8 text-center text-muted-foreground">
                       No bookings yet. Use Quick booking below.
                     </td>
                   </tr>
@@ -255,6 +257,24 @@ export function CustomerDashboard() {
                     <td className="px-3 py-3.5 text-foreground">{b.pujari}</td>
                     <td className="px-3 py-3.5 font-semibold text-foreground">₹{b.amount.toLocaleString("en-IN")}</td>
                     <td className="px-3 py-3.5">{statusPill(b.status)}</td>
+                    <td className="px-3 py-3.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => router.push(b.pujariUserId ? `/dashboard/chat?with=${encodeURIComponent(b.pujariUserId)}&name=${encodeURIComponent(b.pujari)}` : "/dashboard/chat")}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-primary/10"
+                        >
+                          <MessageSquare className="size-3.5" />Message
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => router.push("/dashboard/bookings")}
+                          className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+                        >
+                          Details
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>

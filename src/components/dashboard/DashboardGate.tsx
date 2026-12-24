@@ -23,7 +23,9 @@ export function DashboardGate({
   React.useEffect(() => {
     if (status === "loading") return
     if (status === "unauthenticated") {
-      router.replace("/auth/login")
+      // Preserve the intended destination (e.g. a chat deep link) across login
+      const next = encodeURIComponent(window.location.pathname + window.location.search)
+      router.replace(`/auth/login?next=${next}`)
       return
     }
     if (user && !allowedRoles.includes(user.role)) {

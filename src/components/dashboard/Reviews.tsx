@@ -40,7 +40,10 @@ export function Reviews() {
         const completed = (bData.bookings || []).filter((b) => String(b.status || "").toLowerCase() === "completed")
         const opts = completed.map((b) => ({ id: String(b.id), pujariId: String(b.pujariId || ""), label: String((b.notes || (b.service as {name?:string} | undefined)?.name || "Puja")) + " - " + String(b.scheduledTime || "").slice(0,10) }))
         setBookings(opts)
-        if (opts[0]) setBookingId(opts[0].id)
+        // Deep link from Bookings "Review" button: /dashboard/reviews?bookingId=<id>
+        const wanted = new URLSearchParams(window.location.search).get("bookingId")
+        if (wanted && opts.some((o) => o.id === wanted)) setBookingId(wanted)
+        else if (opts[0]) setBookingId(opts[0].id)
       } catch {}
       finally { setLoading(false) }
     })()

@@ -41,7 +41,7 @@ export const SERVICES_CATALOG: CatalogService[] = [
     image: img("photo-1567591370504-80142b28f1c1"),
     gallery: [
       img("photo-1567591370504-80142b28f1c1"),
-      img("photo-1604601638406-edc29b54b632"),
+      img("photo-1606293926075-69a00dbfde81"),
       img("photo-1606293926075-69a00dbfde81"),
     ],
     benefits: ["Removes obstacles", "Brings prosperity", "Auspicious new beginnings", "Peace of mind"],
@@ -67,7 +67,7 @@ export const SERVICES_CATALOG: CatalogService[] = [
     gallery: [
       img("photo-1606293926075-69a00dbfde81"),
       img("photo-1567591370504-80142b28f1c1"),
-      img("photo-1604601638406-edc29b54b632"),
+      img("photo-1606293926075-69a00dbfde81"),
     ],
     benefits: ["Wealth & abundance", "Business growth", "Family harmony", "Removes financial blocks"],
     itemsRequired: ["Lakshmi idol/photo", "Lotus/flowers", "Coins", "Sweets", "Kalash", "Diya & incense"],
@@ -88,9 +88,9 @@ export const SERVICES_CATALOG: CatalogService[] = [
     popular: true,
     description: "A sacred vow and katha dedicated to Lord Vishnu (Satyanarayan) for gratitude, prosperity, and fulfilment of wishes.",
     significance: "Performed on Purnima, housewarming, birthdays, or after fulfilment of a wish.",
-    image: img("photo-1604601638406-edc29b54b632"),
+    image: img("photo-1606293926075-69a00dbfde81"),
     gallery: [
-      img("photo-1604601638406-edc29b54b632"),
+      img("photo-1606293926075-69a00dbfde81"),
       img("photo-1606293926075-69a00dbfde81"),
       img("photo-1567591370504-80142b28f1c1"),
     ],
@@ -116,7 +116,7 @@ export const SERVICES_CATALOG: CatalogService[] = [
     image: img("photo-1609947017136-9daf32a5eb16"),
     gallery: [
       img("photo-1609947017136-9daf32a5eb16"),
-      img("photo-1604601638406-edc29b54b632"),
+      img("photo-1606293926075-69a00dbfde81"),
       img("photo-1606293926075-69a00dbfde81"),
     ],
     benefits: ["Health & peace", "Removes negativity", "Planetary relief", "Mental clarity"],
@@ -141,7 +141,7 @@ export const SERVICES_CATALOG: CatalogService[] = [
     image: img("photo-1587271636175-90d58cdad458"),
     gallery: [
       img("photo-1587271636175-90d58cdad458"),
-      img("photo-1604601638406-edc29b54b632"),
+      img("photo-1606293926075-69a00dbfde81"),
       img("photo-1606293926075-69a00dbfde81"),
     ],
     benefits: ["Authentic Vedic rituals", "Custom to community", "Auspicious start", "Experienced pujari"],
@@ -192,7 +192,7 @@ export const SERVICES_CATALOG: CatalogService[] = [
     gallery: [
       img("photo-1503454537195-1dcabb73ffb9"),
       img("photo-1606293926075-69a00dbfde81"),
-      img("photo-1604601638406-edc29b54b632"),
+      img("photo-1606293926075-69a00dbfde81"),
     ],
     benefits: ["Blessings for child", "Healthy growth", "Traditional samskara", "Family celebration"],
     itemsRequired: ["Scissors", "Coconut", "Flowers", "Sweets", "Kalash"],
@@ -341,7 +341,7 @@ export const SERVICES_CATALOG: CatalogService[] = [
     image: img("photo-1532968961962-8a0cb3a2d4f5"),
     gallery: [
       img("photo-1532968961962-8a0cb3a2d4f5"),
-      img("photo-1604601638406-edc29b54b632"),
+      img("photo-1606293926075-69a00dbfde81"),
       img("photo-1606293926075-69a00dbfde81"),
     ],
     benefits: ["Planetary balance", "Dosha relief", "Career/health support", "Peace of mind"],

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useBookingsStore, type BookingStatus, type Booking } from "@/lib/bookings-store"
 import { toast } from "@/lib/toast-store"
-import { Calendar, Clock, MapPin, User, X, RotateCcw, IndianRupee, MessageSquare } from "lucide-react"
+import { Calendar, Clock, MapPin, User, X, RotateCcw, IndianRupee, MessageSquare, Star } from "lucide-react"
 
 const STATUS_STYLES: Record<BookingStatus, { label: string; className: string }> = {
   pending: { label: "Pending", className: "bg-warning/10 text-warning" },
@@ -106,7 +106,8 @@ export function Bookings() {
                     {isCancellable && <Button variant="ghost" size="sm" onClick={() => handleCancel(booking)}><X className="size-3.5 mr-1" />Cancel</Button>}
                     {booking.status === "completed" && !booking.refundRequested && <Button variant="ghost" size="sm" onClick={() => handleRefund(booking)}><IndianRupee className="size-3.5 mr-1" />Request refund</Button>}
                     {booking.status === "cancelled" && !booking.refundRequested && <Button variant="ghost" size="sm" onClick={() => handleRefund(booking)}><IndianRupee className="size-3.5 mr-1" />Request refund</Button>}
-                    {booking.pujariUserId && <Button variant="ghost" size="sm" onClick={() => router.push(`/dashboard/chat?with=${encodeURIComponent(booking.pujariUserId!)}&name=${encodeURIComponent(booking.pujari)}`)}><MessageSquare className="size-3.5 mr-1" />Message</Button>}
+                    <Button variant="ghost" size="sm" onClick={() => router.push(booking.pujariUserId ? `/dashboard/chat?with=${encodeURIComponent(booking.pujariUserId)}&name=${encodeURIComponent(booking.pujari)}` : "/dashboard/chat")}><MessageSquare className="size-3.5 mr-1" />Message</Button>
+                    {booking.status === "completed" && <Button variant="ghost" size="sm" onClick={() => router.push(`/dashboard/reviews?bookingId=${encodeURIComponent(booking.id)}`)}><Star className="size-3.5 mr-1" />Review</Button>}
                   </div>
                 </li>
               )
@@ -178,7 +179,8 @@ export function Bookings() {
                   {(selected.status === "completed" || selected.status === "cancelled") && !selected.refundRequested && (
                     <Button size="sm" variant="outline" onClick={() => handleRefund(selected)}>Request refund</Button>
                   )}
-                  {selected.pujariUserId && <Button size="sm" variant="ghost" onClick={() => router.push(`/dashboard/chat?with=${encodeURIComponent(selected.pujariUserId!)}&name=${encodeURIComponent(selected.pujari)}`)}>Message pujari</Button>}
+                  <Button size="sm" variant="ghost" onClick={() => router.push(selected.pujariUserId ? `/dashboard/chat?with=${encodeURIComponent(selected.pujariUserId)}&name=${encodeURIComponent(selected.pujari)}` : "/dashboard/chat")}>Message pujari</Button>
+                  {selected.status === "completed" && <Button size="sm" variant="ghost" onClick={() => router.push(`/dashboard/reviews?bookingId=${encodeURIComponent(selected.id)}`)}><Star className="size-3.5 mr-1" />Review</Button>}
                   <Button size="sm" variant="outline" onClick={() => window.open(`/api/bookings/invoice?id=${encodeURIComponent(selected.id)}`, "_blank", "noopener")}>Invoice</Button>
                 </div>
               )}

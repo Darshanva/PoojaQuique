@@ -25,6 +25,23 @@ function dashboardPathForRole(role: string) {
   return "/customer-dashboard"
 }
 
+function safeNextPath(): string | null {
+  try {
+    const next = new URLSearchParams(window.location.search).get("next")
+    if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/auth/")) return next
+  } catch {}
+  return null
+}
+
+function postLoginTarget(role: string) {
+  return safeNextPath() || dashboardPathForRole(role)
+}
+
+function rememberNextForGoogle() {
+  const next = safeNextPath()
+  if (next) document.cookie = `pq_next=${encodeURIComponent(next)}; path=/; max-age=600; SameSite=Lax`
+}
+
 export function SignupClient() {
   const { signup, loginWithOtp } = useAuth()
   const [activeTab, setActiveTab] = React.useState<"phone" | "email">("email")
@@ -67,7 +84,7 @@ export function SignupClient() {
     setIsLoading(false)
     if (!res.ok || !res.user) return
     setStep(2)
-    window.location.href = dashboardPathForRole(res.user.role)
+    window.location.href = postLoginTarget(res.user.role)
   }
 
   const handleEmailSubmit = async () => {
@@ -111,10 +128,11 @@ export function SignupClient() {
         }
       } catch { /* documents can be re-uploaded from pujari profile later */ }
     }
-    window.location.href = dashboardPathForRole(res.user.role)
+    window.location.href = postLoginTarget(res.user.role)
   }
 
   const handleGoogleSignup = async () => {
+    rememberNextForGoogle()
     window.location.href = "/api/auth/google?role=" + encodeURIComponent(formData.role)
   }
 
