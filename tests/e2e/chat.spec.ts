@@ -196,4 +196,38 @@ test.describe("chat flows (mocked APIs)", () => {
     await expect(page.locator("p.whitespace-pre-wrap", { hasText: "Namaste, how can I help?" })).toBeVisible()
     void posts
   })
+
+  test("unassigned booking shows Find pujari instead of a dead Message link", async ({ page }) => {
+    await setupMocks(page, CUSTOMER)
+    await page.route("**/api/bookings*", async (route) => {
+      if (route.request().method() !== "GET") return route.continue()
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          bookings: [
+            {
+              id: "booking-unassigned",
+              customerId: CUSTOMER.id,
+              pujariId: null,
+              pujari: null,
+              customer: { name: CUSTOMER.name, email: CUSTOMER.email },
+              service: { id: "svc-1", name: "Ganesh Puja", slug: "ganesh-puja" },
+              fare: 6000,
+              status: "PENDING",
+              scheduledTime: new Date(Date.now() + 86400000).toISOString(),
+              address: "Mumbai",
+              createdAt: new Date().toISOString(),
+            },
+          ],
+        }),
+      })
+    })
+    await page.goto("/dashboard/bookings")
+    const findBtn = page.getByRole("button", { name: /Find pujari/i }).first()
+    await expect(findBtn).toBeVisible()
+    await findBtn.click()
+    await expect(page).toHaveURL(/\/search/)
+  })
 })

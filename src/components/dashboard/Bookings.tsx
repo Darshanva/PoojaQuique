@@ -106,7 +106,11 @@ export function Bookings() {
                     {isCancellable && <Button variant="ghost" size="sm" onClick={() => handleCancel(booking)}><X className="size-3.5 mr-1" />Cancel</Button>}
                     {booking.status === "completed" && !booking.refundRequested && <Button variant="ghost" size="sm" onClick={() => handleRefund(booking)}><IndianRupee className="size-3.5 mr-1" />Request refund</Button>}
                     {booking.status === "cancelled" && !booking.refundRequested && <Button variant="ghost" size="sm" onClick={() => handleRefund(booking)}><IndianRupee className="size-3.5 mr-1" />Request refund</Button>}
-                    <Button variant="ghost" size="sm" onClick={() => router.push(booking.pujariUserId ? `/dashboard/chat?with=${encodeURIComponent(booking.pujariUserId)}&name=${encodeURIComponent(booking.pujari)}` : "/dashboard/chat")}><MessageSquare className="size-3.5 mr-1" />Message</Button>
+                    {booking.pujariUserId ? (
+                      <Button variant="ghost" size="sm" onClick={() => router.push(`/dashboard/chat?with=${encodeURIComponent(booking.pujariUserId!)}&name=${encodeURIComponent(booking.pujari)}`)}><MessageSquare className="size-3.5 mr-1" />Message</Button>
+                    ) : (
+                      <Button variant="outline" size="sm" onClick={() => router.push("/search")}><User className="size-3.5 mr-1" />Find pujari</Button>
+                    )}
                     {booking.status === "completed" && <Button variant="ghost" size="sm" onClick={() => router.push(`/dashboard/reviews?bookingId=${encodeURIComponent(booking.id)}`)}><Star className="size-3.5 mr-1" />Review</Button>}
                   </div>
                 </li>
@@ -136,6 +140,7 @@ export function Bookings() {
                 <p className="flex items-center gap-2 text-muted-foreground"><Calendar className="size-4" />{selected.date}{selected.time ? ` · ${selected.time}` : ""}</p>
                 {selected.location && <p className="flex items-center gap-2 text-muted-foreground"><MapPin className="size-4" />{selected.location}</p>}
                 <p className="flex items-center gap-2 text-muted-foreground"><IndianRupee className="size-4" />₹{selected.amount.toLocaleString("en-IN")}</p>
+                {!selected.pujariUserId && <p className="rounded-lg bg-primary/5 px-3 py-2 text-xs font-medium text-primary">No pujari assigned yet — we’ll assign one soon, or pick a pujari now from Find pujari below.</p>}
                 {selected.refundRequested && <p className="text-warning text-xs font-medium">Refund requested — under review.</p>}
                 {selected.rescheduledFrom && <p className="text-xs text-muted-foreground">Rescheduled from {selected.rescheduledFrom}.</p>}
               </div>
@@ -179,7 +184,11 @@ export function Bookings() {
                   {(selected.status === "completed" || selected.status === "cancelled") && !selected.refundRequested && (
                     <Button size="sm" variant="outline" onClick={() => handleRefund(selected)}>Request refund</Button>
                   )}
-                  <Button size="sm" variant="ghost" onClick={() => router.push(selected.pujariUserId ? `/dashboard/chat?with=${encodeURIComponent(selected.pujariUserId)}&name=${encodeURIComponent(selected.pujari)}` : "/dashboard/chat")}>Message pujari</Button>
+                  {selected.pujariUserId ? (
+                    <Button size="sm" variant="ghost" onClick={() => router.push(`/dashboard/chat?with=${encodeURIComponent(selected.pujariUserId!)}&name=${encodeURIComponent(selected.pujari)}`)}>Message pujari</Button>
+                  ) : (
+                    <Button size="sm" variant="outline" onClick={() => router.push("/search")}><User className="size-3.5 mr-1" />Find pujari</Button>
+                  )}
                   {selected.status === "completed" && <Button size="sm" variant="ghost" onClick={() => router.push(`/dashboard/reviews?bookingId=${encodeURIComponent(selected.id)}`)}><Star className="size-3.5 mr-1" />Review</Button>}
                   <Button size="sm" variant="outline" onClick={() => window.open(`/api/bookings/invoice?id=${encodeURIComponent(selected.id)}`, "_blank", "noopener")}>Invoice</Button>
                 </div>

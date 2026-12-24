@@ -240,28 +240,49 @@ export function Chat() {
     if (!tempId) return
     useChatStore.setState((s) => ({ messages: s.messages.filter((m) => m.id !== tempId) }))
   }
+  const markFailed = (tempId: string | null) => {
+    if (!tempId) return
+    useChatStore.setState((s) => ({
+      messages: s.messages.map((m) => (m.id === tempId ? { ...m, failed: true } : m)),
+    }))
+  }
 
-  const submit = async () => {
-    const value = text.trim()
-    if (!value || !hasThread) return
-    setText("")
-    const tempId = send(conversationId, me, myName, value)
+  // Persist an optimistic message; on failure keep it visible as failed (tap to resend)
+  // instead of silently dropping it — nothing the user typed is ever lost on refresh-error.
+  const deliver = async (tempId: string | null, payload: { text: string; imageUrl?: string }) => {
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: activeWith, text: value }) })
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: activeWith, ...payload }) })
       const data = await res.json().catch(() => null) as { success?: boolean; message?: ChatMessage; error?: string } | null
       if (data?.success && data.message) {
         replaceOptimistic(tempId, data.message)
         // Broadcast only the persisted message so the other side gets exactly one copy
         emitRealtime("chat:message", data.message)
         void loadInbox()
-      } else {
-        removeOptimistic(tempId)
-        toast.error(data?.error ? `Couldn't send: ${data.error}` : "Couldn't send message. Please try again.")
+        return true
       }
+      markFailed(tempId)
+      toast.error(data?.error ? `Couldn't send: ${data.error}` : "Couldn't send message. Tap it to resend.")
+      return false
     } catch {
-      removeOptimistic(tempId)
-      toast.error("Couldn't send message. Check your connection and try again.")
+      markFailed(tempId)
+      toast.error("Couldn't send message. Check your connection — tap the message to resend.")
+      return false
     }
+  }
+
+  const submit = async () => {
+    const value = text.trim()
+    if (!value || !hasThread) return
+    setText("")
+    const tempId = send(conversationId, me, myName, value)
+    await deliver(tempId, { text: value })
+  }
+
+  const resend = async (m: ChatMessage) => {
+    if (!hasThread) return
+    removeOptimistic(m.id)
+    const tempId = send(conversationId, me, myName, m.text, m.image)
+    await deliver(tempId, m.image ? { text: m.text, imageUrl: m.image } : { text: m.text })
   }
 
   const onImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -276,16 +297,7 @@ export function Chat() {
       const image = ud?.success && ud.url ? ud.url : ""
       if (!image) { toast.error("Image upload failed. Please try again."); return }
       const tempId = send(conversationId, me, myName, "", image)
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ conversationId, recipientId: activeWith, text: "", imageUrl: image }) })
-      const data = await res.json().catch(() => null) as { success?: boolean; message?: ChatMessage; error?: string } | null
-      if (data?.success && data.message) {
-        replaceOptimistic(tempId, data.message)
-        emitRealtime("chat:message", data.message)
-        void loadInbox()
-      } else {
-        removeOptimistic(tempId)
-        toast.error("Couldn't send image. Please try again.")
-      }
+      await deliver(tempId, { text: "", imageUrl: image })
     } catch { toast.error("Couldn't send image. Check your connection.") }
   }
 
@@ -332,6 +344,16 @@ export function Chat() {
               <p className="mt-1 text-[13px] text-muted-foreground">
                 {inbox.length === 0 ? "Start a chat from a pujari profile, or open a booking and tap Message." : "Try a different name."}
               </p>
+              {inbox.length === 0 && (
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <a href="/search" className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover">
+                    Find a pujari
+                  </a>
+                  <a href={user?.role === "pujari" ? "/dashboard/pujari/requests" : "/dashboard/bookings"} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-foreground hover:bg-muted">
+                    My bookings
+                  </a>
+                </div>
+              )}
             </div>
           ) : filteredInbox.map((c) => {
             const active = c.otherUserId === activeWith
@@ -446,6 +468,15 @@ export function Chat() {
                         )}>
                           {m.image && <img src={m.image} alt="attachment" className="mb-1.5 max-h-60 w-auto max-w-full rounded-xl" />}
                           {m.text && <p className="whitespace-pre-wrap leading-snug">{m.text}</p>}
+                          {m.failed && mine && (
+                            <button
+                              type="button"
+                              onClick={() => void resend(m)}
+                              className="mt-1 block rounded bg-red-500/25 px-1.5 py-0.5 text-[11px] font-semibold text-red-100 underline underline-offset-2"
+                            >
+                              Failed to send — tap to resend
+                            </button>
+                          )}
                           <div className={cn("mt-1 flex items-center justify-end gap-1 text-[10px] leading-none", mine ? "text-primary-foreground/80" : "text-muted-foreground")}>
                             <span>{new Date(m.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
                             {mine && (m.read
@@ -493,6 +524,14 @@ export function Chat() {
               <span className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-primary/10 text-primary"><MessageSquare className="size-8" /></span>
               <p className="font-heading text-lg font-semibold text-foreground">Your messages</p>
               <p className="mt-1 text-sm text-muted-foreground">Select a conversation from the inbox, or start a new chat from a pujari profile or your bookings.</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <a href="/search" className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover">
+                  Find a pujari
+                </a>
+                <a href={user?.role === "pujari" ? "/dashboard/pujari/requests" : "/dashboard/bookings"} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-foreground hover:bg-muted">
+                  My bookings
+                </a>
+              </div>
             </div>
           </div>
         )}

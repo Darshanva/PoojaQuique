@@ -53,6 +53,8 @@ export function AdminBookings() {
   const [busy, setBusy] = React.useState<string | null>(null)
   const [limit, setLimit] = React.useState(50)
   const [hasMore, setHasMore] = React.useState(false)
+  const [assignOptions, setAssignOptions] = React.useState<Array<{ id: string; name: string }>>([])
+  const [assignChoice, setAssignChoice] = React.useState<Record<string, string>>({})
 
   const reload = React.useCallback(async (lim = 50) => {
     setLoading(true); setLoadError(null)
@@ -69,11 +71,32 @@ export function AdminBookings() {
 
   React.useEffect(() => { queueMicrotask(() => { void reload() }) }, [reload])
 
+  // Verified pujaris available for assignment to unassigned bookings
+  React.useEffect(() => {
+    let cancelled = false
+    fetch("/api/pujari/availability", { credentials: "include", cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { availability?: Array<Record<string, unknown>> }) => {
+        if (cancelled || !Array.isArray(d.availability)) return
+        setAssignOptions(
+          d.availability
+            .filter((p) => p.isVerified)
+            .map((p) => ({ id: String(p.id), name: String(p.name || "Pujari") }))
+        )
+      })
+      .catch(() => null)
+    return () => { cancelled = true }
+  }, [])
+
   const patch = async (id: string, payload: Record<string, unknown>, apply: (b: BookingRow) => BookingRow) => {
     setBusy(id)
     const res = await fetch("/api/bookings", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id, ...payload }) }).catch(() => null)
     setBusy(null)
-    if (!res || !res.ok) { toast.error("Could not update booking."); return }
+    if (!res || !res.ok) {
+      const errData = res ? await res.json().catch(() => null) as { error?: string } | null : null
+      toast.error(errData?.error ? `Could not update booking: ${errData.error}` : "Could not update booking.")
+      return
+    }
     setBookings((prev) => prev.map((b) => (b.id === id ? apply(b) : b)))
     toast.success("Booking updated.")
   }
@@ -145,6 +168,32 @@ export function AdminBookings() {
                         <Button variant="ghost" size="sm" disabled={busy === booking.id} onClick={() => void patch(booking.id, { action: "status", status: "PENDING" }, (b) => ({ ...b, status: "pending" }))}>
                           <Clock2 className="size-3" /> Reset
                         </Button>
+                      )}
+                      {booking.pujariName === "Unassigned" && booking.status !== "cancelled" && booking.status !== "completed" && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            aria-label={`Select pujari to assign to booking ${booking.id}`}
+                            value={assignChoice[booking.id] || ""}
+                            onChange={(e) => setAssignChoice((s) => ({ ...s, [booking.id]: e.target.value }))}
+                            className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-2 text-sm sm:flex-none sm:min-w-[160px]"
+                          >
+                            <option value="">Select pujari</option>
+                            {assignOptions.map((p) => (
+                              <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                          </select>
+                          <Button
+                            size="sm"
+                            disabled={!assignChoice[booking.id] || busy === booking.id}
+                            onClick={() => {
+                              const pid = assignChoice[booking.id]
+                              const pname = assignOptions.find((p) => p.id === pid)?.name || "Pujari"
+                              void patch(booking.id, { action: "assign", pujariId: pid }, (b) => ({ ...b, pujariName: pname }))
+                            }}
+                          >
+                            Assign
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </td>

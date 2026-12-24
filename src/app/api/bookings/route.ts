@@ -177,11 +177,12 @@ export async function POST(req: NextRequest) {
 
 const patchSchema = z.object({
   id: z.string().min(1),
-  action: z.enum(["cancel", "reschedule", "refund", "status"]),
+  action: z.enum(["cancel", "reschedule", "refund", "status", "assign"]),
   status: z.nativeEnum(BookingStatus).optional(),
   scheduledTime: z.string().datetime().optional(),
   date: z.string().optional(),
   time: z.string().optional(),
+  pujariId: z.string().min(1).max(100).optional(),
 })
 
 export async function PATCH(req: NextRequest) {
@@ -208,6 +209,28 @@ export async function PATCH(req: NextRequest) {
       }
     }
 
+    if (action === "assign") {
+      if (session.role !== "admin") return NextResponse.json({ success: false, error: "Only admin can assign a pujari." }, { status: 403 })
+      if (existing.status === BookingStatus.COMPLETED || existing.status === BookingStatus.CANCELLED) {
+        return NextResponse.json({ success: false, error: "This booking is already closed." }, { status: 400 })
+      }
+      const targetPujariId = parsed.data.pujariId
+      if (!targetPujariId) return NextResponse.json({ success: false, error: "pujariId required" }, { status: 400 })
+      const profile = await prisma.pujari.findUnique({ where: { id: targetPujariId }, select: { id: true, isVerified: true } }).catch(() => null)
+      if (!profile) return NextResponse.json({ success: false, error: "Pujari not found" }, { status: 404 })
+      if (!profile.isVerified) return NextResponse.json({ success: false, error: "Pujari is not verified yet." }, { status: 400 })
+      if (existing.scheduledTime) {
+        const conflict = await prisma.booking.findFirst({
+          where: { pujariId: profile.id, scheduledTime: existing.scheduledTime, status: { in: [BookingStatus.PENDING, BookingStatus.ACCEPTED, BookingStatus.ONGOING] }, id: { not: id } },
+          select: { id: true },
+        }).catch(() => null)
+        if (conflict) return NextResponse.json({ success: false, error: "This pujari already has a booking at that time." }, { status: 409 })
+      }
+      const booking = await prisma.booking.update({ where: { id }, data: { pujariId: profile.id } })
+      await auditLog({ actorId: session.id, actorRole: session.role, action: "booking.assign", entity: "Booking", entityId: id, meta: { pujariId: profile.id } })
+      await notifyBookingCustomer(id, "Pujari assigned")
+      return NextResponse.json({ success: true, booking })
+    }
     if (action === "cancel") {
       if (existing.status === BookingStatus.COMPLETED) return NextResponse.json({ success: false, error: "Completed bookings cannot be cancelled." }, { status: 400 })
       const booking = await prisma.booking.update({ where: { id }, data: { status: BookingStatus.CANCELLED, notes: [existing.notes, "Cancelled by user"].filter(Boolean).join(" | ") } })

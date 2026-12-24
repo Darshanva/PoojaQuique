@@ -43,7 +43,7 @@ function mapBooking(b: Record<string, unknown>): Booking {
     ceremony: String(b.ceremony || b.notes || (b.service as {name?:string}|undefined)?.name || "Puja"),
     date: b.scheduledTime ? String(b.scheduledTime).slice(0,10) : String(b.date || ""),
     time: b.scheduledTime ? new Date(String(b.scheduledTime)).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}) : (b.time ? String(b.time) : undefined),
-    pujari: String((b.pujari as {user?:{name?:string}}|undefined)?.user?.name || b.pujari || "Pujari"),
+    pujari: String((b.pujari as {user?:{name?:string}}|undefined)?.user?.name || b.pujari || "To be assigned"),
     pujariId: String(b.pujariId || ""),
     pujariUserId: (b.pujari as {user?:{id?:string}}|undefined)?.user?.id ? String((b.pujari as {user?:{id?:string}}).user!.id) : undefined,
     customerName: String((b.customer as {name?:string}|undefined)?.name || b.customerName || ""),

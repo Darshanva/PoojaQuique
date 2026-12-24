@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import { getRealtimeSocket } from "@/lib/realtime"
 
-export interface ChatMessage { id: string; conversationId: string; senderId: string; senderName: string; text: string; image?: string; createdAt: string; read: boolean }
+export interface ChatMessage { id: string; conversationId: string; senderId: string; senderName: string; text: string; image?: string; createdAt: string; read: boolean; failed?: boolean }
 export interface Conversation { id: string; participants: string[]; titles: Record<string, string>; updatedAt: string; unread: Record<string, number> }
 
 interface ChatState {

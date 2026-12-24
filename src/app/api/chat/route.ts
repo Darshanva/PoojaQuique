@@ -25,6 +25,14 @@ function parsePair(id: string): [string, string] | null {
   return [a, b]
 }
 
+/** Accept either a user id or a pujari-profile id as a participant reference. */
+async function resolveUserId(id: string): Promise<string | null> {
+  const u = await prisma.user.findUnique({ where: { id }, select: { id: true } }).catch(() => null)
+  if (u) return u.id
+  const p = await prisma.pujari.findUnique({ where: { id }, select: { userId: true } }).catch(() => null)
+  return p?.userId ?? null
+}
+
 type ConvRow = { id: string; userAId: string; userBId: string }
 
 async function resolveConversation(id: string): Promise<ConvRow | null> {
@@ -34,8 +42,11 @@ async function resolveConversation(id: string): Promise<ConvRow | null> {
   if (byId) return byId
   const pair = parsePair(id)
   if (!pair) return null
+  const [ra, rb] = await Promise.all([resolveUserId(pair[0]), resolveUserId(pair[1])])
+  if (!ra || !rb) return null
+  const [a, b] = [ra, rb].sort()
   return prisma.conversation
-    .findUnique({ where: { userAId_userBId: { userAId: pair[0], userBId: pair[1] } }, select: { id: true, userAId: true, userBId: true } })
+    .findUnique({ where: { userAId_userBId: { userAId: a, userBId: b } }, select: { id: true, userAId: true, userBId: true } })
     .catch(() => null)
 }
 
@@ -56,11 +67,10 @@ export async function GET(req: NextRequest) {
       // Brand-new thread (no DB row yet): legitimate when the canonical pair
       // includes the caller and the other participant is a real user.
       const pair = parsePair(conversationId)
-      if (pair && (pair[0] === session.id || pair[1] === session.id)) {
-        const otherId = pair[0] === session.id ? pair[1] : pair[0]
-        const other = await prisma.user.findUnique({ where: { id: otherId }, select: { id: true } }).catch(() => null)
-        if (other) {
-          return NextResponse.json({ success: true, messages: [], nextCursor: null, conversationId: canonicalId(pair[0], pair[1]) })
+      if (pair) {
+        const [ra, rb] = await Promise.all([resolveUserId(pair[0]), resolveUserId(pair[1])])
+        if (ra && rb && (ra === session.id || rb === session.id)) {
+          return NextResponse.json({ success: true, messages: [], nextCursor: null, conversationId: canonicalId(ra, rb) })
         }
       }
       return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
@@ -97,12 +107,14 @@ export async function POST(req: NextRequest) {
     if (!text.trim() && !imageUrl) return NextResponse.json({ success: false, error: "Message required" }, { status: 400 })
     if (recipientId === session.id) return NextResponse.json({ success: false, error: "Invalid recipient" }, { status: 400 })
 
-    // Recipient must be a real user (prevents phantom threads like "pujari-1")
-    const recipient = await prisma.user.findUnique({ where: { id: recipientId }, select: { id: true } }).catch(() => null)
-    if (!recipient) return NextResponse.json({ success: false, error: "Recipient not found" }, { status: 404 })
+    // Recipient must be a real user (prevents phantom threads like "pujari-1");
+    // a pujari-profile id is resolved to its user id for robustness across entry points
+    const recipientUserId = await resolveUserId(recipientId)
+    if (!recipientUserId) return NextResponse.json({ success: false, error: "Recipient not found" }, { status: 404 })
+    if (recipientUserId === session.id) return NextResponse.json({ success: false, error: "Invalid recipient" }, { status: 400 })
 
-    const canonical = canonicalId(session.id, recipientId)
-    const [a, b] = [session.id, recipientId].sort()
+    const canonical = canonicalId(session.id, recipientUserId)
+    const [a, b] = [session.id, recipientUserId].sort()
     const conv = await prisma.conversation.upsert({
       where: { userAId_userBId: { userAId: a, userBId: b } },
       update: { updatedAt: new Date() },
