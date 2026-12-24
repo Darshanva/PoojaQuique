@@ -118,7 +118,7 @@ export function VideoCall({ conversationId, peerName, myName, role, offer, onClo
           socket?.emit("call:offer", { room: conversationId, offer: pc.localDescription?.toJSON(), fromName: myName })
           // No answer (peer offline / signaling server unreachable) -> end gracefully
           window.setTimeout(() => {
-            if (!cancelled && pcRef.current === pc && pc.connectionState !== "connected" && pc.connectionState !== "completed") {
+            if (!cancelled && pcRef.current === pc && pc.connectionState !== "connected") {
               toast.error("No answer. The other person may be offline — please try again later.")
               hangup(true)
             }
