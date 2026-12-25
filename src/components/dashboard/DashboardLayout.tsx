@@ -10,6 +10,7 @@ import { useNotificationsStore } from "@/lib/notifications-store"
 import { Bell, ArrowLeft, LogOut, Menu, Home, ChevronRight, LifeBuoy, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Foliage } from "@/components/ui/foliage"
+import { BackButton } from "@/components/ui/BackButton"
 
 interface DashboardLayoutProps {
   children: React.ReactNode
@@ -85,6 +86,19 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
   const [query, setQuery] = React.useState("")
   const searchRef = React.useRef<HTMLInputElement>(null)
 
+  // Universal back navigation fallback: role-appropriate dashboard home.
+  const backFallback =
+    user?.role === "pujari" ? "/dashboard/pujari" : user?.role === "admin" ? "/dashboard/admin" : "/dashboard"
+  // Only show on dashboard subpages — overview pages already are the fallback target,
+  // and a back button there would be a duplicate of the sidebar/breadcrumb navigation.
+  const pathSegments = pathname.split("/").filter(Boolean)
+  const isOverviewPage =
+    pathSegments.length <= 1 ||
+    (pathSegments.length === 2 && (pathSegments[1] === "pujari" || pathSegments[1] === "admin"))
+  const back = isOverviewPage ? null : (
+    <BackButton fallback={backFallback} label="Back" className="shrink-0" />
+  )
+
   // "/" focuses the top-bar search (unless the user is already typing in a field)
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -151,8 +165,8 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
       {/* Reference foliage behind the header's right-side icons */}
       <Foliage side="right" />
       <div className="pattern-jaali absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_65%)]" />
-      <div className="absolute -right-32 top-24 size-[440px] rounded-full bg-[radial-gradient(closest-side,rgba(255,177,110,0.3),transparent)] blur-2xl" />
-      <div className="absolute -left-40 top-1/3 size-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(245,215,186,0.55),transparent)] blur-3xl" />
+      <div className="absolute -right-32 top-24 size-[440px] rounded-full bg-[radial-gradient(closest-side,rgba(255,177,110,0.25),transparent_72%)]" />
+      <div className="absolute -left-40 top-1/3 size-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(245,215,186,0.45),transparent_72%)]" />
     </div>
   )
 
@@ -164,7 +178,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
       <div className={cn(sidebar && "lg:pl-[272px]", "relative z-10")}>
         <header
           className={cn(
-            "sticky top-0 z-30 border-b border-[#D4A853]/25 bg-[#FFF8F0]/62 backdrop-blur-xl supports-[backdrop-filter]:bg-[#FFF8F0]/50 dark:bg-[#1c2615]/82 dark:supports-[backdrop-filter]:bg-[#1c2615]/68",
+            "sticky top-0 z-30 border-b border-[#D4A853]/25 bg-[#FFF8F0]/95 dark:bg-[#1c2615]/95",
             !sidebar && "border-border"
           )}
         >
@@ -180,6 +194,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
                 >
                   <Menu className="size-5" />
                 </button>
+                {back}
                 <nav
                   aria-label="Breadcrumb"
                   className="flex min-w-0 flex-1 items-center gap-1.5 text-[12.5px] text-muted-foreground sm:gap-2"

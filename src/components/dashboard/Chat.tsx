@@ -2,14 +2,16 @@
 "use client"
 
 import * as React from "react"
+import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
 import { Send, MessageSquare, ImagePlus, Check, CheckCheck, ArrowLeft, Search, Video } from "lucide-react"
 import { toast } from "@/lib/toast-store"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useChatStore, type ChatMessage } from "@/lib/chat-store"
 import { emitRealtime, getRealtimeSocket } from "@/lib/realtime"
-import { VideoCall } from "@/components/chat/VideoCall"
 import { cn } from "@/lib/utils"
+
+const VideoCall = dynamic(() => import("@/components/chat/VideoCall").then((m) => m.VideoCall), { ssr: false })
 
 type InboxItem = {
   id: string
@@ -204,7 +206,7 @@ export function Chat() {
       if (document.hidden) return
       void loadInbox()
       if (conversationId) void loadMessages(undefined, true)
-    }, 6000)
+    }, 10000)
     return () => window.clearInterval(t)
   }, [user, me, conversationId, loadInbox, loadMessages])
 

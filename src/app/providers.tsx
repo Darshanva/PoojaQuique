@@ -10,6 +10,7 @@ import { AuthProvider } from "@/components/auth/AuthProvider"
 import { StoreHydrator } from "@/components/StoreHydrator"
 import { Suspense } from "react"
 import dynamic from "next/dynamic"
+import { installBackHistory } from "@/lib/nav-history"
 
 // Dev-only: loaded as a separate chunk in development, never fetched in production
 const ReactQueryDevtools = dynamic(
@@ -31,6 +32,7 @@ function getQueryClient() {
 
 function ClientProviders({ children }: { children: React.ReactNode }) {
   const [queryClient] = React.useState(getQueryClient)
+  React.useEffect(() => { installBackHistory() }, [])
 
   return (
     <QueryClientProvider client={queryClient}>

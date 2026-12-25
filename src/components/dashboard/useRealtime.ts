@@ -9,12 +9,9 @@ import { emitRealtime, onRealtime } from "@/lib/realtime"
  *
  * How it achieves "real time" without a separate backend process:
  * - BroadcastChannel: instantly notifies other open tabs/windows of changes.
- * - storage events: fallback cross-tab sync.
- * - A poll interval: keeps numbers fresh and is the hook point for a real
- *   API/websocket later (swap `fetcher` for a fetch/WebSocket subscription).
- *
- * To wire a real backend, pass a `fetcher` that calls your API route; the hook
- * will re-run it on the interval and whenever a broadcast occurs.
+ * - A Socket.IO subscription (via onRealtime) for real server events.
+ * - A poll interval as a delivery fallback; skipped while the tab is hidden
+ *   and deduplicated against in-flight requests to avoid duplicate API calls.
  */
 
 export interface RealtimeOptions<T> {
@@ -22,7 +19,7 @@ export interface RealtimeOptions<T> {
   initial: T
   /** Optional async loader. If provided, it is called on mount and on each tick. */
   fetcher?: () => Promise<T>
-  /** Poll interval in milliseconds. Defaults to 15000. */
+  /** Poll interval in milliseconds. Defaults to 60000. */
   intervalMs?: number
   /** BroadcastChannel name to listen on for cross-tab updates. */
   channelName?: string
@@ -39,44 +36,55 @@ export function useRealtime<T>({
   const [error, setError] = React.useState<string | null>(null)
   const [lastUpdated, setLastUpdated] = React.useState<Date>(() => new Date())
   const fetcherRef = React.useRef(fetcher)
+  const activeRef = React.useRef(true)
+  const inFlightRef = React.useRef<Promise<void> | null>(null)
 
   React.useEffect(() => {
     fetcherRef.current = fetcher
   }, [fetcher])
 
+  React.useEffect(() => {
+    activeRef.current = true
+    return () => { activeRef.current = false }
+  }, [])
+
   const refresh = React.useCallback(async () => {
     const fn = fetcherRef.current
     if (!fn) {
-      setLastUpdated(new Date())
+      if (activeRef.current) setLastUpdated(new Date())
       return
     }
-    try {
-      const next = await fn()
-      setData(next)
-      setError(null)
-      setLastUpdated(new Date())
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to refresh")
-    } finally {
-      setLoading(false)
-    }
+    // Deduplicate overlapping triggers (poll + socket + cross-tab broadcast).
+    if (inFlightRef.current) return inFlightRef.current
+    const task = (async () => {
+      try {
+        const next = await fn()
+        if (!activeRef.current) return
+        setData(next)
+        setError(null)
+        setLastUpdated(new Date())
+      } catch (e) {
+        if (activeRef.current) setError(e instanceof Error ? e.message : "Failed to refresh")
+      } finally {
+        inFlightRef.current = null
+        if (activeRef.current) setLoading(false)
+      }
+    })()
+    inFlightRef.current = task
+    return task
   }, [])
 
-  // Initial fetch + polling
+  // Initial fetch + visibility-aware polling
   React.useEffect(() => {
-    let cancelled = false
     void refresh()
-
-    if (!fetcherRef.current) return () => { cancelled = true }
+    if (!fetcherRef.current) return
 
     const id = window.setInterval(() => {
-      if (!cancelled) void refresh()
+      if (document.hidden) return
+      void refresh()
     }, intervalMs)
 
-    return () => {
-      cancelled = true
-      window.clearInterval(id)
-    }
+    return () => window.clearInterval(id)
   }, [refresh, intervalMs])
 
   // Cross-tab broadcast + socket sync
@@ -85,17 +93,18 @@ export function useRealtime<T>({
     try {
       if (typeof window !== "undefined" && "BroadcastChannel" in window) {
         channel = new BroadcastChannel(channelName)
-        channel.onmessage = () => void refresh()
+        channel.onmessage = () => { if (!document.hidden) void refresh() }
       }
     } catch {
       channel = null
     }
 
-    const offBooking = onRealtime("booking:update", () => void refresh())
-    const offAvailability = onRealtime("availability:update", () => void refresh())
-    const offTracking = onRealtime("tracking:update", () => void refresh())
-    const offChat = onRealtime("chat:message", () => void refresh())
-    const offNotification = onRealtime("notification:new", () => void refresh())
+    const onEvent = () => { if (!document.hidden) void refresh() }
+    const offBooking = onRealtime("booking:update", onEvent)
+    const offAvailability = onRealtime("availability:update", onEvent)
+    const offTracking = onRealtime("tracking:update", onEvent)
+    const offChat = onRealtime("chat:message", onEvent)
+    const offNotification = onRealtime("notification:new", onEvent)
 
     return () => {
       channel?.close()

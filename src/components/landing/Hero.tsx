@@ -82,7 +82,7 @@ export function Hero() {
       <div className="relative z-10 w-full min-w-0 max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="max-w-2xl xl:max-w-[640px]">
           {/* Badge */}
-          <div className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-[#D4A853]/45 bg-[#FFF8F0]/88 px-4 py-2 shadow-[0_10px_24px_-16px_rgba(41,37,36,0.6)] backdrop-blur-sm">
+          <div className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-[#D4A853]/45 bg-[#FFF8F0]/88 px-4 py-2 shadow-[0_10px_24px_-16px_rgba(41,37,36,0.6)]">
             <span aria-hidden="true" className="size-2 shrink-0 animate-pulse rounded-full bg-success" />
             <span className="text-[13px] font-semibold text-[#303D25]">
               India&apos;s Trusted Pooja Service Platform
@@ -99,7 +99,7 @@ export function Hero() {
           </p>
 
           {/* Search pill — reference layout: city input + terracotta Find Pujaris */}
-          <div className="mt-7 max-w-[540px] rounded-[1.5rem] border border-white/70 bg-[#FFFDF8]/95 p-2 shadow-[0_28px_60px_-30px_rgba(41,37,36,0.7)] backdrop-blur-sm sm:rounded-full">
+          <div className="mt-7 max-w-[540px] rounded-[1.5rem] border border-white/70 bg-[#FFFDF8]/95 p-2 shadow-[0_28px_60px_-30px_rgba(41,37,36,0.7)] sm:rounded-full">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2">
                 <MapPin className="size-4 shrink-0 text-[#C97858]" aria-hidden="true" />
@@ -131,7 +131,7 @@ export function Hero() {
           </div>
 
           {/* Reference trust card */}
-          <div className="mt-7 max-w-3xl rounded-[1.5rem] border border-white/80 bg-[#FFFDF8]/94 p-4 shadow-[0_30px_64px_-34px_rgba(41,37,36,0.68)] backdrop-blur-sm sm:p-5">
+          <div className="mt-7 max-w-3xl rounded-[1.5rem] border border-white/80 bg-[#FFFDF8]/94 p-4 shadow-[0_30px_64px_-34px_rgba(41,37,36,0.68)] sm:p-5">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {trustPillars.map((t) => (
                 <div key={t.label} className="flex items-center gap-3 md:flex-col md:items-start md:gap-2">

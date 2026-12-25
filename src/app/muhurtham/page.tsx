@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { BackButton } from "@/components/ui/BackButton"
 
 export default function MuhurthamPage() {
   const [location, setLocation] = React.useState("Mumbai")
@@ -23,7 +24,8 @@ export default function MuhurthamPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-background px-4 py-8">
+    <main className="relative min-h-dvh bg-background px-4 pt-16 pb-8">
+      <BackButton label="Back" className="absolute top-4 left-4 z-40" />
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-soft">
           <h1 className="font-heading text-2xl font-bold">Muhurtham Finder</h1>

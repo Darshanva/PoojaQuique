@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { BackButton } from "@/components/ui/BackButton"
 
 type Msg = { role: "user" | "assistant"; text: string }
 
@@ -27,7 +28,8 @@ export default function AiShastriPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-background px-4 py-8">
+    <main className="relative min-h-dvh bg-background px-4 pt-16 pb-8">
+      <BackButton label="Back" className="absolute top-4 left-4 z-40" />
       <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-soft">
         <h1 className="font-heading text-2xl font-bold">AI Shastri</h1>
         <p className="text-sm text-muted-foreground mt-1">Ask for puja recommendations, muhurtham guidance, or booking help.</p>

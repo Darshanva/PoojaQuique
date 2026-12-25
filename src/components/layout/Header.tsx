@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation"
 import { SERVICE_CITIES } from "@/lib/locations"
 import { toast } from "@/lib/toast-store"
 import { Foliage } from "@/components/ui/foliage"
+import { BackButton } from "@/components/ui/BackButton"
 
 const cities = [...SERVICE_CITIES]
 
@@ -121,6 +122,11 @@ export function Header() {
               PujaQuick
             </span>
           </Link>
+
+          {/* Universal back navigation on all public pages except the landing page */}
+          {pathname !== "/" && (
+            <BackButton variant="glass" className="shrink-0 min-w-11 px-2.5 sm:px-4" />
+          )}
 
           {/* Tablet + Desktop Navigation (hidden below lg so the tablet header never overflows) */}
           <div className="hidden lg:flex items-center gap-1">

@@ -21,10 +21,15 @@ export function getRealtimeSocket() {
   socket.on("connect_error", () => {
     // keep silent in console; app works without realtime
   })
-  if (typeof window !== "undefined") {
-    window.addEventListener("online", () => { if (!socket?.connected) socket?.connect() })
-    window.addEventListener("offline", () => { socket?.disconnect() })
-  }
+  window.addEventListener("online", () => {
+    if (!document.hidden && !socket?.connected) socket?.connect()
+  })
+  window.addEventListener("offline", () => { socket?.disconnect() })
+  // Pause reconnection attempts in background tabs; resume immediately on focus.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) socket?.disconnect()
+    else if (navigator.onLine && !socket?.connected) socket?.connect()
+  })
   return socket
 }
 

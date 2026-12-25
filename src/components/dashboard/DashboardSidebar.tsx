@@ -100,8 +100,8 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
         {/* Reference foliage at the sidebar's top-left corner */}
         <Foliage side="left" size="sm" />
         <div className="pattern-jaali absolute inset-0 opacity-25 [mask-image:linear-gradient(to_bottom,black,transparent_78%)]" />
-        <div className="absolute -left-20 top-28 size-60 rounded-full bg-[radial-gradient(closest-side,rgba(212,168,83,0.26),transparent)] blur-2xl" />
-        <div className="absolute -right-24 bottom-36 size-64 rounded-full bg-[radial-gradient(closest-side,rgba(255,177,110,0.2),transparent)] blur-2xl" />
+        <div className="absolute -left-20 top-28 size-60 rounded-full bg-[radial-gradient(closest-side,rgba(212,168,83,0.22),transparent_72%)]" />
+        <div className="absolute -right-24 bottom-36 size-64 rounded-full bg-[radial-gradient(closest-side,rgba(255,177,110,0.18),transparent_72%)]" />
       </div>
 
       {/* Brand */}
