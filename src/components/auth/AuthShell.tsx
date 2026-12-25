@@ -26,20 +26,24 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
       {/* Brand panel — temple at sunset */}
       <aside className="relative hidden overflow-hidden bg-[#25351F] lg:block">
         <Image
-          src="/temple-hero.jpg"
+          src="/hero-temple-sunset-mobile.jpg"
           alt=""
           fill
-          sizes="(min-width: 1024px) 512px, 50vw"
-          className="object-cover object-[center_35%] opacity-85"
-          priority
+          sizes="(min-width: 1024px) 512px, 1px"
+          loading="eager"
+          className="object-cover object-[50%_42%]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(37,53,31,0.55)_0%,rgba(37,53,31,0.18)_45%,rgba(37,53,31,0.88)_100%)]"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,33,18,0.42)_0%,rgba(22,33,18,0.34)_22%,rgba(22,33,18,0.42)_50%,rgba(22,33,18,0.62)_76%,rgba(20,30,16,0.90)_100%)]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#25351F] to-transparent"
+          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(22,33,18,0.66)_0%,rgba(22,33,18,0.42)_38%,rgba(22,33,18,0.14)_68%,rgba(22,33,18,0)_88%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#25351F] to-transparent"
         />
 
         <div className="relative flex h-full flex-col justify-between p-8 xl:p-10">

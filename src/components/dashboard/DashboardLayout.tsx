@@ -150,17 +150,17 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
 
   const atmosphere = (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      {/* Approved sunset strip melts into the warm canvas behind the top of the page */}
+      {/* Golden-hour temple artwork melts into the warm canvas behind the top of the page */}
       <div className="absolute inset-x-0 top-0 h-[440px]">
         <Image
-          src="/sunset-strip.jpg"
+          src="/hero-temple-sunset-wide.jpg"
           alt=""
           fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[center_42%] opacity-55 [mask-image:linear-gradient(to_bottom,black_8%,transparent_94%)]"
+          sizes="(min-width: 1024px) 78vw, 100vw"
+          className="object-cover object-[64%_10%] [mask-image:linear-gradient(to_bottom,black_6%,rgba(0,0,0,0.74)_48%,transparent_94%)]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FFB16E]/30 via-[#FFF2E5]/55 to-background dark:from-[#D4A853]/10 dark:via-[#25351F]/32 dark:to-background" />
+        <div className="absolute inset-0 bg-[linear-gradient(102deg,rgba(255,242,229,0.88)_0%,rgba(255,242,229,0.70)_30%,rgba(255,242,229,0.32)_56%,rgba(255,242,229,0.08)_80%,rgba(255,242,229,0)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-b from-transparent via-[rgba(255,242,229,0.40)] to-background dark:via-[#25351F]/40 dark:to-background" />
       </div>
       {/* Reference foliage behind the header's right-side icons */}
       <Foliage side="right" />
