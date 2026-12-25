@@ -233,7 +233,7 @@ export function SearchClient() {
   return (
     <div className="min-h-dvh">
       {/* Search Header */}
-      <section className="relative py-8 lg:py-12 px-4 sm:px-6 lg:px-8 bg-background">
+      <section className="relative py-8 lg:py-12 px-4 sm:px-6 lg:px-8">
         <div className="particles" />
         <div className="grid-pattern" />
 

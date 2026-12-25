@@ -28,7 +28,7 @@ export default function AiShastriPage() {
   }
 
   return (
-    <main className="relative min-h-dvh bg-background px-4 pt-16 pb-8">
+    <main className="pq-temple-canvas relative min-h-dvh px-4 pt-16 pb-8">
       <BackButton label="Back" className="absolute top-4 left-4 z-40" />
       <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-soft">
         <h1 className="font-heading text-2xl font-bold">AI Shastri</h1>

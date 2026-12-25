@@ -2,14 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useNotificationsStore } from "@/lib/notifications-store"
 import { Bell, ArrowLeft, LogOut, Menu, Home, ChevronRight, LifeBuoy, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Foliage } from "@/components/ui/foliage"
 import { BackButton } from "@/components/ui/BackButton"
 
 interface DashboardLayoutProps {
@@ -148,31 +146,11 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
   const portal = portalName(pathname, user?.role)
   const leaf = currentPageLabel(pathname)
 
-  const atmosphere = (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      {/* Golden-hour temple artwork melts into the warm canvas behind the top of the page */}
-      <div className="absolute inset-x-0 top-0 h-[440px]">
-        <Image
-          src="/hero-temple-sunset-wide.jpg"
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 78vw, 100vw"
-          className="object-cover object-[64%_10%] [mask-image:linear-gradient(to_bottom,black_6%,rgba(0,0,0,0.74)_48%,transparent_94%)]"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(102deg,rgba(255,242,229,0.88)_0%,rgba(255,242,229,0.70)_30%,rgba(255,242,229,0.32)_56%,rgba(255,242,229,0.08)_80%,rgba(255,242,229,0)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-b from-transparent via-[rgba(255,242,229,0.40)] to-background dark:via-[#25351F]/40 dark:to-background" />
-      </div>
-      {/* Reference foliage behind the header's right-side icons */}
-      <Foliage side="right" />
-      <div className="pattern-jaali absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_65%)]" />
-      <div className="absolute -right-32 top-24 size-[440px] rounded-full bg-[radial-gradient(closest-side,rgba(255,177,110,0.25),transparent_72%)]" />
-      <div className="absolute -left-40 top-1/3 size-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(245,215,186,0.45),transparent_72%)]" />
-    </div>
-  )
-
   return (
-    <div className="relative min-h-dvh overflow-x-clip bg-background text-foreground">
-      {atmosphere}
+    // Warm beige canvas with a translucent gold temple watermark anchored to the
+    // right side (see .pq-temple-canvas in globals.css). Card surfaces stay opaque
+    // above it so text, tables and forms keep full contrast.
+    <div className="pq-temple-canvas relative min-h-dvh overflow-x-clip text-foreground">
       {sidebar}
 
       <div className={cn(sidebar && "lg:pl-[272px]", "relative z-10")}>

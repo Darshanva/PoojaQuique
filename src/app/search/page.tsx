@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function SearchPage() {
   return (
-    <div className="flex flex-col min-h-dvh bg-background text-foreground">
+    <div className="pq-temple-canvas flex flex-col min-h-dvh text-foreground">
       <Header />
       <main className="flex-1 pt-16 lg:pt-18">
         <SearchClient />

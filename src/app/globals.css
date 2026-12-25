@@ -419,6 +419,60 @@
     color: transparent;
   }
 
+  /* ============================================================
+     Refined beige canvas — warm sand / sunset-peach glow with a
+     subtle, transparent champagne-gold temple watermark behind
+     dashboards, services, search, booking and content pages.
+     Beige stays dominant; the watermark is a decorative ::before
+     layer (no filter, no blur, no layout shift, loads once).
+     ============================================================ */
+  .pq-temple-canvas {
+    position: relative;
+    isolation: isolate;
+    background-color: #fff8f0;
+    background-image:
+      radial-gradient(1100px 600px at 92% -10%, rgba(255, 177, 110, 0.12), transparent 64%),
+      radial-gradient(900px 560px at -10% 0%, rgba(245, 215, 186, 0.4), transparent 62%),
+      linear-gradient(180deg, rgba(255, 248, 240, 0) 0%, rgba(245, 215, 186, 0.15) 100%);
+    background-repeat: no-repeat;
+    background-size: auto, auto, 100% 100%;
+  }
+  .pq-temple-canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/temple-watermark.webp");
+    background-repeat: no-repeat;
+    background-position: right -1.75rem top 4.75rem;
+    background-size: min(72vw, 300px) auto;
+    opacity: 0.08;
+  }
+  @media (min-width: 640px) {
+    .pq-temple-canvas::before {
+      background-position: right -1.75rem top 5rem;
+      background-size: min(44vw, 430px) auto;
+      opacity: 0.095;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pq-temple-canvas::before {
+      background-position: right -2.25rem top 4.5rem;
+      background-size: clamp(380px, 40vw, 680px) auto;
+      opacity: 0.11;
+    }
+  }
+  .dark .pq-temple-canvas {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(1100px 600px at 92% -10%, rgba(212, 168, 83, 0.1), transparent 64%),
+      radial-gradient(900px 560px at -10% 0%, rgba(201, 120, 88, 0.1), transparent 62%);
+  }
+  .dark .pq-temple-canvas::before {
+    opacity: 0.1;
+  }
+
   /* Calendar day cells (pujari calendar widget) */
   .cal-day {
     display: grid;

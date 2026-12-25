@@ -68,7 +68,7 @@ const posts = [
 
 export default function BlogPage() {
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="pq-temple-canvas min-h-dvh text-foreground">
       <Header />
       <main className="pt-28 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto">

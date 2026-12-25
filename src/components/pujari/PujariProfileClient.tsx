@@ -278,7 +278,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
       </section>
 
       {/* Tabs Section */}
-      <section className="py-8 lg:py-12 px-4 sm:px-6 lg:px-8 bg-background">
+      <section className="py-8 lg:py-12 px-4 sm:px-6 lg:px-8">
         <div className="particles opacity-50" />
         <div className="relative z-10 max-w-7xl mx-auto">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">

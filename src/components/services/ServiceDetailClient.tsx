@@ -94,7 +94,7 @@ export function ServiceDetailClient({ slug }: Props) {
   }
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh">
       {/* Hero */}
       <section className="relative">
         <div className="relative h-[320px] sm:h-[420px] lg:h-[520px] bg-muted">

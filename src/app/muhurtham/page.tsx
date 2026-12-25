@@ -24,7 +24,7 @@ export default function MuhurthamPage() {
   }
 
   return (
-    <main className="relative min-h-dvh bg-background px-4 pt-16 pb-8">
+    <main className="pq-temple-canvas relative min-h-dvh px-4 pt-16 pb-8">
       <BackButton label="Back" className="absolute top-4 left-4 z-40" />
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-soft">
