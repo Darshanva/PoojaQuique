@@ -61,7 +61,7 @@ export function Hero() {
         width={986}
         height={793}
         priority
-        sizes="(max-width: 640px) 100vw, 760px"
+        sizes="(max-width: 640px) 100vw, (min-width: 1024px) 1200px, 900px"
         className="absolute bottom-0 right-0 h-full w-auto max-w-none object-cover object-bottom [mask-image:linear-gradient(to_right,transparent_0%,black_15%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_15%)]"
       />
       {/* Readability: deep-olive vignette on the left + bottom blend into the cream page */}
