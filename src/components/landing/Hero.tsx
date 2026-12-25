@@ -58,8 +58,8 @@ export function Hero() {
       <Image
         src="/temple-hero.jpg"
         alt=""
-        width={789}
-        height={780}
+        width={986}
+        height={793}
         priority
         sizes="(max-width: 640px) 100vw, 760px"
         className="absolute bottom-0 right-0 h-full w-auto max-w-none object-cover object-bottom [mask-image:linear-gradient(to_right,transparent_0%,black_15%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_15%)]"
