@@ -17,6 +17,12 @@ interface DashboardLayoutProps {
 }
 
 const PAGE_LABELS: Record<string, string> = {
+  "bookings-earnings": "Bookings & Earnings",
+  "schedule-availability": "Schedule & Availability",
+  "services-reputation": "Services & Reputation",
+  "my-puja-hub": "My Puja Hub",
+  "rewards-reviews": "Rewards & Reviews",
+  "help-settings": "Help & Settings",
   bookings: "Bookings",
   chat: "Messages",
   wallet: "Wallet",
@@ -122,7 +128,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
     user?.role === "devotee"
       ? "/dashboard/notifications"
       : user?.role === "pujari"
-        ? "/dashboard/pujari/requests"
+        ? "/dashboard/pujari/bookings-earnings#booking-requests"
         : "/dashboard/admin"
 
   const profileHref =

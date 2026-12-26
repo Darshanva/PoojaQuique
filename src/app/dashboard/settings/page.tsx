@@ -1,20 +1,15 @@
-import type { Metadata } from "next"
-import { DashboardGate } from "@/components/dashboard/DashboardGate"
-import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { CustomerSidebar } from "@/components/dashboard/CustomerSidebar"
-import { Settings } from "@/components/dashboard/Settings"
+import { redirect } from "next/navigation"
 
-export const metadata: Metadata = {
-  title: "Settings - PujaQuick",
-  description: "Manage your PujaQuick account settings.",
-}
+/** Legacy deep link — preserved for bookmarks, notifications and internal links. */
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
-export default function SettingsPage() {
-  return (
-    <DashboardGate allowedRoles={["devotee"]}>
-      <DashboardLayout sidebar={<CustomerSidebar />}>
-        <Settings />
-      </DashboardLayout>
-    </DashboardGate>
-  )
+export default async function LegacyRedirectPage({ searchParams }: Props) {
+  const params = await searchParams
+  const qs = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (Array.isArray(value)) value.forEach((v) => qs.append(key, v))
+    else if (value !== undefined) qs.append(key, value)
+  })
+  const query = qs.toString()
+  redirect(`/dashboard/help-settings${query ? `?${query}` : ""}#settings`)
 }

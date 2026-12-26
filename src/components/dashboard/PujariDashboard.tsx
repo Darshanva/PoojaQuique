@@ -434,7 +434,7 @@ export function PujariDashboard() {
           <button
             type="button"
             onClick={() => {
-              router.push("/dashboard/pujari/payouts")
+              router.push("/dashboard/pujari/bookings-earnings#payouts")
             }}
             className="btn-terracotta mt-4 h-11 w-full rounded-xl text-[12.5px] font-semibold"
           >

@@ -1,20 +1,15 @@
-import type { Metadata } from "next"
-import { DashboardGate } from "@/components/dashboard/DashboardGate"
-import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { CustomerSidebar } from "@/components/dashboard/CustomerSidebar"
-import { Wallet } from "@/components/dashboard/Wallet"
+import { redirect } from "next/navigation"
 
-export const metadata: Metadata = {
-  title: "Wallet - PujaQuick",
-  description: "Manage your PujaQuick wallet balance and transactions.",
-}
+/** Legacy deep link — preserved for bookmarks, notifications and internal links. */
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
-export default function WalletPage() {
-  return (
-    <DashboardGate allowedRoles={["devotee"]}>
-      <DashboardLayout sidebar={<CustomerSidebar />}>
-        <Wallet />
-      </DashboardLayout>
-    </DashboardGate>
-  )
+export default async function LegacyRedirectPage({ searchParams }: Props) {
+  const params = await searchParams
+  const qs = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (Array.isArray(value)) value.forEach((v) => qs.append(key, v))
+    else if (value !== undefined) qs.append(key, value)
+  })
+  const query = qs.toString()
+  redirect(`/dashboard/my-puja-hub${query ? `?${query}` : ""}#wallet`)
 }

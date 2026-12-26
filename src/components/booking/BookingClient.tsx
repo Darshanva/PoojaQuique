@@ -272,10 +272,10 @@ export function BookingClient({ initialData }: BookingClientProps) {
     setIsLoading(false)
     if (paymentNote && paymentNote !== "Wallet payment will be adjusted from your PujaQuick wallet balance.") {
       setSubmitError("Booking placed. Payment not completed (" + paymentNote + "). You can complete payment later from your bookings.")
-      setTimeout(() => router.push("/dashboard/bookings?booked=1"), 2500)
+      setTimeout(() => router.push("/dashboard/my-puja-hub?booked=1#bookings"), 2500)
       return
     }
-    router.push("/dashboard/bookings?booked=1")
+    router.push("/dashboard/my-puja-hub?booked=1#bookings")
   }
 
   const steps = [

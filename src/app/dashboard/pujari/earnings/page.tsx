@@ -1,20 +1,15 @@
-import type { Metadata } from "next"
-import { DashboardGate } from "@/components/dashboard/DashboardGate"
-import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { PujariSidebar } from "@/components/dashboard/PujariSidebar"
-import { Earnings } from "@/components/dashboard/Earnings"
+import { redirect } from "next/navigation"
 
-export const metadata: Metadata = {
-  title: "Pujari Earnings - PujaQuick",
-  description: "Track your pujari earnings and payouts.",
-}
+/** Legacy deep link — preserved for bookmarks, notifications and internal links. */
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
-export default function PujariEarningsPage() {
-  return (
-    <DashboardGate allowedRoles={["pujari"]}>
-      <DashboardLayout sidebar={<PujariSidebar />}>
-        <Earnings />
-      </DashboardLayout>
-    </DashboardGate>
-  )
+export default async function LegacyRedirectPage({ searchParams }: Props) {
+  const params = await searchParams
+  const qs = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (Array.isArray(value)) value.forEach((v) => qs.append(key, v))
+    else if (value !== undefined) qs.append(key, value)
+  })
+  const query = qs.toString()
+  redirect(`/dashboard/pujari/bookings-earnings${query ? `?${query}` : ""}#earnings`)
 }

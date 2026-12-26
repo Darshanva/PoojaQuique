@@ -394,7 +394,7 @@ export function CustomerDashboard() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => router.push("/dashboard/bookings")}
+                          onClick={() => router.push("/dashboard/my-puja-hub#bookings")}
                           className="inline-flex min-h-11 items-center rounded-xl px-2.5 text-xs font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground"
                         >
                           Details
@@ -412,7 +412,7 @@ export function CustomerDashboard() {
             </p>
             <button
               type="button"
-              onClick={() => router.push("/dashboard/bookings")}
+              onClick={() => router.push("/dashboard/my-puja-hub#bookings")}
               className="text-xs font-semibold text-premium transition hover:underline"
             >
               View all →

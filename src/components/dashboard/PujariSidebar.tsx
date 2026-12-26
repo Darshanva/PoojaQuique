@@ -5,12 +5,9 @@ import {
   BadgeCheck,
   CalendarDays,
   ClipboardList,
-  Clock3,
   MessageSquare,
   ShieldCheck,
   Sparkles,
-  Star,
-  Wallet,
 } from "lucide-react"
 import { DashboardSidebar, type DashboardNavItem } from "@/components/dashboard/DashboardSidebar"
 import { useBookingsStore } from "@/lib/bookings-store"
@@ -41,10 +38,20 @@ export function PujariSidebar() {
   const items: DashboardNavItem[] = [
     { href: "/dashboard/pujari", label: "Overview", icon: <ClipboardList className="size-4" /> },
     {
-      href: "/dashboard/pujari/requests",
-      label: "Booking requests",
+      href: "/dashboard/pujari/bookings-earnings",
+      label: "Bookings & Earnings",
       icon: <Sparkles className="size-4" />,
       ...(pending > 0 ? { badge: pending } : {}),
+    },
+    {
+      href: "/dashboard/pujari/schedule-availability",
+      label: "Schedule & Availability",
+      icon: <CalendarDays className="size-4" />,
+    },
+    {
+      href: "/dashboard/pujari/services-reputation",
+      label: "Services & Reputation",
+      icon: <ClipboardList className="size-4" />,
     },
     {
       href: "/dashboard/pujari/chat",
@@ -52,13 +59,7 @@ export function PujariSidebar() {
       icon: <MessageSquare className="size-4" />,
       ...(unreadMessages > 0 ? { badge: unreadMessages } : {}),
     },
-    { href: "/dashboard/pujari/calendar", label: "Calendar", icon: <CalendarDays className="size-4" /> },
-    { href: "/dashboard/pujari/earnings", label: "Earnings", icon: <Wallet className="size-4" /> },
-    { href: "/dashboard/pujari/services", label: "Services", icon: <ClipboardList className="size-4" /> },
-    { href: "/dashboard/pujari/reviews", label: "Reviews", icon: <Star className="size-4" />, group: "account" },
-    { href: "/dashboard/pujari/payouts", label: "Payouts", icon: <Wallet className="size-4" />, group: "account" },
     { href: "/dashboard/pujari/profile", label: "Profile", icon: <BadgeCheck className="size-4" />, group: "account" },
-    { href: "/dashboard/pujari/availability", label: "Availability", icon: <Clock3 className="size-4" />, group: "account" },
   ]
 
   return (

@@ -6,7 +6,7 @@ import { useBookingsStore } from "@/lib/bookings-store"
 import { useWalletStore } from "@/lib/wallet-store"
 import { toast } from "@/lib/toast-store"
 
-export function LoyaltyPoints() {
+export function LoyaltyPoints({ embedded = false }: { embedded?: boolean } = {}) {
   const bookings = useBookingsStore((s) => s.bookings)
   const addFunds = useWalletStore((s) => s.addFunds)
   const [redeemed, setRedeemed] = React.useState(false)
@@ -24,9 +24,9 @@ export function LoyaltyPoints() {
   }
 
   return (
-    <div className="max-w-2xl">
-      <div className="rounded-2xl border border-line bg-surface p-4 sm:p-6 shadow-soft">
-        <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Loyalty Points</h1>
+    <div className={embedded ? "" : "max-w-2xl"}>
+      <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5 shadow-soft">
+        {!embedded && <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Loyalty Points</h1>}
         <p className="text-[13px] text-muted-foreground mt-1">Earn 100 points for every completed ceremony. Redeem 100 points for ₹100 wallet credit.</p>
 
         <div className="mt-6 flex items-end gap-3">

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Plus, Pencil, Trash2, Save, X, ImageIcon } from "lucide-react"
 import { emitRealtime } from "@/lib/realtime"
+import { cn } from "@/lib/utils"
 
 export interface PujariService {
   id: string
@@ -49,7 +50,7 @@ async function fetchServices(): Promise<{ services: PujariService[]; rating: num
 
 const emptyForm = { name: "", price: "", minPrice: "", maxPrice: "", priceType: "fixed" as "fixed" | "range", duration: "", description: "", image: "", on: true }
 
-export function PujariServices() {
+export function PujariServices({ embedded = false }: { embedded?: boolean } = {}) {
   const [services, setServices] = React.useState<PujariService[]>([])
   const [loading, setLoading] = React.useState(true)
   const [loadError, setLoadError] = React.useState<string | null>(null)
@@ -156,12 +157,12 @@ export function PujariServices() {
   }
 
   return (
-    <div className="max-w-5xl">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
+    <div className={embedded ? "" : "max-w-5xl"}>
+      <div className={embedded ? "flex flex-wrap items-center justify-end gap-4 mb-3" : "flex flex-wrap items-center justify-between gap-4 mb-6"}>
+        {!embedded && <div>
           <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Service Management</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Add, edit, price, and control the services you offer.</p>
-        </div>
+        </div>}
         <Button onClick={startAdd} className="gap-2"><Plus className="size-4" />Add Service</Button>
       </div>
 

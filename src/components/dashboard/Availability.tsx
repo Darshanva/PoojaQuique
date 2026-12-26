@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { onRealtime } from "@/lib/realtime"
+import { cn } from "@/lib/utils"
 import { Wifi, WifiOff } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import { useAuth } from "@/components/auth/AuthProvider"
@@ -33,7 +34,7 @@ const STATUS_COPY: Record<
   },
 }
 
-export function Availability() {
+export function Availability({ embedded = false }: { embedded?: boolean } = {}) {
   const { user } = useAuth()
   const [status, setStatus] = React.useState<AvailabilityStatus>("offline")
   const [hydrated, setHydrated] = React.useState(false)
@@ -85,8 +86,8 @@ export function Availability() {
   const copy = STATUS_COPY[status]
 
   return (
-    <div className="rounded-2xl border border-line bg-card p-4 sm:p-6 shadow-soft max-w-3xl">
-      <div className="flex items-center justify-between mb-5">
+    <div className={cn("rounded-2xl border border-line bg-card p-4 shadow-soft", !embedded && "sm:p-6 max-w-3xl")}>
+      <div className={cn("flex items-center justify-between", embedded ? "mb-4" : "mb-5")}>
         <h2 className="text-[15px] font-bold">Availability</h2>
         <span className={`pill ${copy.badgeClass}`}>{copy.badge}</span>
       </div>
@@ -108,7 +109,7 @@ export function Availability() {
         </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-between rounded-xl border border-line p-4">
+      <div className={cn("flex items-center justify-between rounded-xl border border-line p-4", embedded ? "mt-4" : "mt-6")}>
         <div>
           <p className="text-[14px] font-semibold text-foreground">Accepting bookings</p>
           <p className="text-[12px] text-muted-foreground mt-0.5">

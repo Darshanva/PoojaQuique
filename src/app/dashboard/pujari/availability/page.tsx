@@ -1,20 +1,15 @@
-import type { Metadata } from "next"
-import { DashboardGate } from "@/components/dashboard/DashboardGate"
-import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
-import { PujariSidebar } from "@/components/dashboard/PujariSidebar"
-import { Availability } from "@/components/dashboard/Availability"
+import { redirect } from "next/navigation"
 
-export const metadata: Metadata = {
-  title: "Availability - PujaQuick",
-  description: "Control whether you are online and accepting bookings.",
-}
+/** Legacy deep link — preserved for bookmarks, notifications and internal links. */
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
-export default function PujariAvailabilityPage() {
-  return (
-    <DashboardGate allowedRoles={["pujari"]}>
-      <DashboardLayout sidebar={<PujariSidebar />}>
-        <Availability />
-      </DashboardLayout>
-    </DashboardGate>
-  )
+export default async function LegacyRedirectPage({ searchParams }: Props) {
+  const params = await searchParams
+  const qs = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (Array.isArray(value)) value.forEach((v) => qs.append(key, v))
+    else if (value !== undefined) qs.append(key, value)
+  })
+  const query = qs.toString()
+  redirect(`/dashboard/pujari/schedule-availability${query ? `?${query}` : ""}#availability`)
 }

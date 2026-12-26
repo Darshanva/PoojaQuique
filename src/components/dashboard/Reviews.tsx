@@ -10,7 +10,7 @@ import { useAuth } from "@/components/auth/AuthProvider"
 type ReviewItem = { id: string; userName: string; rating: number; title: string; comment: string; date: string; ceremony: string }
 type BookingOption = { id: string; label: string; pujariId: string }
 
-export function Reviews() {
+export function Reviews({ embedded = false }: { embedded?: boolean } = {}) {
   const { user } = useAuth()
   const [reviews, setReviews] = React.useState<ReviewItem[]>([])
   const [bookings, setBookings] = React.useState<BookingOption[]>([])
@@ -40,7 +40,7 @@ export function Reviews() {
         const completed = (bData.bookings || []).filter((b) => String(b.status || "").toLowerCase() === "completed")
         const opts = completed.map((b) => ({ id: String(b.id), pujariId: String(b.pujariId || ""), label: String((b.notes || (b.service as {name?:string} | undefined)?.name || "Puja")) + " - " + String(b.scheduledTime || "").slice(0,10) }))
         setBookings(opts)
-        // Deep link from Bookings "Review" button: /dashboard/reviews?bookingId=<id>
+        // Deep link from Bookings "Review" button: /dashboard/rewards-reviews?bookingId=<id>
         const wanted = new URLSearchParams(window.location.search).get("bookingId")
         if (wanted && opts.some((o) => o.id === wanted)) setBookingId(wanted)
         else if (opts[0]) setBookingId(opts[0].id)
@@ -68,9 +68,9 @@ export function Reviews() {
 
   return (
     <div     className="animate-in fade-in duration-300">
-      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="font-heading text-xl font-bold">Reviews & Ratings</h3>
+      <div className={cn("rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-soft", !embedded && "mb-8")}>
+        <div className={cn("flex items-center justify-between", embedded ? "mb-3 justify-end" : "mb-6")}>
+          {!embedded && <h3 className="font-heading text-xl font-bold">Reviews & Ratings</h3>}
           <Button variant="outline" size="sm" onClick={() => document.getElementById("review-form")?.scrollIntoView({ behavior: "smooth" })}><Star className="size-4 mr-2" /> Write Review</Button>
         </div>
 

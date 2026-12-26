@@ -6,7 +6,7 @@ import { Heart, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useWishlistStore } from "@/lib/wishlist-store"
 
-export function Wishlist() {
+export function Wishlist({ embedded = false }: { embedded?: boolean } = {}) {
   const { items, addNext, removeItem } = useWishlistStore()
   const [notice, setNotice] = React.useState<string | null>(null)
 
@@ -27,11 +27,11 @@ export function Wishlist() {
   }
 
   return (
-    <div className="max-w-4xl">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div className={embedded ? "" : "max-w-4xl"}>
+      <div className={embedded ? "flex flex-wrap items-center justify-between gap-3 mb-3" : "flex flex-wrap items-end justify-between gap-4 mb-6"}>
         <div>
-          <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Wishlist</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
+          {!embedded && <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Wishlist</h1>}
+          <p className="text-[12px] text-muted-foreground">
             {items.length} saved {items.length === 1 ? "ceremony" : "ceremonies"}
           </p>
         </div>

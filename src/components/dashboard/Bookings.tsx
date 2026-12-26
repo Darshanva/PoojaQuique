@@ -2,6 +2,7 @@
 
 import React from "react"
 import { useRouter } from "next/navigation"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useBookingsStore, type BookingStatus, type Booking } from "@/lib/bookings-store"
@@ -23,7 +24,7 @@ function statusIndex(status: BookingStatus) {
   return i === -1 ? 0 : i
 }
 
-export function Bookings() {
+export function Bookings({ embedded = false }: { embedded?: boolean } = {}) {
   const router = useRouter()
   const bookings = useBookingsStore((state) => state.bookings)
   const cancelBooking = useBookingsStore((state) => state.cancelBooking)
@@ -63,11 +64,11 @@ export function Bookings() {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
-      <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className={cn("rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-soft", !embedded && "mb-8")}>
+      <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between", embedded ? "mb-3" : "mb-4")}>
         <div className="min-w-0">
-          <h3 className="font-heading text-xl font-bold">My Bookings</h3>
-          <p className="text-sm text-muted-foreground">{bookings.length} total bookings</p>
+          {!embedded && <h3 className="font-heading text-xl font-bold">My Bookings</h3>}
+          <p className="text-xs text-muted-foreground">{bookings.length} total bookings</p>
         </div>
         <Button variant="outline" size="sm" className="w-full shrink-0 justify-center sm:w-auto" onClick={() => router.push("/search")}>Book another</Button>
       </div>
@@ -111,7 +112,7 @@ export function Bookings() {
                     ) : (
                       <Button variant="outline" size="sm" onClick={() => router.push("/search")}><User className="size-3.5 mr-1" />Find pujari</Button>
                     )}
-                    {booking.status === "completed" && <Button variant="ghost" size="sm" onClick={() => router.push(`/dashboard/reviews?bookingId=${encodeURIComponent(booking.id)}`)}><Star className="size-3.5 mr-1" />Review</Button>}
+                    {booking.status === "completed" && <Button variant="ghost" size="sm" onClick={() => router.push(`/dashboard/rewards-reviews?bookingId=${encodeURIComponent(booking.id)}`)}><Star className="size-3.5 mr-1" />Review</Button>}
                   </div>
                 </li>
               )
@@ -189,7 +190,7 @@ export function Bookings() {
                   ) : (
                     <Button size="sm" variant="outline" onClick={() => router.push("/search")}><User className="size-3.5 mr-1" />Find pujari</Button>
                   )}
-                  {selected.status === "completed" && <Button size="sm" variant="ghost" onClick={() => router.push(`/dashboard/reviews?bookingId=${encodeURIComponent(selected.id)}`)}><Star className="size-3.5 mr-1" />Review</Button>}
+                  {selected.status === "completed" && <Button size="sm" variant="ghost" onClick={() => router.push(`/dashboard/rewards-reviews?bookingId=${encodeURIComponent(selected.id)}`)}><Star className="size-3.5 mr-1" />Review</Button>}
                   <Button size="sm" variant="outline" onClick={() => window.open(`/api/bookings/invoice?id=${encodeURIComponent(selected.id)}`, "_blank", "noopener")}>Invoice</Button>
                 </div>
               )}

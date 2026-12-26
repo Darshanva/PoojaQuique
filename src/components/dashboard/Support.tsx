@@ -9,7 +9,7 @@ import { LifeBuoy, Plus, MessageSquare } from "lucide-react"
 
 const STATUS: Record<TicketStatus, string> = { open: "bg-warning/10 text-warning", in_progress: "bg-primary/10 text-primary", resolved: "bg-success/10 text-success", closed: "bg-muted text-muted-foreground" }
 
-export function SupportPanel() {
+export function SupportPanel({ embedded = false }: { embedded?: boolean } = {}) {
   const { tickets, createTicket, updateStatus } = useSupportStore()
   const [open, setOpen] = React.useState(false)
   const [subject, setSubject] = React.useState("")
@@ -26,12 +26,12 @@ export function SupportPanel() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
+    <div className={embedded ? "space-y-4" : "max-w-4xl space-y-6"}>
+      <div className="flex items-center justify-end gap-4">
+        {!embedded && <div>
           <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight flex items-center gap-2"><LifeBuoy className="size-6 text-primary" />Support</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Raise a ticket for bookings, payments, refunds, or account help.</p>
-        </div>
+        </div>}
         <Button onClick={() => setOpen((v) => !v)} className="gap-2"><Plus className="size-4" />{open ? "Close" : "New ticket"}</Button>
       </div>
 

@@ -15,7 +15,7 @@ const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   cancelled: { label: "Cancelled", className: "bg-muted text-muted-foreground" },
 }
 
-export function Requests() {
+export function Requests({ embedded = false }: { embedded?: boolean } = {}) {
   const router = useRouter()
   const bookings = useBookingsStore((state) => state.bookings)
   const updateBookingStatus = useBookingsStore((state) => state.updateBookingStatus)
@@ -33,16 +33,11 @@ export function Requests() {
   }
 
   return (
-    <div
-      
-      
-      
-      
-     className="animate-in fade-in duration-300">
-      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="font-heading text-xl font-bold">Booking Requests</h3>
-          <Button variant="outline" size="sm" onClick={() => { router.push("/dashboard/pujari/requests") }}><Search className="size-4 mr-2" /> View All</Button>
+    <div className="animate-in fade-in duration-300">
+      <div className={cn("rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-soft", !embedded && "mb-8")}>
+        <div className={cn("flex items-center justify-between", embedded ? "mb-3 justify-end" : "mb-6")}>
+          {!embedded && <h3 className="font-heading text-xl font-bold">Booking Requests</h3>}
+          {!embedded && <Button variant="outline" size="sm" onClick={() => { router.push("/dashboard/pujari/bookings-earnings#booking-requests") }}><Search className="size-4 mr-2" /> View All</Button>}
         </div>
 
         <div className="space-y-3">
@@ -98,7 +93,7 @@ export function Requests() {
             </div>
           )}
 
-          <div className="mt-8 pt-6 border-t border-border">
+          {!embedded && <div className="mt-8 pt-6 border-t border-border">
             <h4 className="font-heading text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Quick Stats</h4>
             <div className="grid grid-cols-3 gap-3">
               <div className="text-center">
@@ -114,7 +109,7 @@ export function Requests() {
                 <p className="text-xs text-muted-foreground">Total Requests</p>
               </div>
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </div>

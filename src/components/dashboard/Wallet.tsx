@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowDownLeft, ArrowUpRight, Plus, Wallet as WalletIcon } from "lucide-react"
 import { useWalletStore } from "@/lib/wallet-store"
 
-export function Wallet() {
+export function Wallet({ embedded = false }: { embedded?: boolean } = {}) {
   const { balance, transactions, addFunds, withdraw } = useWalletStore()
   const [notice, setNotice] = React.useState<{ kind: "success" | "error"; text: string } | null>(null)
 
@@ -29,8 +29,8 @@ export function Wallet() {
   }
 
   return (
-    <div className="max-w-4xl">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div className={embedded ? "" : "max-w-4xl"}>
+      {!embedded && <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Wallet</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
@@ -38,7 +38,7 @@ export function Wallet() {
           </p>
         </div>
         <span className="pill bg-success/10 text-success">Active</span>
-      </div>
+      </div>}
 
       {notice ? (
         <div

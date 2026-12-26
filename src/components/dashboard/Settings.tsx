@@ -21,7 +21,7 @@ const DEFAULTS: Preferences = {
   smsNotifications: false,
 }
 
-export function Settings() {
+export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
   const { setTheme } = useTheme()
   const [prefs, setPrefs] = React.useState<Preferences>(DEFAULTS)
   const [saved, setSaved] = React.useState(false)
@@ -43,13 +43,13 @@ export function Settings() {
   }
 
   return (
-    <div className="max-w-2xl">
-      <div className="mb-6">
+    <div className={embedded ? "" : "max-w-2xl"}>
+      {!embedded && <div className="mb-6">
         <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Settings</h1>
         <p className="text-[13px] text-muted-foreground mt-1">
           Manage notifications, appearance and language.
         </p>
-      </div>
+      </div>}
 
       {saved ? (
         <div className="mb-4 flex items-center gap-2 rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm font-medium text-success">

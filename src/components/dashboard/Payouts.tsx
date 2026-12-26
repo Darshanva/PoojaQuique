@@ -12,7 +12,7 @@ interface Payout {
   date: string
 }
 
-export function Payouts() {
+export function Payouts({ embedded = false }: { embedded?: boolean } = {}) {
   const [payouts, setPayouts] = React.useState<Payout[]>([])
   const [available, setAvailable] = React.useState(0)
   const [loading, setLoading] = React.useState(true)
@@ -44,12 +44,12 @@ export function Payouts() {
   }
 
   return (
-    <div className="max-w-4xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div>
+    <div className={embedded ? "" : "max-w-4xl"}>
+      <div className={embedded ? "flex flex-wrap items-center justify-end gap-2 mb-3" : "flex flex-wrap items-center justify-between gap-3 mb-6"}>
+        {!embedded && <div>
           <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">Payouts</h1>
           <p className="text-[13px] text-muted-foreground mt-1">Withdraw your earnings to your bank account. Available: ₹{available.toLocaleString("en-IN")}</p>
-        </div>
+        </div>}
         <div className="flex items-center gap-2">
           <input type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount (₹)" className="h-10 px-3 rounded-xl border border-line bg-surface text-sm w-36" aria-label="Payout amount" />
           <button

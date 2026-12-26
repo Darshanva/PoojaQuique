@@ -4,9 +4,10 @@ import * as React from "react"
 import { toast } from "@/lib/toast-store"
 import { Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { useBookingsStore } from "@/lib/bookings-store"
 
-export function Earnings() {
+export function Earnings({ embedded = false }: { embedded?: boolean } = {}) {
   const bookings = useBookingsStore((st) => st.bookings)
   const earnings = bookings.map((b) => ({
     id: b.id,
@@ -26,19 +27,14 @@ export function Earnings() {
   }, [])
 
   return (
-    <div
-      
-      
-      
-      
-     className="animate-in fade-in duration-300">
-      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 mb-8 shadow-soft">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="font-heading text-xl font-bold">Earnings</h3>
+    <div className="animate-in fade-in duration-300">
+      <div className={cn("rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-soft", !embedded && "mb-8")}>
+        <div className={cn("flex items-center justify-between", embedded ? "mb-3 justify-end" : "mb-6")}>
+          {!embedded && <h3 className="font-heading text-xl font-bold">Earnings</h3>}
           <Button variant="outline" size="sm" onClick={() => { const blob = new Blob([["Ceremony,Amount,Date", ...earnings.map(e => `${e.ceremony},${e.amount},${e.date}`)].join("\n")], {type:"text/csv"}); const u = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download="pujaquick-earnings.csv"; a.click(); URL.revokeObjectURL(u); toast.success("Earnings exported to CSV.") }}><Download className="size-4 mr-2" /> Export</Button>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mb-8">
+        <div className={cn("grid grid-cols-2 gap-4", embedded ? "mb-4" : "mb-8")}>
           <div className="glass p-3 sm:p-4 rounded-xl min-w-0">
             <div className="text-[22px] sm:text-3xl font-bold break-all text-success">₹{monthlyTotal.toLocaleString("en-IN")}</div>
             <p className="text-xs text-muted-foreground mt-1">Monthly Revenue</p>

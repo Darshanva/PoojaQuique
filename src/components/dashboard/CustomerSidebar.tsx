@@ -5,15 +5,12 @@ import {
   CalendarDays,
   Crown,
   Gift,
-  Heart,
   Home,
   LifeBuoy,
   MessageSquare,
-  Settings as SettingsIcon,
   Bell,
   Star,
   Users,
-  Wallet,
 } from "lucide-react"
 import { DashboardSidebar, type DashboardNavItem } from "@/components/dashboard/DashboardSidebar"
 import { useBookingsStore } from "@/lib/bookings-store"
@@ -51,23 +48,18 @@ export function CustomerSidebar() {
   const items: DashboardNavItem[] = [
     { href: "/dashboard", label: "Overview", icon: <Home className="size-4" /> },
     {
-      href: "/dashboard/bookings",
-      label: "Bookings",
+      href: "/dashboard/my-puja-hub",
+      label: "My Puja Hub",
       icon: <CalendarDays className="size-4" />,
-      ...(bookings.length > 0 ? { badge: bookings.length } : {}),
+      ...(bookings.length > 0 || wishlistCount > 0 ? { badge: bookings.length + wishlistCount } : {}),
     },
+    { href: "/dashboard/rewards-reviews", label: "Rewards & Reviews", icon: <Star className="size-4" /> },
+    { href: "/dashboard/help-settings", label: "Help & Settings", icon: <LifeBuoy className="size-4" /> },
     {
       href: "/dashboard/chat",
       label: "Messages",
       icon: <MessageSquare className="size-4" />,
       ...(unreadMessages > 0 ? { badge: unreadMessages } : {}),
-    },
-    { href: "/dashboard/wallet", label: "Wallet", icon: <Wallet className="size-4" /> },
-    {
-      href: "/dashboard/wishlist",
-      label: "Wishlist",
-      icon: <Heart className="size-4" />,
-      ...(wishlistCount > 0 ? { badge: wishlistCount } : {}),
     },
     {
       href: "/dashboard/family",
@@ -75,11 +67,6 @@ export function CustomerSidebar() {
       icon: <Users className="size-4" />,
       ...(familyCount > 0 ? { badge: familyCount } : {}),
     },
-    { href: "/dashboard/reviews", label: "Reviews", icon: <Star className="size-4" />, group: "account" },
-    { href: "/dashboard/loyalty", label: "Loyalty", icon: <Crown className="size-4" />, group: "account" },
-    { href: "/dashboard/referrals", label: "Referrals & Offers", icon: <Gift className="size-4" />, group: "account" },
-    { href: "/dashboard/support", label: "Support", icon: <LifeBuoy className="size-4" />, group: "account" },
-    { href: "/dashboard/settings", label: "Settings", icon: <SettingsIcon className="size-4" />, group: "account" },
     {
       href: "/dashboard/notifications",
       label: "Notifications",
@@ -87,6 +74,7 @@ export function CustomerSidebar() {
       group: "account",
       ...(unreadNotifications > 0 ? { badge: unreadNotifications > 9 ? "9+" : unreadNotifications } : {}),
     },
+    { href: "/dashboard/referrals", label: "Referrals & Offers", icon: <Gift className="size-4" />, group: "account" },
   ]
 
   return (

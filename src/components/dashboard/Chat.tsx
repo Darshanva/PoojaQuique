@@ -351,7 +351,7 @@ export function Chat() {
                   <a href="/search" className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover">
                     Find a pujari
                   </a>
-                  <a href={user?.role === "pujari" ? "/dashboard/pujari/requests" : "/dashboard/bookings"} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-foreground hover:bg-muted">
+                  <a href={user?.role === "pujari" ? "/dashboard/pujari/bookings-earnings#booking-requests" : "/dashboard/my-puja-hub#bookings"} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-foreground hover:bg-muted">
                     My bookings
                   </a>
                 </div>
@@ -532,7 +532,7 @@ export function Chat() {
                 <a href="/search" className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover">
                   Find a pujari
                 </a>
-                <a href={user?.role === "pujari" ? "/dashboard/pujari/requests" : "/dashboard/bookings"} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-foreground hover:bg-muted">
+                <a href={user?.role === "pujari" ? "/dashboard/pujari/bookings-earnings#booking-requests" : "/dashboard/my-puja-hub#bookings"} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-foreground hover:bg-muted">
                   My bookings
                 </a>
               </div>
