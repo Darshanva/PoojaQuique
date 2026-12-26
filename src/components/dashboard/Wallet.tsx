@@ -15,13 +15,13 @@ export function Wallet({ embedded = false }: { embedded?: boolean } = {}) {
     window.setTimeout(() => setNotice(null), 3000)
   }
 
-  const handleAdd = (amount: number) => {
-    addFunds(amount)
-    flash("success", `₹${amount.toLocaleString("en-IN")} added to your wallet.`)
+  const handleAdd = async (amount: number) => {
+    const r = await addFunds(amount, "wallet_topup")
+    flash(r.ok ? "success" : "error", r.ok ? `₹${amount.toLocaleString("en-IN")} added to your wallet.` : (r.error || "Could not add money."))
   }
 
-  const handleWithdraw = (amount: number) => {
-    if (withdraw(amount)) {
+  const handleWithdraw = async (amount: number) => {
+    if (await withdraw(amount)) {
       flash("success", `₹${amount.toLocaleString("en-IN")} withdrawn from your wallet.`)
     } else {
       flash("error", "Insufficient balance for this withdrawal.")

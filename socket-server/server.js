@@ -1,4 +1,5 @@
 const http = require("http");
+const crypto = require("crypto");
 const { Server } = require("socket.io");
 
 const PORT = process.env.PORT || 4001;
@@ -16,6 +17,31 @@ function corsHeaders(origin) {
     "Access-Control-Allow-Credentials": "true",
     "Content-Type": "application/json",
   };
+}
+
+function verifySessionToken(token) {
+  try {
+    const [payload, sig] = token.split(".");
+    if (!payload || !sig) return null;
+    const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+    if (!secret) return null;
+    const expected = crypto.createHmac("sha256", secret).update(payload).digest("base64url");
+    if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+    const json = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!json || !json.id || !json.role) return null;
+    return json;
+  } catch { return null; }
+}
+
+function sessionFromHandshake(socket) {
+  try {
+    const auth = socket.handshake && socket.handshake.auth;
+    if (auth && typeof auth.token === "string") return verifySessionToken(auth.token);
+  } catch { /* ignore */ }
+  const cookie = socket.handshake && socket.handshake.headers && socket.handshake.headers.cookie ? socket.handshake.headers.cookie : "";
+  const m = cookie.match(/(^|;)pq_session=([^;]+)/);
+  if (!m) return null;
+  try { return verifySessionToken(decodeURIComponent(m[2])); } catch { return null; }
 }
 
 const httpServer = http.createServer((req, res) => {
@@ -53,6 +79,13 @@ const io = new Server(httpServer, {
   },
 });
 
+io.use((socket, next) => {
+  const user = sessionFromHandshake(socket);
+  if (!user) return next(new Error("Unauthorized: invalid session"));
+  socket.data.userId = user.id;
+  next();
+});
+
 io.on("connection", (socket) => {
   console.log("[socket] connected", socket.id);
 
@@ -65,7 +98,12 @@ io.on("connection", (socket) => {
   });
 
   socket.on("booking:update", (payload) => {
-    io.emit("booking:update", payload);
+    if (!payload || typeof payload !== "object") return;
+    const bookingId = typeof payload.bookingId === "string" && payload.bookingId ? payload.bookingId
+      : (typeof payload.id === "string" && payload.id ? payload.id : null);
+    if (bookingId) socket.join(`booking:${bookingId}`);
+    if (bookingId) io.to(`booking:${bookingId}`).emit("booking:update", payload);
+    else socket.emit("booking:update", payload);
   });
 
   socket.on("availability:update", (payload) => {
@@ -73,7 +111,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("chat:message", (payload) => {
-    const room = payload && typeof payload === "object" && payload.conversationId ? String(payload.conversationId) : null;
+    const room = payload && typeof payload === "object" ? (payload.conversationId ? String(payload.conversationId) : null) : null;
     // Room-only delivery: never broadcast private messages to all clients
     if (room) io.to(room).emit("chat:message", payload);
   });
@@ -92,15 +130,18 @@ io.on("connection", (socket) => {
   socket.on("call:reject", relayCall("call:reject"));
 
   socket.on("notification:new", (payload) => {
-    const userId = payload && typeof payload === "object" && payload.userId ? String(payload.userId) : null;
+    if (!payload || typeof payload !== "object") return;
+    const userId = payload.userId ? String(payload.userId) : null;
     if (userId) io.to(`user:${userId}`).emit("notification:new", payload);
-    else io.emit("notification:new", payload);
+    else socket.emit("notification:new", payload);
   });
 
   socket.on("tracking:update", (payload) => {
-    const bookingId = payload && typeof payload === "object" && payload.bookingId ? String(payload.bookingId) : null;
+    if (!payload || typeof payload !== "object") return;
+    const bookingId = payload.bookingId ? String(payload.bookingId) : null;
+    if (bookingId) socket.join(`booking:${bookingId}`);
     if (bookingId) io.to(`booking:${bookingId}`).emit("tracking:update", payload);
-    else io.emit("tracking:update", payload);
+    else socket.emit("tracking:update", payload);
   });
 
   socket.on("disconnect", (reason) => {

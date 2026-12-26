@@ -32,6 +32,7 @@ import {
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { useBookingsStore } from "@/lib/bookings-store"
+import { useWalletStore } from "@/lib/wallet-store"
 import {
   subscribeAvailability,
   getAvailabilitySnapshot,
@@ -257,20 +258,27 @@ export function BookingClient({ initialData }: BookingClientProps) {
       amount: totalPrice,
       location: [formData.address.trim(), formData.city.trim(), formData.pincode.trim()].filter(Boolean).join(", "),
     })
-    // Payment: attempt Razorpay for card/UPI. If not configured/cancelled, booking
-    // stays created with PENDING payment and the user can pay later.
+    // Payment: attempt Razorpay for card/UPI after the DB booking id resolves.
+    // If not configured/cancelled, booking stays with PENDING payment.
     let paymentNote: string | null = null
+    const realBookingId = await booking.ready
     if (formData.paymentMethod === "card" || formData.paymentMethod === "upi") {
       try {
-        await startRazorpayCheckout({ amount: totalPrice, name: formData.name.trim() || user?.name || "Customer", email: formData.email.trim() || user?.email, phone: formData.phone.trim() || user?.phone, description: selectedService.name, bookingId: booking.id })
+        await startRazorpayCheckout({ amount: totalPrice, name: formData.name.trim() || user?.name || "Customer", email: formData.email.trim() || user?.email, phone: formData.phone.trim() || user?.phone, description: selectedService.name, bookingId: realBookingId })
       } catch (e) {
         paymentNote = e instanceof Error ? e.message : "Payment could not be completed"
       }
     } else if (formData.paymentMethod === "wallet") {
-      paymentNote = "Wallet payment will be adjusted from your PujaQuick wallet balance."
+      const res = await fetch("/api/payments/wallet", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ bookingId: realBookingId }) }).catch(() => null)
+      const data = await res?.json().catch(() => null) as { success?: boolean; error?: string } | null
+      if (res?.ok && data?.success) {
+        await useWalletStore.getState().hydrate()
+      } else {
+        paymentNote = data?.error || "Wallet payment could not be completed"
+      }
     }
     setIsLoading(false)
-    if (paymentNote && paymentNote !== "Wallet payment will be adjusted from your PujaQuick wallet balance.") {
+    if (paymentNote) {
       setSubmitError("Booking placed. Payment not completed (" + paymentNote + "). You can complete payment later from your bookings.")
       setTimeout(() => router.push("/dashboard/my-puja-hub?booked=1#bookings"), 2500)
       return

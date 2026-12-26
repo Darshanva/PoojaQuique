@@ -13,7 +13,13 @@ export interface SessionUser {
 }
 
 const COOKIE = "pq_session"
-const SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "pujaquick-dev-secret-change-me"
+const SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7 // 7 days
+
+function getSecret(): string {
+  if (!SECRET) throw new Error("AUTH_SECRET is not configured")
+  return SECRET
+}
 
 function b64url(input: string | Buffer) {
   return Buffer.from(input).toString("base64url")
@@ -23,17 +29,18 @@ function unb64url(input: string) {
 }
 
 function sign(payloadB64: string) {
-  return crypto.createHmac("sha256", SECRET).update(payloadB64).digest("base64url")
+  return crypto.createHmac("sha256", getSecret()).update(payloadB64).digest("base64url")
 }
 
 export function createSessionToken(user: SessionUser) {
   const sid = crypto.randomUUID()
-  const payload = b64url(JSON.stringify({ ...user, sid, iat: Date.now() }))
+  const payload = b64url(JSON.stringify({ ...user, sid, iat: Date.now(), exp: Date.now() + SESSION_TTL_MS }))
   return `${payload}.${sign(payload)}`
 }
 
 export function verifySessionToken(token: string | undefined | null): SessionUser | null {
   if (!token) return null
+  if (!SECRET) return null
   const [payload, sig] = token.split(".")
   if (!payload || !sig) return null
   const expected = sign(payload)
@@ -43,7 +50,8 @@ export function verifySessionToken(token: string | undefined | null): SessionUse
     return null
   }
   try {
-    const data = JSON.parse(unb64url(payload)) as SessionUser & { sid?: string }
+    const data = JSON.parse(unb64url(payload)) as SessionUser & { sid?: string; exp?: number }
+    if (typeof data.exp !== "number" || data.exp <= Date.now()) return null
     if (!data?.id || !data?.role || !data?.name) return null
     return { id: data.id, name: data.name, email: data.email || "", phone: data.phone, role: data.role }
   } catch {
@@ -85,11 +93,11 @@ export async function setSessionCookie(user: SessionUser) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: SESSION_TTL_MS / 1000,
   })
   if (isRedisConfigured()) {
     const sid = getSessionIdFromToken(token)
-    if (sid) await redisSet(`session:${sid}`, JSON.stringify(user), 60 * 60 * 24 * 30)
+    if (sid) await redisSet(`session:${sid}`, JSON.stringify(user), SESSION_TTL_MS / 1000)
   }
 }
 

@@ -27,7 +27,7 @@ function dashboardPathForRole(role: string) {
 function safeNextPath(): string | null {
   try {
     const next = new URLSearchParams(window.location.search).get("next")
-    if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/auth/")) return next
+    if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") && !next.startsWith("/auth/")) return next
   } catch {}
   return null
 }

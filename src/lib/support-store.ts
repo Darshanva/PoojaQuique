@@ -12,6 +12,13 @@ interface SupportState {
   updateStatus: (id: string, status: TicketStatus) => void
 }
 
+const STATUS_MAP: Record<TicketStatus, string> = {
+  open: "OPEN",
+  in_progress: "IN_PROGRESS",
+  resolved: "RESOLVED",
+  closed: "CLOSED",
+}
+
 export const useSupportStore = create<SupportState>()((set) => ({
   tickets: [],
   hydrated: false,
@@ -29,5 +36,9 @@ export const useSupportStore = create<SupportState>()((set) => ({
     void fetch('/api/support-tickets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ ...input, priority: input.priority.toUpperCase() }) }).catch(() => null)
     return t
   },
-  updateStatus: (id, status) => set((s) => ({ tickets: s.tickets.map((t) => t.id === id ? { ...t, status, updatedAt: new Date().toISOString() } : t) })),
+  updateStatus: (id, status) => {
+    set((s) => ({ tickets: s.tickets.map((t) => (t.id === id ? { ...t, status, updatedAt: new Date().toISOString() } : t)) }))
+    // Persist via the API (status values are mapped to the DB enum).
+    void fetch('/api/support-tickets', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ id, status: STATUS_MAP[status] }) }).catch(() => null)
+  },
 }))

@@ -10,7 +10,7 @@ const schema = z.object({
   currency: z.string().default("INR"),
   receipt: z.string().max(100).optional(),
   notes: z.record(z.string(), z.string().max(200)).optional(),
-  bookingId: z.string().max(100).optional(),
+  bookingId: z.string().min(1).max(100),
 })
 
 export async function POST(req: NextRequest) {
@@ -29,11 +29,16 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid order request" }, { status: 400 })
     const { amount, currency, receipt, notes, bookingId } = parsed.data
 
-    if (bookingId) {
-      const booking = await prisma.booking.findUnique({ where: { id: bookingId }, select: { id: true, customerId: true } })
-      if (!booking || (session.role !== "admin" && booking.customerId !== session.id)) {
-        return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
-      }
+    if (!bookingId) {
+      return NextResponse.json({ success: false, error: "bookingId required" }, { status: 400 })
+    }
+    const booking = await prisma.booking.findUnique({ where: { id: bookingId }, select: { id: true, customerId: true, fare: true } })
+    if (!booking || (session.role !== "admin" && booking.customerId !== session.id)) {
+      return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+    }
+    const fare = Number(booking.fare)
+    if (!Number.isFinite(fare) || Math.abs(amount - fare) > 0.005) {
+      return NextResponse.json({ success: false, error: "Amount does not match booking fare" }, { status: 400 })
     }
 
     const idem = req.headers.get("idempotency-key")?.trim();

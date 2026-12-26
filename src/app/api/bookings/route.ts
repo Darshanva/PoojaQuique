@@ -72,7 +72,8 @@ export async function GET(req: NextRequest) {
       include: {
         service: { select: { id: true, name: true, slug: true } },
         pujari: { include: { user: { select: { id: true, name: true } } } },
-        customer: { select: { name: true, email: true } },
+        // Customer email is intentionally not exposed here; PII stays server-side.
+        customer: { select: { name: true } },
         payment: true,
       },
       orderBy: { createdAt: "desc" },
@@ -239,19 +240,45 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ success: true, booking })
     }
     if (action === "reschedule") {
-      const when = scheduledTime ? new Date(scheduledTime) : (date ? new Date(date + (time ? "T" + time : "T09:00")) : existing.scheduledTime)
-      const booking = await prisma.booking.update({ where: { id }, data: { scheduledTime: when, status: BookingStatus.PENDING, notes: [existing.notes, "Rescheduled"].filter(Boolean).join(" | ") } })
+      if (existing.status === BookingStatus.COMPLETED || existing.status === BookingStatus.CANCELLED) {
+        return NextResponse.json({ success: false, error: "This booking is already closed." }, { status: 400 })
+      }
+      let when: Date
+      if (scheduledTime) {
+        when = new Date(scheduledTime)
+        if (Number.isNaN(when.getTime())) return NextResponse.json({ success: false, error: "Invalid scheduledTime." }, { status: 400 })
+      } else if (date) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return NextResponse.json({ success: false, error: "Invalid date format." }, { status: 400 })
+        if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return NextResponse.json({ success: false, error: "Invalid time format." }, { status: 400 })
+        const t = time ? "T" + time : "T09:00"
+        when = new Date(date + t)
+        if (Number.isNaN(when.getTime())) return NextResponse.json({ success: false, error: "Invalid date/time." }, { status: 400 })
+      } else {
+        return NextResponse.json({ success: false, error: "Provide scheduledTime or date/time." }, { status: 400 })
+      }
+      // Slot conflict guard for the pujari's new time
+      if (existing.pujariId && when.getTime() !== (existing.scheduledTime ? new Date(existing.scheduledTime).getTime() : NaN)) {
+        const conflict = await prisma.booking.findFirst({
+          where: { pujariId: existing.pujariId, scheduledTime: when, status: { in: [BookingStatus.PENDING, BookingStatus.ACCEPTED, BookingStatus.ONGOING] }, id: { not: id } },
+          select: { id: true },
+        }).catch(() => null)
+        if (conflict) return NextResponse.json({ success: false, error: "This time slot is no longer available for the selected pujari." }, { status: 409 })
+      }
+      const booking = await prisma.booking.update({ where: { id }, data: { scheduledTime: when, notes: [existing.notes, "Rescheduled"].filter(Boolean).join(" | ") } })
       return NextResponse.json({ success: true, booking })
     }
     if (action === "refund") {
       const booking = await prisma.booking.update({ where: { id }, data: { refundRequested: true, notes: [existing.notes, "Refund requested"].filter(Boolean).join(" | ") } })
       await auditLog({ actorId: session.id, actorRole: session.role, action: "booking.refund_requested", entity: "Booking", entityId: id })
-      await prisma.payment.updateMany({ where: { bookingId: id }, data: { status: "PENDING" } }).catch(() => null)
+      // A captured (PAID) payment stays PAID until a refund is actually processed.
       await notifyBookingCustomer(id, "Refund Requested")
       return NextResponse.json({ success: true, booking, refundRequested: true })
     }
     if (action === "status" && status) {
       if (session.role === "devotee" && status !== BookingStatus.CANCELLED) {
+        return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+      }
+      if (session.role === "pujari" && status !== BookingStatus.CANCELLED) {
         return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
       }
       const booking = await prisma.booking.update({ where: { id }, data: { status } })

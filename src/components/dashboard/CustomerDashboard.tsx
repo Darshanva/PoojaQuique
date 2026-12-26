@@ -434,9 +434,9 @@ export function CustomerDashboard() {
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  addFunds(500)
-                  showToast("₹500 added to wallet")
+                onClick={async () => {
+                  const r = await addFunds(500, "wallet_topup")
+                  showToast(r.ok ? "₹500 added to wallet" : (r.error || "Could not add money"))
                 }}
                 className="btn-terracotta h-10 rounded-xl text-[12.5px] font-semibold"
               >
@@ -444,8 +444,8 @@ export function CustomerDashboard() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  if (withdrawFunds(200)) showToast("₹200 withdrawn")
+                onClick={async () => {
+                  if (await withdrawFunds(200)) showToast("₹200 withdrawn")
                   else showToast("Insufficient balance")
                 }}
                 className="h-10 rounded-xl border border-white/20 bg-white/[0.06] text-[12.5px] font-semibold text-[#FFF8F0] transition hover:bg-white/[0.12]"

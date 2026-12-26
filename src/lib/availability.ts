@@ -33,7 +33,8 @@ export async function refreshMyAvailability(userId?: string): Promise<boolean> {
     const data = (await res.json()) as { success?: boolean; availability?: Array<{ isOnline?: boolean; acceptingBookings?: boolean; userId?: string }> }
     if (data.success && Array.isArray(data.availability)) {
       // Server returns all pujaris; pick the caller's own row when id is known
-      const me = (userId ? data.availability.find((a) => a.userId === userId) : undefined) ?? data.availability[0]
+      const me = userId ? data.availability.find((a) => a.userId === userId) : undefined
+      if (userId && !me) return cachedOnline ?? false
       cachedOnline = Boolean(me?.isOnline)
       cacheAt = Date.now()
       return cachedOnline

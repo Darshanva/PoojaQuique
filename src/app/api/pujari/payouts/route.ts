@@ -41,12 +41,18 @@ export async function POST(req: NextRequest) {
   const parsed = schema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return NextResponse.json({ success: false, error: "Enter a valid payout amount." }, { status: 400 })
   const amount = Number(parsed.data.amount)
-  const [completedBookings, requested] = await Promise.all([
-    prisma.booking.findMany({ where: { pujariId: ctx.profile!.id, status: "COMPLETED" }, select: { fare: true } }),
-    prisma.payout.findMany({ where: { pujariId: ctx.profile!.id, status: { in: ["PENDING", "PROCESSING"] } }, select: { amount: true } }).catch(() => [] as Array<{ amount: unknown }>),
-  ])
-  const available = completedBookings.reduce((s, b) => s + Number(b.fare || 0), 0) - requested.reduce((s: number, p: { amount: unknown }) => s + Number(p.amount || 0), 0)
-  if (amount > available) return NextResponse.json({ success: false, error: "Amount exceeds available earnings (₹" + Math.max(0, available).toLocaleString("en-IN") + ")." }, { status: 400 })
-  const payout = await prisma.payout.create({ data: { pujariId: ctx.profile!.id, amount, status: PayoutStatus.PENDING } })
+  // Check-and-create atomically to avoid a race between concurrent payout requests.
+  const result = await prisma.$transaction(async (tx) => {
+    const [completedBookings, requested] = await Promise.all([
+      tx.booking.findMany({ where: { pujariId: ctx.profile!.id, status: "COMPLETED" }, select: { fare: true } }),
+      tx.payout.findMany({ where: { pujariId: ctx.profile!.id, status: { in: ["PENDING", "PROCESSING"] } }, select: { amount: true } }),
+    ])
+    const available = completedBookings.reduce((s, b) => s + Number(b.fare || 0), 0) - requested.reduce((s: number, p: { amount: unknown }) => s + Number(p.amount || 0), 0)
+    if (amount > available) throw new Error("EXCEEDS")
+    return tx.payout.create({ data: { pujariId: ctx.profile!.id, amount, status: PayoutStatus.PENDING } })
+  }).catch((e) => (e instanceof Error && e.message === "EXCEEDS" ? "EXCEEDS" : null))
+  if (result === "EXCEEDS") return NextResponse.json({ success: false, error: "Amount exceeds available earnings." }, { status: 400 })
+  if (!result) return NextResponse.json({ success: false, error: "Could not create payout" }, { status: 500 })
+  const payout = result
   return NextResponse.json({ success: true, payout: { id: payout.id, amount: Number(payout.amount), status: "pending", date: payout.createdAt.toISOString().slice(0, 10), method: "Bank transfer" } }, { status: 201 })
 }

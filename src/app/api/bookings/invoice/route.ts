@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   const booking = await prisma.booking.findUnique({
     where: { id },
     include: {
-      customer: { select: { name: true, email: true } },
+      customer: { select: { name: true } },
       pujari: { select: { userId: true, user: { select: { name: true } } } },
       service: { select: { name: true } },
       payment: true,

@@ -4,14 +4,24 @@ import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
 
+/** Only same-origin, non-protocol-relative paths are safe for client navigation. */
+function safeLink(link?: string) {
+  if (!link) return null
+  if (!link.startsWith("/") || link.startsWith("//") || link.startsWith("/\\") || /[\r\n]/.test(link)) return null
+  return link
+}
+
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url)
-  const userIdParam = searchParams.get("userId")
+  const limited = await limitOr429(req, "notifications:get", 120, 600); if (limited) return limited
   const session = await getSessionUser()
-  const userId = session?.id || userIdParam || "guest"
-  if (userId === "guest" || userId === "demo_customer") return NextResponse.json({ success: true, items: [], demo: true })
+  if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
+  const { searchParams } = new URL(req.url)
+  const requestedId = searchParams.get("userId")
+  if (requestedId && session.role !== "admin" && requestedId !== session.id) {
+    return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+  }
+  const userId = session.role === "admin" && requestedId ? requestedId : session.id
   try {
-    if (session && session.role !== "admin" && session.id !== userId) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
     const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "50", 10) || 50, 1), 100)
     const items = await prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: limit })
     return NextResponse.json({ success: true, items })
@@ -27,26 +37,28 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid request" }, { status: 400 })
     const body = parsed.data
     const session = await getSessionUser()
-    const userId = session?.id || body.userId
-    if (!userId) return NextResponse.json({ success: false, error: "userId/title required" }, { status: 400 })
-    if (session && session.role !== "admin" && session.id !== userId) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
-    const item = await prisma.notification.create({ data: { userId, title: body.title, body: body.body, link: body.link, kind: body.kind } })
+    if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
+    if (body.userId && session.role !== "admin" && body.userId !== session.id) {
+      return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+    }
+    const userId = session.role === "admin" && body.userId ? body.userId : session.id
+    const item = await prisma.notification.create({ data: { userId, title: body.title, body: body.body, link: safeLink(body.link) ?? undefined, kind: body.kind } })
     return NextResponse.json({ success: true, item })
-  } catch (err) { return NextResponse.json({ success: false, error: "Failed" }, { status: 500 }) }
+  } catch { return NextResponse.json({ success: false, error: "Failed" }, { status: 500 }) }
 }
 
 export async function PATCH(req: NextRequest) {
   try {
     const originErr = assertSameOrigin(req); if (originErr) return originErr
     const limited = await limitOr429(req, "notifications:patch", 60, 600); if (limited) return limited
-    const schema = z.object({ id: z.string().max(100).optional(), all: z.boolean().optional(), read: z.boolean().optional() })
+    const schema = z.object({ id: z.string().max(100).optional(), all: z.boolean().optional(), markAllRead: z.boolean().optional(), read: z.boolean().optional() })
     const parsed = schema.safeParse(await req.json().catch(() => ({})))
     if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid request" }, { status: 400 })
     const body = parsed.data
     const session = await getSessionUser()
     if (!session) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
     const userId = session.id
-    if (body.all) {
+    if (body.all || body.markAllRead) {
       await prisma.notification.updateMany({ where: { userId, read: false }, data: { read: true } })
       return NextResponse.json({ success: true })
     }

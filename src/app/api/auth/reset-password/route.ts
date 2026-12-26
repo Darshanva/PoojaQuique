@@ -5,6 +5,7 @@ import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { hashPassword } from "@/lib/password"
 import { verifyAuthToken } from "@/lib/auth-tokens"
+import { redisSetNx, isRedisConfigured } from "@/lib/redis"
 
 const schema = z.object({ token: z.string().min(10), password: z.string().min(6).max(128) })
 
@@ -22,6 +23,14 @@ export async function POST(req: NextRequest) {
     const data = verifyAuthToken(token)
     if (!data || (data.purp && data.purp !== "reset")) {
       return NextResponse.json({ success: false, error: "Reset link is invalid or expired. Please request a new one." }, { status: 400 })
+    }
+    // Single-use: consume the reset token so it cannot be replayed.
+    if (isRedisConfigured()) {
+      const ttl = Math.max(1, Math.ceil((data.exp - Date.now()) / 1000))
+      const used = await redisSetNx(`reset-used:${token}`, "1", ttl)
+      if (!used) {
+        return NextResponse.json({ success: false, error: "Reset link has already been used." }, { status: 400 })
+      }
     }
     const passwordHash = await hashPassword(password)
     await prisma.user.update({ where: { id: data.uid }, data: { passwordHash } })

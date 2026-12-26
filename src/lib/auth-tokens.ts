@@ -1,8 +1,9 @@
 import crypto from "crypto"
 
-const SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "pujaquick-dev-secret-change-me"
+const SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
 
 function sign(payload: string) {
+  if (!SECRET) throw new Error("AUTH_SECRET is not configured")
   return crypto.createHmac("sha256", SECRET).update(payload).digest("base64url")
 }
 
@@ -15,6 +16,7 @@ export function makeAuthToken(opts: { uid: string; email: string; purp: "reset" 
 export interface AuthTokenData { uid: string; email: string; exp: number; purp?: string }
 
 export function verifyAuthToken(token: string): AuthTokenData | null {
+  if (!SECRET) return null
   const [payload, sig] = token.split(".")
   if (!payload || !sig) return null
   const expected = sign(payload)

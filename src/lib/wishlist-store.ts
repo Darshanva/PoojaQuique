@@ -37,9 +37,10 @@ export const useWishlistStore = create<WishlistState>()((set, get) => ({
       const res = await fetch("/api/wishlist", { credentials: "include", cache: "no-store" })
       const data = await res.json() as { items?: Array<{ id: string; serviceSlug?: string; createdAt?: string }> }
       const items = (data.items || []).map((r) => {
-        const found = WISHLIST_CATALOG.find((c) => slug(c.ceremony) === r.serviceSlug) || WISHLIST_CATALOG[0]
-        return { ...found, id: String(r.id), addedDate: String(r.createdAt || "").slice(0,10) || new Date().toISOString().slice(0,10) }
-      })
+        const found = WISHLIST_CATALOG.find((c) => slug(c.ceremony) === r.serviceSlug)
+        if (!found) return null
+        return { ...found, id: String(r.id), addedDate: String(r.createdAt || "").slice(0, 10) || new Date().toISOString().slice(0, 10) }
+      }).filter((x): x is NonNullable<typeof x> => Boolean(x))
       set({ items, hydrated: true })
     } catch { set({ hydrated: true }) }
   },

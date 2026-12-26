@@ -2,6 +2,11 @@ import { create } from "zustand"
 import { useNotificationsStore } from "@/lib/notifications-store"
 import { emitRealtime, getRealtimeSocket } from "@/lib/realtime"
 
+function joinBookingRoom(id: string) {
+  const s = getRealtimeSocket()
+  if (s) s.emit("join", `booking:${id}`)
+}
+
 export type BookingStatus = "pending" | "accepted" | "ongoing" | "completed" | "cancelled"
 
 export interface Booking {
@@ -23,11 +28,13 @@ export interface Booking {
   rescheduledFrom?: string
 }
 
+export type BookingInput = { ceremony: string; date: string; time?: string; pujari: string; pujariId: string; customerName: string; customerId?: string; serviceId?: string; amount: number; location?: string }
+
 interface BookingsState {
   bookings: Booking[]
   hydrated: boolean
   hydrate: () => Promise<void>
-  createBooking: (input: { ceremony: string; date: string; time?: string; pujari: string; pujariId: string; customerName: string; customerId?: string; serviceId?: string; amount: number; location?: string }) => Booking
+  createBooking: (input: BookingInput) => Booking & { ready: Promise<string> }
   updateBookingStatus: (id: string, status: BookingStatus) => void
   cancelBooking: (id: string) => void
   rescheduleBooking: (id: string, date: string, time?: string) => void
@@ -40,13 +47,13 @@ interface BookingsState {
 function mapBooking(b: Record<string, unknown>): Booking {
   return {
     id: String(b.id),
-    ceremony: String(b.ceremony || b.notes || (b.service as {name?:string}|undefined)?.name || "Puja"),
-    date: b.scheduledTime ? String(b.scheduledTime).slice(0,10) : String(b.date || ""),
-    time: b.scheduledTime ? new Date(String(b.scheduledTime)).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}) : (b.time ? String(b.time) : undefined),
-    pujari: String((b.pujari as {user?:{name?:string}}|undefined)?.user?.name || b.pujari || "To be assigned"),
+    ceremony: String(b.ceremony || b.notes || (b.service as { name?: string } | undefined)?.name || "Puja"),
+    date: b.scheduledTime ? String(b.scheduledTime).slice(0, 10) : String(b.date || ""),
+    time: b.scheduledTime ? new Date(String(b.scheduledTime)).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : (b.time ? String(b.time) : undefined),
+    pujari: String((b.pujari as { user?: { name?: string } } | undefined)?.user?.name || b.pujari || "To be assigned"),
     pujariId: String(b.pujariId || ""),
-    pujariUserId: (b.pujari as {user?:{id?:string}}|undefined)?.user?.id ? String((b.pujari as {user?:{id?:string}}).user!.id) : undefined,
-    customerName: String((b.customer as {name?:string}|undefined)?.name || b.customerName || ""),
+    pujariUserId: (b.pujari as { user?: { id?: string } } | undefined)?.user?.id ? String((b.pujari as { user?: { id?: string } }).user!.id) : undefined,
+    customerName: String((b.customer as { name?: string } | undefined)?.name || b.customerName || ""),
     customerId: b.customerId ? String(b.customerId) : undefined,
     status: (String(b.status || "pending").toLowerCase() as BookingStatus),
     amount: Number(b.fare ?? b.amount ?? 0),
@@ -83,8 +90,13 @@ function toApiDateTime(date?: string, time?: string): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
 }
 
-async function apiPatchBooking(payload: Record<string, unknown>) {
-  try { await fetch('/api/bookings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: "include", body: JSON.stringify(payload) }) } catch {}
+async function apiPatchBooking(payload: Record<string, unknown>): Promise<boolean> {
+  try {
+    const res = await fetch('/api/bookings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: "include", body: JSON.stringify(payload) })
+    if (!res.ok) return false
+    const data = await res.json().catch(() => null) as { success?: boolean } | null
+    return Boolean(data?.success)
+  } catch { return false }
 }
 
 export const useBookingsStore = create<BookingsState>()((set, get) => ({
@@ -99,8 +111,11 @@ export const useBookingsStore = create<BookingsState>()((set, get) => ({
     } catch { set({ hydrated: true }) }
   },
   createBooking: (input) => {
-    const booking: Booking = { ...input, id: `b_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, status: "pending", createdAt: new Date().toISOString() }
+    let resolveId: (id: string) => void = () => {}
+    const ready = new Promise<string>((resolve) => { resolveId = resolve })
+    const booking: Booking & { ready: Promise<string> } = { ...input, id: `b_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, status: "pending", createdAt: new Date().toISOString(), ready }
     set((state) => ({ bookings: [booking, ...state.bookings] }))
+    joinBookingRoom(booking.id)
     try { useNotificationsStore.getState().add({ title: "Booking placed", body: `${input.ceremony} with ${input.pujari} on ${input.date}`, kind: "booking", href: "/dashboard/my-puja-hub#bookings" }) } catch {}
     void (async () => {
       try {
@@ -122,24 +137,59 @@ export const useBookingsStore = create<BookingsState>()((set, get) => ({
         })
         const data = await res.json().catch(() => null) as { booking?: { id?: string } } | null
         const realId = data?.booking?.id
+        const tempId = booking.id
         if (res.ok && realId) {
-          useBookingsStore.setState((s) => ({ bookings: s.bookings.map((b) => b.id === booking.id ? { ...b, id: realId } : b) }))
           booking.id = realId
-        }
-      } catch { /* optimistic local booking kept; will sync on hydrate */ }
+          resolveId(realId)
+          joinBookingRoom(realId)
+          useBookingsStore.setState((s) => ({ bookings: s.bookings.map((b) => (b.id === tempId ? { ...b, id: realId } : b)) }))
+        } else resolveId(booking.id)
+      } catch { resolveId(booking.id) /* optimistic local booking kept; will sync on hydrate */ }
     })()
     emitRealtime("booking:update", { type: "created", booking })
     return booking
   },
-  updateBookingStatus: (id, status) => { void apiPatchBooking({ id, action: 'status', status: status.toUpperCase() }); set((state) => ({ bookings: state.bookings.map((b) => (b.id === id ? { ...b, status } : b)) })); emitRealtime("booking:update", { type: "status", id, status }); emitRealtime("tracking:update", { bookingId: id, status }) },
-  cancelBooking: (id) => { void apiPatchBooking({ id, action: "cancel" }); try { useNotificationsStore.getState().add({ title: "Booking cancelled", body: "A booking was cancelled.", kind: "booking", href: "/dashboard/my-puja-hub#bookings" }) } catch {} set((state) => ({ bookings: state.bookings.map((b) => b.id === id ? { ...b, status: "cancelled" } : b) })); emitRealtime("booking:update", { type: "cancelled", id }); emitRealtime("tracking:update", { bookingId: id, status: "cancelled" }) },
-  rescheduleBooking: (id, date, time) => { void apiPatchBooking({ id, action: "reschedule", date, time }); try { useNotificationsStore.getState().add({ title: "Booking rescheduled", body: `Rescheduled to ${date}${time ? " at "+time : ""}.`, kind: "booking", href: "/dashboard/my-puja-hub#bookings" }) } catch {} set((state) => ({ bookings: state.bookings.map((b) => b.id === id ? { ...b, rescheduledFrom: b.date, date, time: time ?? b.time, status: "pending" } : b) })); emitRealtime("booking:update", { type: "rescheduled", id, date, time }); emitRealtime("tracking:update", { bookingId: id, status: "pending" }) },
-  requestRefund: (id) => { void apiPatchBooking({ id, action: "refund" }); try { useNotificationsStore.getState().add({ title: "Refund requested", body: "Your refund request was submitted.", kind: "refund", href: "/dashboard/my-puja-hub#bookings" }) } catch {} set((state) => ({ bookings: state.bookings.map((b) => b.id === id ? { ...b, refundRequested: true } : b) })) },
+  updateBookingStatus: (id, status) => {
+    set((state) => ({ bookings: state.bookings.map((b) => (b.id === id ? { ...b, status } : b)) }))
+    joinBookingRoom(id)
+    void apiPatchBooking({ id, action: 'status', status: status.toUpperCase() }).then((ok) => {
+      if (ok) { emitRealtime("booking:update", { type: "status", id, status }); emitRealtime("tracking:update", { bookingId: id, status }) }
+      else void get().hydrate()
+    })
+  },
+  cancelBooking: (id) => {
+    set((state) => ({ bookings: state.bookings.map((b) => (b.id === id ? { ...b, status: "cancelled" } : b)) }))
+    joinBookingRoom(id)
+    void apiPatchBooking({ id, action: "cancel" }).then((ok) => {
+      if (ok) {
+        try { useNotificationsStore.getState().add({ title: "Booking cancelled", body: "A booking was cancelled.", kind: "booking", href: "/dashboard/my-puja-hub#bookings" }) } catch {}
+        emitRealtime("booking:update", { type: "cancelled", id }); emitRealtime("tracking:update", { bookingId: id, status: "cancelled" })
+      } else void get().hydrate()
+    })
+  },
+  rescheduleBooking: (id, date, time) => {
+    set((state) => ({ bookings: state.bookings.map((b) => (b.id === id ? { ...b, rescheduledFrom: b.date, date, time: time ?? b.time, status: "pending" } : b)) }))
+    joinBookingRoom(id)
+    void apiPatchBooking({ id, action: "reschedule", date, time }).then((ok) => {
+      if (ok) {
+        try { useNotificationsStore.getState().add({ title: "Booking rescheduled", body: `Rescheduled to ${date}${time ? " at " + time : ""}.`, kind: "booking", href: "/dashboard/my-puja-hub#bookings" }) } catch {}
+        emitRealtime("booking:update", { type: "rescheduled", id, date, time }); emitRealtime("tracking:update", { bookingId: id, status: "pending" })
+      } else void get().hydrate()
+    })
+  },
+  requestRefund: (id) => {
+    joinBookingRoom(id)
+    void apiPatchBooking({ id, action: "refund" }).then((ok) => {
+      if (ok) {
+        set((state) => ({ bookings: state.bookings.map((b) => (b.id === id ? { ...b, refundRequested: true } : b)) }))
+        try { useNotificationsStore.getState().add({ title: "Refund requested", body: "Your refund request was submitted.", kind: "refund", href: "/dashboard/my-puja-hub#bookings" }) } catch {}
+      } else void get().hydrate()
+    })
+  },
   getForCustomer: (nameOrId) => get().bookings.filter((b) => b.customerName.toLowerCase().includes(nameOrId.toLowerCase()) || b.customerId === nameOrId),
   getForPujari: (nameOrId) => get().bookings.filter((b) => b.pujari.toLowerCase().includes(nameOrId.toLowerCase()) || b.pujariId === nameOrId),
   getPendingForPujari: (nameOrId) => get().getForPujari(nameOrId).filter((b) => b.status === "pending"),
 }))
-
 
 let booking_socket_bound = false
 if (typeof window !== "undefined" && !booking_socket_bound) {
@@ -150,8 +200,8 @@ if (typeof window !== "undefined" && !booking_socket_bound) {
     if (!p) return
     useBookingsStore.setState((s) => {
       if (p.type === "created" && p.booking && !s.bookings.some((b) => b.id === p.booking!.id)) return { bookings: [p.booking, ...s.bookings] }
-      if (p.id && p.status) return { bookings: s.bookings.map((b) => b.id === p.id ? { ...b, status: p.status as BookingStatus } : b) }
-      if (p.type === "cancelled" && p.id) return { bookings: s.bookings.map((b) => b.id === p.id ? { ...b, status: "cancelled" } : b) }
+      if (p.id && p.status) return { bookings: s.bookings.map((b) => (b.id === p.id ? { ...b, status: p.status as BookingStatus } : b)) }
+      if (p.type === "cancelled" && p.id) return { bookings: s.bookings.map((b) => (b.id === p.id ? { ...b, status: "cancelled" } : b)) }
       return s
     })
   })

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { verifySessionToken } from "./lib/auth-session"
 
 const PROTECTED_PREFIXES = ["/dashboard"]
 const AUTH_PAGES = ["/auth/login", "/auth/signup"]
@@ -10,17 +11,9 @@ function roleHome(role: string | null) {
 }
 
 function parseRoleFromCookie(token: string | undefined): string | null {
-  if (!token) return null
-  try {
-    const [payload] = token.split(".")
-    if (!payload) return null
-    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/")
-    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")
-    const json = JSON.parse(atob(padded)) as { role?: string }
-    return json.role ?? null
-  } catch {
-    return null
-  }
+  // Verify the HMAC signature; never trust the unsigned payload of a forged cookie.
+  const user = verifySessionToken(token)
+  return user ? user.role : null
 }
 
 export function proxy(req: NextRequest) {

@@ -16,9 +16,10 @@ export function LoyaltyPoints({ embedded = false }: { embedded?: boolean } = {})
   const points = completed * 100
   const progress = Math.min(100, Math.round((points / 1000) * 100))
 
-  const redeem = () => {
+  const redeem = async () => {
     if (points < 100) { toast.error("You need at least 100 points to redeem."); return }
-    addFunds(100)
+    const r = await addFunds(100, "loyalty_redemption")
+    if (!r.ok) { toast.error(r.error || "Could not redeem points."); return }
     setRedeemed(true)
     toast.success("₹100 wallet credit added.")
   }
