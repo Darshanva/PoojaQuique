@@ -17,12 +17,12 @@ const buttonVariants = cva(
         ghost:
           "text-foreground hover:bg-muted",
         destructive:
-          "bg-danger text-white shadow-sm hover:bg-danger-hover",
+          "bg-danger text-on-status shadow-sm hover:bg-danger-hover",
         link: "text-primary underline-offset-4 hover:underline",
         premium:
-          "bg-premium text-white shadow-sm hover:bg-premium-hover",
+          "bg-premium text-on-status shadow-sm hover:bg-premium-hover",
         success:
-          "bg-success text-white shadow-sm hover:bg-success-hover",
+          "bg-success text-on-status shadow-sm hover:bg-success-hover",
         glass:
           "bg-card text-foreground border-border shadow-sm hover:bg-muted",
       },

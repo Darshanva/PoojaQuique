@@ -155,7 +155,7 @@ export function Header() {
                 aria-label="City"
                 value={city}
                 onChange={(e) => changeCity(e.target.value)}
-                className="bg-transparent text-sm font-medium text-[#FFF8F0] focus:outline-none cursor-pointer [&>option]:text-[#292524]"
+                className="bg-transparent text-sm font-medium text-[#FFF8F0] focus:outline-none cursor-pointer [&>option]:text-foreground"
               >
                 {cities.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
@@ -272,7 +272,7 @@ export function Header() {
                 aria-label="City"
                 value={city}
                 onChange={(e) => changeCity(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-base sm:text-sm font-medium text-[#FFF8F0] focus:outline-none cursor-pointer [&>option]:text-[#292524]"
+                className="min-w-0 flex-1 bg-transparent text-base sm:text-sm font-medium text-[#FFF8F0] focus:outline-none cursor-pointer [&>option]:text-foreground"
               >
                 {cities.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>

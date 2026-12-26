@@ -206,7 +206,7 @@ function TestimonialCard({ testimonial, index }: { testimonial: Testimonial; ind
 
           {/* Author */}
           <div className="flex items-center gap-4 pt-4 border-t border-border">
-            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center font-heading text-lg font-bold text-white flex-shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center font-heading text-lg font-bold text-primary-foreground flex-shrink-0">
               {testimonial.avatar}
             </div>
             <div>

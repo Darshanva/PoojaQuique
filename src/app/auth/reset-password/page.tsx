@@ -39,9 +39,9 @@ function ResetPasswordInner() {
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background p-4 sm:p-6">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#E8A173_0%,#F5AE7E_38%,#F7C7A6_72%,#F5D7BA_100%)]"
+        className="pointer-events-none absolute inset-0 auth-canvas"
       />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#FFF8F0] to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 auth-canvas-fade" />
       <div className="relative z-10 flex w-full justify-center">
         <AuthShell title="Reset password" subtitle="Enter a new password for your account.">
           <form onSubmit={submit} className="space-y-4">

@@ -32,12 +32,12 @@ export function Services() {
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Reference heading row: title left, view-all link right */}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 animate-in fade-in duration-300">
-          <h2 className="font-heading text-[26px] font-bold leading-tight tracking-tight text-[#292524] sm:text-[32px]">
+          <h2 className="font-heading text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[32px]">
             Popular Pooja Services
           </h2>
           <Link
             href="/services"
-            className="group inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-[#303D25] transition-colors hover:text-[#9C4C30]"
+            className="group inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-ink transition-colors hover:text-ember"
           >
             View All Services
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -46,11 +46,11 @@ export function Services() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {loading && catalog.length === 0 && [0, 1, 2, 3].map((i) => (
-            <div key={i} className="overflow-hidden rounded-2xl border border-[#EBD6C4] bg-white/70" aria-hidden="true">
-              <div className="aspect-[4/3] animate-pulse bg-[#F5D7BA]/60" />
+            <div key={i} className="overflow-hidden rounded-2xl border border-line bg-surface/70" aria-hidden="true">
+              <div className="aspect-[4/3] animate-pulse bg-line/70" />
               <div className="space-y-3 p-4">
-                <div className="h-5 w-2/3 animate-pulse rounded bg-[#F5D7BA]/70" />
-                <div className="h-4 w-1/2 animate-pulse rounded bg-[#F5D7BA]/50" />
+                <div className="h-5 w-2/3 animate-pulse rounded bg-line/80" />
+                <div className="h-4 w-1/2 animate-pulse rounded bg-line/60" />
               </div>
             </div>
           ))}
@@ -58,7 +58,7 @@ export function Services() {
             <article key={service.slug} className="group flex flex-col animate-in fade-in duration-300">
               <Link
                 href={`/services/${service.slug}`}
-                className="block relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#EBD6C4] bg-[#F5D7BA]/40 shadow-[0_20px_40px_-28px_rgba(41,37,36,0.6)] transition-shadow hover:shadow-[0_26px_48px_-26px_rgba(41,37,36,0.6)]"
+                className="block relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-line/40 shadow-[0_20px_40px_-28px_rgba(41,37,36,0.6)] transition-shadow hover:shadow-[0_26px_48px_-26px_rgba(41,37,36,0.6)]"
               >
                 <Image
                   src={service.image}
@@ -69,29 +69,29 @@ export function Services() {
                 />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#25351F]/40 via-transparent to-transparent" />
                 {service.popular ? (
-                  <span className="absolute left-3 top-3 rounded-full bg-[#C97858] px-2.5 py-1 text-[10.5px] font-bold text-[#FFF8F0] shadow-sm">
+                  <span className="absolute left-3 top-3 rounded-full bg-[#C97858] px-2.5 py-1 text-[10.5px] font-bold text-on-status shadow-sm">
                     Popular
                   </span>
                 ) : null}
-                <span className="absolute right-3 top-3 rounded-full bg-[#FFF8F0]/92 px-2.5 py-1 text-[10.5px] font-semibold text-[#303D25] shadow-sm">
+                <span className="absolute right-3 top-3 rounded-full bg-surface/92 px-2.5 py-1 text-[10.5px] font-semibold text-ink shadow-sm">
                   {service.categoryLabel}
                 </span>
-                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#FFF8F0]/92 px-2.5 py-1 text-[11px] font-bold text-[#292524] shadow-sm">
+                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-surface/92 px-2.5 py-1 text-[11px] font-bold text-ink shadow-sm">
                   <Star className="size-3 fill-[#D4A853] text-[#D4A853]" />
                   {service.rating > 0 ? service.rating.toFixed(1) : "New"}
                 </span>
               </Link>
 
               <div className="mt-3.5 flex flex-1 flex-col text-center">
-                <h3 className="font-heading text-[16.5px] font-bold leading-snug text-[#292524] transition-colors group-hover:text-[#9C4C30]">
+                <h3 className="font-heading text-[16.5px] font-bold leading-snug text-ink transition-colors group-hover:text-ember">
                   {service.name}
                 </h3>
-                <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12.5px] text-[#74665C]">
+                <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12.5px] text-mute">
                   <span className="inline-flex items-center gap-1">
-                    <Clock className="size-3.5 text-[#C97858]" />
+                    <Clock className="size-3.5 text-premium" />
                     {service.duration}
                   </span>
-                  <span className="inline-flex items-center gap-0.5 font-bold text-[#303D25]">
+                  <span className="inline-flex items-center gap-0.5 font-bold text-ink">
                     <IndianRupee className="size-3.5" />
                     {service.price.toLocaleString("en-IN")}
                   </span>
@@ -100,7 +100,7 @@ export function Services() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-9 flex-1 rounded-full border-[#EBD6C4] bg-white/85 text-[12.5px] font-semibold text-[#303D25] hover:bg-white hover:text-[#25351F]"
+                    className="h-9 flex-1 rounded-full border-line bg-surface/85 text-[12.5px] font-semibold text-ink hover:bg-card-hi hover:text-ink"
                     asChild
                   >
                     <Link href={`/services/${service.slug}`}>View Details</Link>
@@ -119,7 +119,7 @@ export function Services() {
         </div>
 
         <div className="mt-10 text-center animate-in fade-in duration-300">
-          <Button size="lg" variant="outline" className="gap-2 rounded-full border-[#EBD6C4] bg-white/85 px-7 font-semibold text-[#303D25] hover:bg-white" asChild>
+          <Button size="lg" variant="outline" className="gap-2 rounded-full border-line bg-surface/85 px-7 font-semibold text-ink hover:bg-white" asChild>
             <Link href="/services">Explore All Ceremonies <ArrowRight className="size-4" /></Link>
           </Button>
         </div>

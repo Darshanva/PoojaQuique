@@ -103,7 +103,7 @@ export function ServiceDetailClient({ slug }: Props) {
           <div className="absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-8 sm:pb-12">
             <div className="flex flex-wrap gap-2 mb-3">
               <Badge className="bg-white/20 text-white border-white/20 backdrop-blur">{service.categoryLabel}</Badge>
-              {service.popular && <Badge className="bg-warning text-white border-warning">Popular</Badge>}
+              {service.popular && <Badge className="bg-warning text-on-status border-warning">Popular</Badge>}
             </div>
             <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">{service.name}</h1>
             <p className="text-white/90 max-w-2xl text-sm sm:text-base">{service.description}</p>

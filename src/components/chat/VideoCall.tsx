@@ -211,7 +211,7 @@ export function VideoCall({ conversationId, peerName, myName, role, offer, onClo
           type="button"
           onClick={() => hangup(true)}
           aria-label="End call"
-          className="grid size-14 place-items-center rounded-full bg-danger text-white shadow-lg transition-colors hover:bg-danger-hover"
+          className="grid size-14 place-items-center rounded-full bg-danger text-on-status shadow-lg transition-colors hover:bg-danger-hover"
         >
           <PhoneOff className="size-6" />
         </button>

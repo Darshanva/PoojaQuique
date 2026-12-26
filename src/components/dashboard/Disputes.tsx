@@ -77,7 +77,7 @@ export function Disputes() {
               </div>
               <div className="flex items-center gap-3">
                 <span className={`pill ${d.status === "open" ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}>{d.status}</span>
-                {d.status === "open" && <button onClick={() => resolve(d.id)} className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-[12px] font-semibold">Resolve</button>}
+                {d.status === "open" && <button onClick={() => resolve(d.id)} className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-[12px] font-semibold">Resolve</button>}
               </div>
             </div>
           ))}

@@ -22,7 +22,7 @@ const assurances = [
  */
 export function AuthShell({ title, subtitle, children }: AuthShellProps) {
   return (
-    <div className="relative z-10 mx-auto grid w-full max-w-5xl overflow-hidden rounded-[1.75rem] border border-[#EBD6C4] bg-[#FFF8F0] shadow-[0_40px_90px_-50px_rgba(37,53,31,0.75)] lg:min-h-[620px] lg:grid-cols-2">
+    <div className="relative z-10 mx-auto grid w-full max-w-5xl overflow-hidden rounded-[1.75rem] border border-border bg-background shadow-[0_40px_90px_-50px_rgba(37,53,31,0.75)] lg:min-h-[620px] lg:grid-cols-2">
       {/* Brand panel — temple at sunset */}
       <aside className="relative hidden overflow-hidden bg-[#25351F] lg:block">
         <Image
@@ -81,24 +81,24 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
       <section className="flex flex-col justify-center px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
         <Link
           href="/"
-          className="mb-6 inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[#303D25] transition-colors hover:text-[#9C4C30]"
+          className="mb-6 inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-ink transition-colors hover:text-premium"
         >
           <ArrowLeft className="size-4" />
           Back to home
         </Link>
 
         <div className="mb-7">
-          <h1 className="font-heading text-[26px] font-bold leading-tight tracking-tight text-[#292524] sm:text-[30px]">
+          <h1 className="font-heading text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[30px]">
             {title}
           </h1>
-          <p className="mt-1.5 text-sm text-[#74665C]">{subtitle}</p>
+          <p className="mt-1.5 text-sm text-mute">{subtitle}</p>
         </div>
 
         {children}
 
         {/* Mobile brand strip — the panel art is hidden below lg */}
-        <div className="mt-8 flex items-center justify-center gap-2 border-t border-[#EBD6C4] pt-5 text-[11.5px] font-medium text-[#74665C] lg:hidden">
-          <ShieldCheck className="size-3.5 text-[#2F7D46]" />
+        <div className="mt-8 flex items-center justify-center gap-2 border-t border-line pt-5 text-[11.5px] font-medium text-mute lg:hidden">
+          <ShieldCheck className="size-3.5 text-success" />
           Secure sign-in · Verified pujaris · Traditional prices
         </div>
       </section>

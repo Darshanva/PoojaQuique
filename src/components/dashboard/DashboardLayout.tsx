@@ -271,7 +271,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex size-10 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-[#C97858]/10 hover:text-[#9C4C30]"
+                className="inline-flex size-10 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-[#C97858]/10 hover:text-ember"
                 aria-label="Sign out"
               >
                 <LogOut className="size-[18px]" />

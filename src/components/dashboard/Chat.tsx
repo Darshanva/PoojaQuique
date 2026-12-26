@@ -48,7 +48,7 @@ function Avatar({ name, image, className }: { name: string; image?: string | nul
     return <img src={image} alt={name} className={cn("shrink-0 rounded-full object-cover", className)} />
   }
   return (
-    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-full font-semibold text-white", avatarColor(name), className)}>
+    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-full font-semibold text-on-status", avatarColor(name), className)}>
       {initials(name)}
     </span>
   )
@@ -430,7 +430,7 @@ export function Chat() {
                 <button
                   type="button"
                   onClick={() => { getRealtimeSocket()?.emit("call:reject", { room: conversationId }); setCall(null) }}
-                  className="inline-flex min-h-11 items-center rounded-full bg-danger px-5 text-sm font-semibold text-white shadow-sm hover:bg-danger-hover"
+                  className="inline-flex min-h-11 items-center rounded-full bg-danger px-5 text-sm font-semibold text-on-status shadow-sm hover:bg-danger-hover"
                 >
                   Decline
                 </button>
@@ -484,7 +484,7 @@ export function Chat() {
                           <div className={cn("mt-1 flex items-center justify-end gap-1 text-[10px] leading-none", mine ? "text-primary-foreground/80" : "text-muted-foreground")}>
                             <span>{new Date(m.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
                             {mine && (m.read
-                              ? <CheckCheck className="size-3.5 text-white" aria-label="Read" />
+                              ? <CheckCheck className="size-3.5 text-primary-foreground" aria-label="Read" />
                               : <Check className="size-3.5 text-primary-foreground/70" aria-label="Sent" />)}
                           </div>
                         </div>

@@ -155,7 +155,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
               <div className="flex items-start gap-6">
                 <Avatar className="w-28 h-28">
                   {pujari.image && <AvatarImage src={pujari.image} alt={pujari.name} />}
-                  <AvatarFallback className="text-3xl font-heading font-bold bg-primary text-white">
+                  <AvatarFallback className="text-3xl font-heading font-bold bg-primary text-primary-foreground">
                     {pujari.name.split(" ").map((n: string) => n[0]).join("")}
                   </AvatarFallback>
                 </Avatar>
@@ -395,7 +395,7 @@ export function PujariProfileClient({ pujariId }: PujariProfileClientProps) {
                         <div className="flex items-center gap-2">
                           <h4 className="font-heading text-lg font-semibold text-foreground">{service.name}</h4>
                           {service.popular && (
-                            <Badge className="bg-warning text-white font-semibold">
+                            <Badge className="bg-warning text-on-status font-semibold">
                               Popular
                             </Badge>
                           )}

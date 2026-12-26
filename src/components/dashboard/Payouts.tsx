@@ -55,7 +55,7 @@ export function Payouts() {
           <button
             onClick={() => void requestPayout()}
             disabled={loading || available <= 0}
-            className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-[13px] font-semibold inline-flex items-center gap-2 disabled:opacity-50"
+            className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-[13px] font-semibold inline-flex items-center gap-2 disabled:opacity-50"
           >
             <Banknote className="size-4" /> Request payout
           </button>

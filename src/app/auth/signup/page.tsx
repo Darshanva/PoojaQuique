@@ -16,17 +16,10 @@ export default function SignupPage() {
         {/* Sunset canvas — same visual language as the dashboards */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#E8A173_0%,#F5AE7E_38%,#F7C7A6_72%,#F5D7BA_100%)]"
+          className="pointer-events-none absolute inset-0 auth-canvas"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 60% 45% at 72% 22%, rgba(249,175,124,0.75) 0%, rgba(249,175,124,0) 65%)",
-          }}
-        />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#FFF8F0] to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 auth-glow" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 auth-canvas-fade" />
         <div className="relative z-10 flex w-full justify-center">
           <SignupClient />
         </div>

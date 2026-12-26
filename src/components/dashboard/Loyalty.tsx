@@ -45,7 +45,7 @@ export function LoyaltyPoints() {
           <button
             onClick={redeem}
             disabled={redeemed || points < 100}
-            className="h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-white text-[13px] font-semibold disabled:opacity-50"
+            className="h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-[13px] font-semibold disabled:opacity-50"
           >
             {redeemed ? "Redeemed" : "Redeem 100 pts"}
           </button>

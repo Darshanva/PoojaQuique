@@ -272,7 +272,7 @@ function ServiceCard({ service, index, viewMode }: { service: CatalogService; in
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <h3 className="font-heading text-lg font-semibold text-foreground truncate">{service.name}</h3>
-            {service.popular && <span className="px-2 py-0.5 text-xs font-bold bg-warning text-white rounded-full">Popular</span>}
+            {service.popular && <span className="px-2 py-0.5 text-xs font-bold bg-warning text-on-status rounded-full">Popular</span>}
             <span className="px-2 py-0.5 text-xs text-muted-foreground bg-muted rounded-full">{service.categoryLabel}</span>
           </div>
           <p className="text-sm text-muted-foreground mb-2 line-clamp-1">{service.description}</p>
@@ -297,7 +297,7 @@ function ServiceCard({ service, index, viewMode }: { service: CatalogService; in
           <Image src={service.image} alt={service.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/0 to-black/0" />
           <div className="absolute top-3 left-3 right-3 flex justify-between gap-2">
-            {service.popular ? <span className="px-3 py-1 text-xs font-bold bg-warning text-white rounded-full shadow">Popular</span> : <span />}
+            {service.popular ? <span className="px-3 py-1 text-xs font-bold bg-warning text-on-status rounded-full shadow">Popular</span> : <span />}
             <span className="px-2 py-1 text-xs font-medium text-white/95 bg-black/35 backdrop-blur rounded-full">{service.categoryLabel}</span>
           </div>
           <div className="absolute bottom-3 left-3 flex items-center gap-1 text-white text-xs font-medium">

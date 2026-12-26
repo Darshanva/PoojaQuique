@@ -361,7 +361,7 @@ export function BookingClient({ initialData }: BookingClientProps) {
                     
                   >
                     {service.popular && (
-                      <Badge className="absolute -top-2 -right-2 bg-warning text-white font-semibold px-2 py-0.5">
+                      <Badge className="absolute -top-2 -right-2 bg-warning text-on-status font-semibold px-2 py-0.5">
                         Popular
                       </Badge>
                     )}

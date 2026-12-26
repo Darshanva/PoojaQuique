@@ -36,6 +36,18 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  /* Dark-aware interaction + status tokens (inline so utilities follow .dark) */
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-premium-hover: var(--premium-hover);
+  --color-success-hover: var(--success-hover);
+  --color-danger-hover: var(--danger-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-premium: var(--premium);
+  --color-danger: var(--danger);
+  --color-on-status: var(--on-status);
+  --color-ember: var(--ember);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -48,6 +60,12 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* Named neutrals (dark-aware) */
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -58,33 +76,14 @@
 }
 
 @theme {
-  /* Brand + interaction — Dark Olive / Sunset Peach / Warm Sand system */
-  --color-primary-hover: #25351f;
-  --color-secondary-hover: #b98a35;
-  --color-premium-hover: #9d5638;
-  --color-success-hover: #256b38;
-  --color-danger-hover: #b91c1c;
-
-  /* Status palette (enables bg-success, text-danger, border-premium, /opacity) */
-  --color-success: #2f7d46;
-  --color-warning: #8f6520;
-  --color-premium: #ae593a;
-  --color-danger: #dc2626;
-
   /* Signature accents (pure palette values for icons/fills/decor) */
   --color-terracotta: #c97858;
   --color-champagne: #d4a853;
   --color-olive: #303d25;
-
-  /* Named neutrals */
-  --color-ink: #292524;
-  --color-mute: #74665c;
-  --color-canvas: #f9eede;
-  --color-surface: #fffbf4;
-  --color-line: #ebd6c4;
 }
 
 :root {
+  color-scheme: light;
   --background: #fff8f0;
   --foreground: #292524;
   --card: #fff2e5;
@@ -124,6 +123,14 @@
   --premium: #ae593a;
   --danger: #dc2626;
   --premium-hover: #9c4c30;
+  --primary-hover: #25351f;
+  --secondary-hover: #b98a35;
+  --success-hover: #256b38;
+  --danger-hover: #b91c1c;
+  /* Text color for solid status/brand fills (white on dark fills in light mode) */
+  --on-status: #ffffff;
+  /* Warm link / hover accent (deep terracotta on light, lifted peach on dark) */
+  --ember: #9c4c30;
 
   --canvas: #f9eede;
   --surface: #fffbf4;
@@ -135,6 +142,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #1c2615;
   --foreground: #fff2e5;
   --card: #25351f;
@@ -143,16 +151,18 @@
   --popover-foreground: #fff2e5;
   --primary: #d4a853;
   --primary-foreground: #25351f;
+  --primary-hover: #e7c176;
   --secondary: #c97858;
-  --secondary-foreground: #fff8f0;
-  --muted: #31402a;
-  --muted-foreground: #c9b8a3;
-  --accent: #31402a;
+  --secondary-foreground: #2a1710;
+  --secondary-hover: #d98f6d;
+  --muted: #34442c;
+  --muted-foreground: #d3c4ae;
+  --accent: #3a4b2e;
   --accent-foreground: #fff2e5;
   --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #3e4d33;
-  --input: #3e4d33;
+  --destructive-foreground: #fff8f0;
+  --border: #4a5c3d;
+  --input: #4a5c3d;
   --ring: #d4a853;
   --chart-1: #d4a853;
   --chart-2: #c97858;
@@ -169,16 +179,23 @@
   --sidebar-border: #31402a;
   --sidebar-ring: #d4a853;
 
-  --success: #4caf6d;
-  --warning: #e0aa4e;
-  --premium: #d08a63;
-  --danger: #ef4444;
+  /* Status colors are brightened for dark surfaces (WCAG AA on #25351f/#1c2615) */
+  --success: #5cc985;
+  --warning: #f0c060;
+  --premium: #e3a67e;
+  --danger: #ff8f86;
+  --premium-hover: #e8b191;
+  --success-hover: #78d99d;
+  --danger-hover: #ffb3ae;
+  /* Solid fills are lighter in dark mode — use deep ink text for contrast */
+  --on-status: #141c0e;
+  --ember: #e8a57f;
 
   --canvas: #1c2615;
   --surface: #25351f;
   --ink: #fff2e5;
-  --mute: #c9b8a3;
-  --line: #3e4d33;
+  --mute: #d3c4ae;
+  --line: #4a5c3d;
   --card-hi: #2c3d24;
   --card-lo: #223019;
 }
@@ -357,6 +374,40 @@
   .icon-chip-peach {
     background-image: linear-gradient(140deg, #fff0e2 0%, #ffd8b8 55%, #ffb98a 100%);
     color: #944a2c;
+  }
+  .dark .icon-chip {
+    box-shadow: inset 0 0 0 1px rgba(255, 248, 240, 0.16), 0 8px 16px -12px rgba(0, 0, 0, 0.7);
+  }
+  .dark .icon-chip-terracotta {
+    background-image: linear-gradient(140deg, #5b3427 0%, #7a4634 55%, #965941 100%);
+    color: #ffd9c4;
+  }
+  .dark .icon-chip-gold {
+    background-image: linear-gradient(140deg, #4a3b22 0%, #66512c 55%, #7d6136 100%);
+    color: #f6dfae;
+  }
+  .dark .icon-chip-olive {
+    background-image: linear-gradient(140deg, #33422a 0%, #425237 55%, #536445 100%);
+    color: #e3ecd4;
+  }
+  .dark .icon-chip-peach {
+    background-image: linear-gradient(140deg, #4b3226 0%, #684331 55%, #82523b 100%);
+    color: #ffd9c4;
+  }
+  /* Dark-mode surface depth: keep cards lifted without warm brown haze */
+  .dark .card,
+  .dark .glass,
+  .dark .glass-strong {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 20px 44px -30px rgba(0, 0, 0, 0.75);
+  }
+  .dark .card:hover,
+  .dark .glass:hover {
+    border-color: rgba(212, 168, 83, 0.45);
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.32),
+      0 28px 54px -30px rgba(0, 0, 0, 0.8);
   }
   /* Subtle jaali dot lattice (for olive/hero surfaces) */
   .pattern-jaali {
@@ -730,4 +781,55 @@
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
   }
+}
+
+/* ============================================================
+   Light glass panels that stay light in BOTH themes (e.g. the
+   hero search pill). Controls inside them otherwise pick up
+   dark-mode token colors (light placeholder text, dark glass
+   fills) and become unreadable on the light panel — pin them to
+   light-panel values. Unlayered on purpose: must win over
+   Tailwind utilities such as dark:bg-input/30.
+   ============================================================ */
+.hero-search-panel [data-slot="select-trigger"] {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  color: #292524;
+}
+.hero-search-panel [data-slot="select-trigger"]:hover,
+.hero-search-panel [data-slot="select-trigger"]:focus-visible {
+  background-color: rgba(41, 37, 36, 0.05);
+  background-image: none;
+}
+.hero-search-panel [data-slot="select-trigger"][data-placeholder] {
+  color: #74665c;
+}
+.hero-search-panel [data-slot="select-trigger"] svg {
+  color: #74665c;
+}
+
+/* ============================================================
+   Auth pages (login / signup / forgot / reset) sit on a warm
+   "sunset canvas". Light mode keeps the peach→cream gradient;
+   dark mode swaps in a deep ember→olive night version so the
+   page doesn't stay light while the rest of the app goes dark.
+   ============================================================ */
+.auth-canvas {
+  background: linear-gradient(180deg, #e8a173 0%, #f5ae7e 38%, #f7c7a6 72%, #f5d7ba 100%);
+}
+.dark .auth-canvas {
+  background: linear-gradient(180deg, #59301d 0%, #45301f 38%, #313722 72%, #1c2615 100%);
+}
+.auth-glow {
+  background: radial-gradient(ellipse 60% 45% at 72% 22%, rgba(249, 175, 124, 0.75) 0%, rgba(249, 175, 124, 0) 65%);
+}
+.dark .auth-glow {
+  background: radial-gradient(ellipse 60% 45% at 72% 22%, rgba(212, 168, 83, 0.22) 0%, rgba(212, 168, 83, 0) 65%);
+}
+.auth-canvas-fade {
+  background-image: linear-gradient(to top, #fff8f0 0%, rgba(255, 248, 240, 0) 100%);
+}
+.dark .auth-canvas-fade {
+  background-image: linear-gradient(to top, #1c2615 0%, rgba(28, 38, 21, 0) 100%);
 }

@@ -105,8 +105,8 @@ function TrendChart({ counts, labels }: { counts: number[]; labels: string[] }) 
         const v = (niceMax / 4) * t
         return (
           <g key={t}>
-            <line x1={padL} y1={y(v)} x2={w - padR} y2={y(v)} stroke="#EBD6C4" strokeWidth="1" />
-            <text x={padL - 10} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#74665C" fontWeight="600">
+            <line x1={padL} y1={y(v)} x2={w - padR} y2={y(v)} stroke="var(--line)" strokeWidth="1" />
+            <text x={padL - 10} y={y(v) + 4} textAnchor="end" fontSize="11" fill="var(--mute)" fontWeight="600">
               {fmt(v)}
             </text>
           </g>
@@ -115,10 +115,10 @@ function TrendChart({ counts, labels }: { counts: number[]; labels: string[] }) 
       <path d={area} fill="url(#trendArea)" />
       <path d={line} fill="none" stroke="#E09A3F" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       {counts.map((v, i) => (
-        <circle key={i} cx={x(i)} cy={y(v)} r="4.5" fill="#FFF8F0" stroke="#E09A3F" strokeWidth="2.5" />
+        <circle key={i} cx={x(i)} cy={y(v)} r="4.5" fill="var(--surface)" stroke="#E09A3F" strokeWidth="2.5" />
       ))}
       {labels.map((l, i) => (
-        <text key={i} x={x(i)} y={h - 10} textAnchor="middle" fontSize="11.5" fill="#74665C" fontWeight="600">
+        <text key={i} x={x(i)} y={h - 10} textAnchor="middle" fontSize="11.5" fill="var(--mute)" fontWeight="600">
           {l}
         </text>
       ))}
@@ -205,19 +205,19 @@ export function AdminDashboard() {
             Platform insights, users, pujaris and bookings at a glance
           </p>
         </div>
-        <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#EBD6C4] bg-white/85 px-3.5 text-[13px] font-semibold text-[#303D25] shadow-sm transition hover:bg-white">
-          <CalendarDays className="size-4 text-[#C97858]" aria-hidden="true" />
+        <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink shadow-sm transition hover:bg-card-hi">
+          <CalendarDays className="size-4 text-secondary" aria-hidden="true" />
           <span className="sr-only">Trend range</span>
           <select
             value={range}
             onChange={(e) => setRange(e.target.value as RangeKey)}
-            className="cursor-pointer bg-transparent pr-1 text-[13px] font-semibold text-[#303D25] outline-none [color-scheme:light]"
+            className="cursor-pointer bg-transparent pr-1 text-[13px] font-semibold text-ink outline-none"
           >
             <option value="6m">Last 6 months</option>
             <option value="30d">Last 30 days</option>
             <option value="7d">Last 7 days</option>
           </select>
-          <ChevronDown className="size-4 text-[#74665C]" aria-hidden="true" />
+          <ChevronDown className="size-4 text-mute" aria-hidden="true" />
         </label>
       </section>
 
@@ -232,8 +232,8 @@ export function AdminDashboard() {
                   <Icon className="size-[18px]" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-semibold text-[#292524]">{k.label}</p>
-                  <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-[#292524] sm:text-[30px]">
+                  <p className="truncate text-[13px] font-semibold text-ink">{k.label}</p>
+                  <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[30px]">
                     {k.value}
                   </p>
                   {k.delta ? (
@@ -242,7 +242,7 @@ export function AdminDashboard() {
                       {k.delta}
                     </p>
                   ) : (
-                    <p className="mt-2 truncate text-[11.5px] font-medium text-[#74665C]">{k.sub}</p>
+                    <p className="mt-2 truncate text-[11.5px] font-medium text-mute">{k.sub}</p>
                   )}
                 </div>
               </div>
@@ -255,22 +255,22 @@ export function AdminDashboard() {
       <section className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="card p-5 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h3 className="font-heading text-[17px] font-bold text-[#292524]">Bookings Trend</h3>
-            <span className="pill bg-[#F7C7A6]/40 text-[#9C4C30]">{windowTotal.toLocaleString("en-IN")} in window</span>
+            <h3 className="font-heading text-[17px] font-bold text-ink">Bookings Trend</h3>
+            <span className="pill bg-premium/15 text-premium">{windowTotal.toLocaleString("en-IN")} in window</span>
           </div>
           {windowTotal > 0 ? (
             <TrendChart counts={trend.counts} labels={trend.labels} />
           ) : (
-            <div className="flex h-56 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#EBD6C4] bg-[#FFF8F0]/70 text-center">
+            <div className="flex h-56 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface/70 text-center">
               <CalendarDays className="size-6 text-[#C97858]" />
-              <p className="text-sm font-semibold text-[#303D25]">No bookings in this window</p>
-              <p className="text-[12px] text-[#74665C]">Try a wider range to see the trend.</p>
+              <p className="text-sm font-semibold text-ink">No bookings in this window</p>
+              <p className="text-[12px] text-mute">Try a wider range to see the trend.</p>
             </div>
           )}
         </div>
 
         <div className="card relative overflow-hidden p-5">
-          <h3 className="font-heading text-[17px] font-bold text-[#292524]">Quick Actions</h3>
+          <h3 className="font-heading text-[17px] font-bold text-ink">Quick Actions</h3>
           <div className="mt-2 divide-y divide-[#EBD6C4]/80">
             {quickActions.map((a) => {
               const Icon = a.icon
@@ -283,15 +283,15 @@ export function AdminDashboard() {
                   <span className="icon-chip icon-chip-gold size-9 shrink-0">
                     <Icon className="size-[17px]" />
                   </span>
-                  <span className="flex-1 text-[13.5px] font-semibold text-[#292524] transition-colors group-hover:text-[#9C4C30]">
+                  <span className="flex-1 text-[13.5px] font-semibold text-ink transition-colors group-hover:text-premium">
                     {a.label}
                   </span>
                   {a.badgeKey === "verify" && pendingVerifications > 0 ? (
-                    <span className="rounded-full bg-[#F7C7A6]/55 px-2.5 py-1 text-[11px] font-bold text-[#9C4C30]">
+                    <span className="rounded-full bg-premium/15 px-2.5 py-1 text-[11px] font-bold text-premium">
                       {pendingVerifications} pending
                     </span>
                   ) : null}
-                  <ChevronRight className="size-4 shrink-0 text-[#74665C] transition-transform group-hover:translate-x-0.5" />
+                  <ChevronRight className="size-4 shrink-0 text-mute transition-transform group-hover:translate-x-0.5" />
                 </Link>
               )
             })}
@@ -318,8 +318,8 @@ export function AdminDashboard() {
       <section className="mb-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="card p-4 sm:p-6">
           <div className="mb-5 flex items-center justify-between">
-            <h3 className="font-heading text-[17px] font-bold text-[#292524]">Users</h3>
-            <Link href="/dashboard/admin/users" className="inline-flex items-center gap-1 text-xs font-bold text-[#9C4C30] hover:underline">
+            <h3 className="font-heading text-[17px] font-bold text-ink">Users</h3>
+            <Link href="/dashboard/admin/users" className="inline-flex items-center gap-1 text-xs font-bold text-premium hover:underline">
               View all <ArrowRight className="size-3.5" />
             </Link>
           </div>
@@ -363,7 +363,7 @@ export function AdminDashboard() {
 
         <div className="card p-4 sm:p-6">
           <div className="mb-5 flex items-center justify-between">
-            <h3 className="font-heading text-[17px] font-bold text-[#292524]">Payments</h3>
+            <h3 className="font-heading text-[17px] font-bold text-ink">Payments</h3>
             <Link href="/dashboard/admin/payments" className="inline-flex items-center gap-1 text-xs font-bold text-success hover:underline">
               {"₹" + revenue.toLocaleString("en-IN")} <ArrowRight className="size-3.5" />
             </Link>
@@ -411,7 +411,7 @@ export function AdminDashboard() {
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="card p-4 sm:p-6 lg:col-span-2">
           <div className="mb-5 flex items-center justify-between">
-            <h3 className="font-heading text-[17px] font-bold text-[#292524]">Disputes</h3>
+            <h3 className="font-heading text-[17px] font-bold text-ink">Disputes</h3>
             <span className="text-xs font-bold text-danger uppercase tracking-wider">{pendingDisputes} open</span>
           </div>
           <div className="space-y-3">
@@ -443,7 +443,7 @@ export function AdminDashboard() {
         </div>
 
         <div className="card p-4 sm:p-6">
-          <h3 className="font-heading text-[17px] font-bold text-[#292524] mb-5">Fraud detection</h3>
+          <h3 className="font-heading text-[17px] font-bold text-ink mb-5">Fraud detection</h3>
           <div className="space-y-3.5">
             <div className="flex items-center justify-between p-3 rounded-xl bg-warning/10 border border-warning/20">
               <div>

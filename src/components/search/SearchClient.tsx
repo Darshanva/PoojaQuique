@@ -688,7 +688,7 @@ function FiltersPanel({
               className={cn(
                 "flex items-center gap-1 px-3 py-2 rounded-xl transition-all",
                 minRating >= rating
-                  ? "bg-warning text-white font-semibold"
+                  ? "bg-warning text-on-status font-semibold"
                   : "glass text-muted-foreground hover:text-foreground"
               )}
             >
@@ -850,7 +850,7 @@ function PujariCard({
               {pujari.distance}
             </Badge>
             {pujari.availableNow && (
-              <Badge className="bg-warning text-white font-semibold">
+              <Badge className="bg-warning text-on-status font-semibold">
                 <Sparkles className="size-3 mr-1" />
                 Blitz Ready
               </Badge>
@@ -960,7 +960,7 @@ function PujariListCard({
           <span>{pujari.trustScore}%</span>
         </div>
         {pujari.availableNow && (
-          <Badge className="bg-warning text-white font-semibold">
+          <Badge className="bg-warning text-on-status font-semibold">
             <Sparkles className="size-3 mr-1" />
             Blitz Ready
           </Badge>

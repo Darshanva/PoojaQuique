@@ -236,8 +236,8 @@ export function PujariDashboard() {
               <Wallet className="size-[18px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#292524]">Earnings (This Month)</p>
-              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-[#292524] sm:text-[30px]">
+              <p className="truncate text-[13px] font-semibold text-ink">Earnings (This Month)</p>
+              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[30px]">
                 ₹{earningsThisMonth.toLocaleString("en-IN")}
               </p>
               {earningsDelta ? (
@@ -252,7 +252,7 @@ export function PujariDashboard() {
                   {earningsDelta}
                 </p>
               ) : (
-                <p className="mt-2 truncate text-[11.5px] text-[#74665C]">
+                <p className="mt-2 truncate text-[11.5px] text-mute">
                   {completedThisMonth} completed this month
                 </p>
               )}
@@ -266,11 +266,11 @@ export function PujariDashboard() {
               <Inbox className="size-[18px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#292524]">Booking Requests</p>
-              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-[#292524] sm:text-[30px]">
+              <p className="truncate text-[13px] font-semibold text-ink">Booking Requests</p>
+              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[30px]">
                 {String(pending.length).padStart(2, "0")}
               </p>
-              <p className="mt-2 truncate text-[11.5px] font-semibold text-[#74665C]">
+              <p className="mt-2 truncate text-[11.5px] font-semibold text-mute">
                 {pending.length > 0 ? "New requests" : "You're all caught up"}
               </p>
             </div>
@@ -283,11 +283,11 @@ export function PujariDashboard() {
               <Check className="size-[18px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#292524]">Completed Pujas</p>
-              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-[#292524] sm:text-[30px]">
+              <p className="truncate text-[13px] font-semibold text-ink">Completed Pujas</p>
+              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[30px]">
                 {completedThisMonth}
               </p>
-              <p className="mt-2 truncate text-[11.5px] text-[#74665C]">This month</p>
+              <p className="mt-2 truncate text-[11.5px] text-mute">This month</p>
             </div>
           </div>
         </div>
@@ -298,17 +298,17 @@ export function PujariDashboard() {
               <ShieldCheck className="size-[18px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#292524]">Trust Score</p>
-              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-[#292524] sm:text-[30px]">
+              <p className="truncate text-[13px] font-semibold text-ink">Trust Score</p>
+              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[30px]">
                 {trustScore !== null ? `${trustScore}%` : "—"}
               </p>
-              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#EBD6C4]">
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-line">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-primary to-[#687A42]"
                   style={{ width: `${trustScore ?? 0}%` }}
                 />
               </div>
-              <p className="mt-1.5 truncate text-[11px] text-[#74665C]">
+              <p className="mt-1.5 truncate text-[11px] text-mute">
                 {profile ? (profile.isVerified ? "Verified profile" : "Verification under review") : "Loading profile…"}
               </p>
             </div>
@@ -488,7 +488,7 @@ export function PujariDashboard() {
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 className={`grid size-9 shrink-0 place-items-center rounded-xl ${
-                  availOnline ? "bg-[#E6F1E4] text-success" : "bg-muted text-muted-foreground"
+                  availOnline ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
                 }`}
               >
                 {availOnline ? <Wifi className="size-4" /> : <WifiOff className="size-4" />}

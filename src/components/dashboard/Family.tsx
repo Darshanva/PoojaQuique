@@ -52,7 +52,7 @@ export function FamilyProfiles() {
       <div className="rounded-2xl border border-line bg-surface p-4 shadow-soft mb-4 grid sm:grid-cols-[1fr_1fr_auto] gap-3">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Member name" className="h-10 px-3 rounded-xl border border-line bg-canvas text-sm" />
         <input value={relation} onChange={(e) => setRelation(e.target.value)} placeholder="Relation (e.g. Mother)" className="h-10 px-3 rounded-xl border border-line bg-canvas text-sm" />
-        <button onClick={() => void addMember()} className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-[13px] font-semibold inline-flex items-center gap-2">+ Add member</button>
+        <button onClick={() => void addMember()} className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-[13px] font-semibold inline-flex items-center gap-2">+ Add member</button>
       </div>
 
       <div className="space-y-3">

@@ -63,7 +63,7 @@ export function Profile() {
           <div className="flex items-center gap-4">
             <div className="relative">
               <div className="w-16 h-16 rounded-xl bg-primary flex items-center justify-center overflow-hidden">
-                {form.photo ? <img src={form.photo} alt="Profile" className="w-full h-full object-cover" /> : <span className="font-heading text-2xl font-bold text-white">{initial}</span>}
+                {form.photo ? <img src={form.photo} alt="Profile" className="w-full h-full object-cover" /> : <span className="font-heading text-2xl font-bold text-primary-foreground">{initial}</span>}
               </div>
               <label className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-card border border-border shadow-sm grid place-items-center cursor-pointer hover:bg-muted" title="Upload photo">
                 <Camera className="size-4 text-muted-foreground" />

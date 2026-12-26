@@ -50,7 +50,7 @@ const CEREMONY_TINTS = [
   "bg-premium/10 text-premium",
   "bg-champagne/25 text-warning",
   "bg-primary/10 text-primary",
-  "bg-[#FFE1CB] text-[#9C4C30]",
+  "bg-premium/10 text-premium",
 ]
 
 export function CustomerDashboard() {
@@ -193,7 +193,7 @@ export function CustomerDashboard() {
       {toast && (
         <div
           role="status"
-          className="mb-4 flex items-center gap-2.5 rounded-2xl border border-champagne/50 bg-[#FBF0D9] px-4 py-3 text-sm font-medium text-foreground"
+          className="mb-4 flex items-center gap-2.5 rounded-2xl border border-champagne/50 bg-warning/10 px-4 py-3 text-sm font-medium text-foreground"
         >
           <Sparkles className="size-4 shrink-0 text-warning" />
           {toast}
@@ -218,11 +218,11 @@ export function CustomerDashboard() {
               <CalendarDays className="size-[18px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#292524]">Upcoming Bookings</p>
-              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-[#292524] sm:text-[30px]">
+              <p className="truncate text-[13px] font-semibold text-ink">Upcoming Bookings</p>
+              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[30px]">
                 {String(upcoming.length).padStart(2, "0")}
               </p>
-              <p className="mt-2 truncate text-[11.5px] text-[#74665C]">
+              <p className="mt-2 truncate text-[11.5px] text-mute">
                 {upcoming[0] ? (
                   <>
                     <span className="font-bold text-success">Next:</span> {upcoming[0].date} · {upcoming[0].ceremony}
@@ -241,14 +241,14 @@ export function CustomerDashboard() {
               <Wallet className="size-[18px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#292524]">Wallet Balance</p>
-              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-[#292524] sm:text-[30px]">
+              <p className="truncate text-[13px] font-semibold text-ink">Wallet Balance</p>
+              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[30px]">
                 ₹{walletBalance.toLocaleString("en-IN")}
               </p>
               <p className="mt-2 flex items-center gap-1 text-[11.5px] font-semibold text-success">
                 <TrendingUp className="size-3.5" />
                 ₹{walletAddedThisWeek.toLocaleString("en-IN")}
-                <span className="font-medium text-[#74665C]">added this week</span>
+                <span className="font-medium text-mute">added this week</span>
               </p>
             </div>
           </div>
@@ -260,17 +260,17 @@ export function CustomerDashboard() {
               <Star className="size-[18px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#292524]">Reward Points</p>
-              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-[#292524] sm:text-[30px]">
+              <p className="truncate text-[13px] font-semibold text-ink">Reward Points</p>
+              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[30px]">
                 {loyaltyPoints.toLocaleString("en-IN")}<span className="text-[15px] font-semibold"> pts</span>
               </p>
-              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#EBD6C4]">
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-line">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-premium to-champagne"
                   style={{ width: `${Math.min(100, Math.round(loyaltyPoints / 10))}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-[11px] text-[#74665C]">
+              <p className="mt-1.5 text-[11px] text-mute">
                 {loyaltyPoints >= 1000 ? "Platinum tier unlocked" : `${Math.max(0, 1000 - loyaltyPoints)} pts to Platinum`}
               </p>
             </div>
@@ -283,11 +283,11 @@ export function CustomerDashboard() {
               <Heart className="size-[18px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#292524]">Wishlist</p>
-              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-[#292524] sm:text-[30px]">
+              <p className="truncate text-[13px] font-semibold text-ink">Wishlist</p>
+              <p className="mt-1 font-heading text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[30px]">
                 {wishlistCount}
               </p>
-              <p className="mt-2 truncate text-[11.5px] text-[#74665C]">
+              <p className="mt-2 truncate text-[11.5px] text-mute">
                 {wishlistCount} saved service{wishlistCount === 1 ? "" : "s"}
               </p>
             </div>
@@ -429,7 +429,7 @@ export function CustomerDashboard() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F5D7BA]/70">Available balance</p>
             <p className="mt-1.5 font-heading text-[34px] font-semibold leading-none tracking-tight text-[#FFF8F0]">
               ₹{walletBalance.toLocaleString("en-IN")}
-              <span className="text-[15px] font-medium text-[#F5D7BA]/60">.00</span>
+              <span className="text-[15px] font-medium text-[#F5D7BA]/75">.00</span>
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button
@@ -456,7 +456,7 @@ export function CustomerDashboard() {
             <div className="mt-5 border-t border-white/10 pt-4">
               <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4A853]">Recent transactions</p>
               <div className="space-y-3">
-                {walletTx.length === 0 && <p className="text-[12px] text-[#F5D7BA]/60">No wallet transactions yet.</p>}
+                {walletTx.length === 0 && <p className="text-[12px] text-[#F5D7BA]/75">No wallet transactions yet.</p>}
                 {walletTx.slice(0, 4).map((t) => (
                   <div key={t.id} className="flex items-center gap-3">
                     <span
@@ -468,7 +468,7 @@ export function CustomerDashboard() {
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-[12.5px] font-semibold text-[#FFF8F0]">{t.description}</p>
-                      <p className="text-[11px] text-[#F5D7BA]/60">{t.date}</p>
+                      <p className="text-[11px] text-[#F5D7BA]/75">{t.date}</p>
                     </div>
                     <p
                       className={`ml-auto whitespace-nowrap text-[12.5px] font-bold ${

@@ -154,7 +154,7 @@ export function Hero() {
           </p>
 
           {/* Search pill — reference layout: city input + terracotta Find Pujaris */}
-          <div className="mt-7 max-w-[540px] rounded-[1.5rem] border border-white/70 bg-[#FFFDF8]/96 p-2 shadow-[0_28px_60px_-30px_rgba(20,30,15,0.8)] sm:rounded-full">
+          <div className="hero-search-panel mt-7 max-w-[540px] rounded-[1.5rem] border border-white/70 bg-[#FFFDF8]/96 p-2 shadow-[0_28px_60px_-30px_rgba(20,30,15,0.8)] sm:rounded-full">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2">
                 <MapPin className="size-4 shrink-0 text-[#C97858]" aria-hidden="true" />
