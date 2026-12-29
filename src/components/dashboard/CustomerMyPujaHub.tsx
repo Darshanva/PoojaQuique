@@ -19,7 +19,7 @@ export function CustomerMyPujaHub() {
     <div className="space-y-5">
       <HashScroll />
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[520px]:grid-cols-3">
         <HubKpi
           label="Upcoming Bookings"
           value={String(upcoming)}

@@ -396,7 +396,7 @@ export function MobileTabBar() {
           aria-hidden="true"
           className={cn(
             "max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold leading-none opacity-0 transition-all duration-300",
-            (active || sheetOpen) && "ml-1.5 max-w-[7.5rem] opacity-100"
+            (active || sheetOpen) && "ml-1.5 max-w-[8.5rem] opacity-100"
           )}
         >
           {tab.label}
@@ -408,12 +408,14 @@ export function MobileTabBar() {
     )
 
     const className = cn(
-      "relative flex h-12 min-w-0 flex-1 basis-0 items-center justify-center rounded-full px-2 outline-none transition-all duration-300",
+      "relative flex h-12 min-w-0 basis-0 items-center justify-center rounded-full px-1.5 outline-none transition-all duration-300 sm:px-2",
       "focus-visible:ring-2 focus-visible:ring-[#FFB16E]/70 active:scale-[0.97]",
       active || sheetOpen
         ? "bg-gradient-to-r from-[#F5D7BA] via-[#FFC894] to-[#FFB16E] text-[#25351F] shadow-[0_10px_24px_-12px_rgba(0,0,0,0.65)]"
         : "text-[#F5D7BA]/75 hover:text-[#FFF8F0]"
     )
+    // Morph-label: the active tab grows so its label fits; inactive tabs stay icon-only.
+    const growStyle = { flexGrow: active || sheetOpen ? 2.8 : 1 }
 
     if (tab.sheet) {
       return (
@@ -426,6 +428,7 @@ export function MobileTabBar() {
           aria-expanded={sheetOpen}
           aria-current={active ? "page" : undefined}
           onClick={() => setOpenSheet(sheetOpen ? null : tab.key)}
+          style={growStyle}
           className={className}
         >
           {inner}
@@ -441,6 +444,7 @@ export function MobileTabBar() {
         aria-label={aria}
         aria-current={active ? "page" : undefined}
         onClick={() => setOpenSheet(null)}
+        style={growStyle}
         className={className}
       >
         {inner}
