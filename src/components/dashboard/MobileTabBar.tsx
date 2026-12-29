@@ -371,6 +371,9 @@ export function MobileTabBar() {
   const renderTab = (tab: TabDef) => {
     const active = isTabActive(pathname, tab)
     const sheetOpen = openSheet === tab.key
+    // Only one pill morphs open at a time: while a sheet is open, only its tab
+    // grows (the route-active tab keeps its peach fill but collapses to icon).
+    const morphOpen = openSheet ? sheetOpen : active
     const badgeText = formatBadge(tab.badge)
     const aria = badgeText ? `${tab.label}, ${tab.badge} unread` : tab.label
 
@@ -381,7 +384,7 @@ export function MobileTabBar() {
             aria-hidden="true"
             className={cn(
               "grid place-items-center transition-all duration-300",
-              tab.center && !active ? "size-10 rounded-full bg-[#FFB16E]/15 text-[#FFB16E] ring-1 ring-[#FFB16E]/30" : "size-6"
+              tab.center && !morphOpen ? "size-10 rounded-full bg-[#FFB16E]/15 text-[#FFB16E] ring-1 ring-[#FFB16E]/30" : "size-6"
             )}
           >
             {tab.icon}
@@ -396,7 +399,7 @@ export function MobileTabBar() {
           aria-hidden="true"
           className={cn(
             "max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold leading-none opacity-0 transition-all duration-300",
-            (active || sheetOpen) && "ml-1.5 max-w-[8.5rem] opacity-100"
+            morphOpen && "ml-1.5 max-w-[8.5rem] opacity-100"
           )}
         >
           {tab.label}
@@ -415,7 +418,7 @@ export function MobileTabBar() {
         : "text-[#F5D7BA]/75 hover:text-[#FFF8F0]"
     )
     // Morph-label: the active tab grows so its label fits; inactive tabs stay icon-only.
-    const growStyle = { flexGrow: active || sheetOpen ? 2.8 : 1 }
+    const growStyle = { flexGrow: morphOpen ? 2.8 : 1 }
 
     if (tab.sheet) {
       return (

@@ -62,7 +62,7 @@ export function HubKpi({
   return (
     <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-soft min-w-0">
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-[10.5px] font-bold uppercase tracking-[0.13em] text-muted-foreground">
+        <p className="text-[10.5px] font-bold uppercase leading-snug tracking-[0.1em] text-muted-foreground">
           {label}
         </p>
         {icon ? <span className={cn("shrink-0 opacity-85", toneClass)}>{icon}</span> : null}
@@ -70,7 +70,7 @@ export function HubKpi({
       <p className={cn("mt-1.5 font-heading text-[22px] font-bold leading-tight break-words sm:text-[26px]", toneClass)}>
         {value}
       </p>
-      {hint ? <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{hint}</p> : null}
     </div>
   )
 }
