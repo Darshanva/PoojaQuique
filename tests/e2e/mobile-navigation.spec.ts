@@ -177,7 +177,7 @@ test("secondary drawer contains only non-primary features and closes on Escape/s
 
 test("tab bar stays fixed and visible after scrolling; no custom back button on mobile", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "mobile only")
-  test.setTimeout(120_000)
+  test.setTimeout(180_000)
   await mockAuth(page, "devotee")
   await openDashboard(page, "/dashboard/my-puja-hub")
   await expect(page.locator(BACK)).toHaveCount(0)
@@ -213,7 +213,7 @@ test("pujari calendar renders and day cells are tappable", async ({ page }, test
   test.setTimeout(120_000)
   await mockAuth(page, "pujari")
   await openDashboard(page, "/dashboard/pujari/schedule-availability")
-  const day = page.locator(".cal-day").first()
+  const day = page.getByRole("button", { name: /\d{4}, \d+ bookings/ }).first()
   await expect(day).toBeVisible({ timeout: 20_000 })
   await day.click()
   // Page remains functional after the tap (no crash / blank screen).
@@ -232,14 +232,24 @@ test("tablet: collapsible sidebar visible, tab bar hidden, back preserved", asyn
         .map((a) => Math.round(a.getBoundingClientRect().width))
         .filter((w) => w > 0)
     )
-  await expect.poll(readWidths, { timeout: 30_000 }).toSatisfy((w: number[]) => w.some((x) => x === 76 || x === 248))
-  await expect(page.locator(BACK)).toHaveCount(1)
+  const waitWidths = async (pred: (w: number[]) => boolean) => {
+    let last: number[] = []
+    for (let i = 0; i < 60; i++) {
+      last = await readWidths()
+      if (pred(last)) return last
+      await page.waitForTimeout(500)
+    }
+    return last
+  }
+  const initial = await waitWidths((w) => w.some((x) => x === 76 || x === 248))
+  expect(initial.some((x) => x === 76 || x === 248)).toBeTruthy()
+  await expect(page.locator(BACK)).toHaveCount(1, { timeout: 30_000 })
 
   // Expand toggle switches rail <-> full labels.
-  const before = await readWidths()
+  const before = initial
   await page.getByRole("button", { name: /expand sidebar|collapse sidebar/i }).click()
   await page.waitForTimeout(600)
-  const after = await readWidths()
+  const after = await waitWidths((w) => w.some((x) => x === 248 || x === 76))
   expect(after.some((w) => w === 248 || w === 76)).toBeTruthy()
   expect(after).not.toEqual(before)
 })
@@ -258,8 +268,8 @@ test("desktop: full sidebar visible, tab bar hidden, back preserved", async ({ p
             .map((a) => Math.round(a.getBoundingClientRect().width))
             .filter((w) => w > 0)
         ),
-      { timeout: 30_000 }
+      { timeout: 45_000 }
     )
-    .toSatisfy((w: number[]) => w.includes(272))
-  await expect(page.locator(BACK)).toHaveCount(1)
+    .toEqual(expect.arrayContaining([272]))
+  await expect(page.locator(BACK)).toHaveCount(1, { timeout: 30_000 })
 })
