@@ -30,6 +30,8 @@ export function getBackFallback(role?: string | null): string {
  * - Returns to the previous in-app page when history exists.
  * - Falls back to a role-appropriate safe destination on direct load (no history).
  * - Accessible: real <button>, visible focus ring, aria-label, touch-friendly size.
+ * - Hidden below 768px: mobile uses the bottom tab bar + in-flow controls
+ *   (the browser's native back/gesture still works). Tablet/desktop keep it.
  */
 export function BackButton({ label = "Back", fallback, variant = "light", className }: BackButtonProps) {
   const router = useRouter()
@@ -51,7 +53,7 @@ export function BackButton({ label = "Back", fallback, variant = "light", classN
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium shadow-[0_8px_20px_-12px_rgba(41,37,36,0.5)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C97858]",
+        "hidden min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium shadow-[0_8px_20px_-12px_rgba(41,37,36,0.5)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C97858] md:inline-flex",
         variant === "glass"
           ? "border-[#D4A853]/40 bg-white/[0.07] text-[#FFF8F0] hover:bg-white/[0.14]"
           : "border-[#D4A853]/45 bg-[#FFF8F0]/90 text-[#292524] hover:bg-[#FFF2E5] dark:bg-[#2A3520] dark:text-[#FFF8F0] dark:hover:bg-[#303D25]",

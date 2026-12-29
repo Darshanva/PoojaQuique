@@ -103,9 +103,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
     pathSegments.length <= 1 ||
     (pathSegments.length === 2 && (pathSegments[1] === "pujari" || pathSegments[1] === "admin"))
   const back = isOverviewPage ? null : (
-    // Custom back button is tablet/desktop only — mobile uses the bottom tab
-    // bar + in-flow controls (native browser back still works).
-    <BackButton fallback={backFallback} label="Back" className="hidden shrink-0 md:inline-flex" />
+    <BackButton fallback={backFallback} label="Back" className="shrink-0" />
   )
 
   // "/" focuses the top-bar search (unless the user is already typing in a field)

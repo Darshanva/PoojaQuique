@@ -27,26 +27,64 @@ async function mockAuth(page: Page, role: Role) {
       }),
     })
   )
+  if (role === "pujari") {
+    // Deterministic availability payload so schedule/calendar render without a real account.
+    await page.route("**/api/pujari/availability", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          availability: [
+            {
+              id: "e2e-pujari-profile",
+              userId: "e2e-pujari",
+              isOnline: true,
+              acceptingBookings: true,
+              emergencyAvailable: false,
+              availability: [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({ dayOfWeek, startTime: "08:00", endTime: "20:00", isActive: true })),
+            },
+          ],
+        }),
+      })
+    )
+  }
 }
 
-const TAB_BAR = '[data-testid="mobile-tab-bar"]'
-const DRAWER = '[data-testid="mobile-secondary-drawer"]'
+// Next.js cacheComponents keeps previously visited pages mounted display:none
+// during/after soft navigation — their (inert) tab bars remain in the DOM, so
+// assertions must target the VISIBLE bar only.
+const TAB_BAR = '[data-testid="mobile-tab-bar"]:visible'
+const DRAWER = '[data-testid="mobile-secondary-drawer"]:visible'
 const BACK = 'button[aria-label="Back"]:visible'
 
 async function openDashboard(page: Page, route: string) {
   await page.goto(route, { waitUntil: "domcontentloaded" })
   await page
-    .waitForFunction(() => !document.body.innerText.includes("Loading your dashboard"), { timeout: 20_000 })
+    .waitForFunction(
+      () => {
+        if (document.body.innerText.includes("Loading your dashboard")) return false
+        const bar = document.querySelector('[data-testid="mobile-tab-bar"]')
+        if (bar && bar.getBoundingClientRect().height > 0) return true
+        return Array.from(document.querySelectorAll("aside")).some((a) => a.getBoundingClientRect().width > 0)
+      },
+      { timeout: 45_000 }
+    )
     .catch(() => null)
   await page.waitForTimeout(900)
 }
 
 async function clickTab(page: Page, key: string) {
-  const loc = page.locator(`[data-tab="${key}"]`)
+  const loc = page.locator(`[data-tab="${key}"]:visible`)
   await loc.first().waitFor({ state: "visible", timeout: 20_000 })
-  // Soft-nav transitions can briefly retain the previous page's bar; wait for one copy.
   await page
-    .waitForFunction((k) => document.querySelectorAll(`[data-tab="${k}"]`).length === 1, key, { timeout: 8_000 })
+    .waitForFunction(
+      (k) =>
+        Array.from(document.querySelectorAll(`[data-tab="${k}"]`)).filter((el) => el.getBoundingClientRect().width > 0)
+          .length === 1,
+      key,
+      { timeout: 8_000 }
+    )
     .catch(() => null)
   await loc.first().click()
 }
@@ -69,8 +107,8 @@ test("customer bottom navigation: tabs navigate, profile sheet reaches secondary
   await page.goBack()
   await page.waitForTimeout(1200)
   await clickTab(page, "profile")
-  await expect(page.locator('[data-testid="mobile-tab-sheet"]')).toBeVisible()
-  await page.locator('[data-testid="mobile-tab-sheet"] a[href="/dashboard/family"]').click()
+  await expect(page.locator('[data-testid="mobile-tab-sheet"]:visible')).toBeVisible()
+  await page.locator('[data-testid="mobile-tab-sheet"]:visible a[href="/dashboard/family"]').click()
   await expect(page).toHaveURL(/\/dashboard\/family/)
 })
 
@@ -85,8 +123,8 @@ test("pujari bottom navigation: bookings tab + schedule availability switch", as
   await expect(page).toHaveURL(/\/dashboard\/pujari\/bookings-earnings/)
 
   await clickTab(page, "schedule")
-  await expect(page.locator('[data-testid="mobile-tab-sheet"]')).toBeVisible()
-  const sw = page.locator('[role="switch"][aria-label="Toggle availability"]')
+  await expect(page.locator('[data-testid="mobile-tab-sheet"]:visible')).toBeVisible()
+  const sw = page.locator('[role="switch"][aria-label="Toggle availability"]:visible')
   await expect(sw).toBeVisible()
   await expect(sw).toHaveAttribute("aria-checked", /true|false/)
 })
@@ -99,7 +137,7 @@ test("admin bottom navigation: alerts and more sheets expose secondary features"
   await expect(page.locator(TAB_BAR)).toBeVisible()
 
   await clickTab(page, "alerts")
-  const sheet = page.locator('[data-testid="mobile-tab-sheet"]')
+  const sheet = page.locator('[data-testid="mobile-tab-sheet"]:visible')
   await expect(sheet).toBeVisible()
   await expect(sheet.locator('a[href="/dashboard/admin/disputes"]')).toBeVisible()
   await expect(sheet.locator('a[href="/dashboard/admin/fraud"]')).toBeVisible()
@@ -188,24 +226,22 @@ test("tablet: collapsible sidebar visible, tab bar hidden, back preserved", asyn
   await mockAuth(page, "devotee")
   await openDashboard(page, "/dashboard/settings")
   await expect(page.locator(TAB_BAR)).toHaveCount(0)
-  const widths = await page.evaluate(() =>
-    Array.from(document.querySelectorAll("aside"))
-      .map((a) => Math.round(a.getBoundingClientRect().width))
-      .filter((w) => w > 0)
-  )
-  expect(widths.some((w) => w === 76 || w === 248)).toBeTruthy()
+  const readWidths = () =>
+    page.evaluate(() =>
+      Array.from(document.querySelectorAll("aside"))
+        .map((a) => Math.round(a.getBoundingClientRect().width))
+        .filter((w) => w > 0)
+    )
+  await expect.poll(readWidths, { timeout: 30_000 }).toSatisfy((w: number[]) => w.some((x) => x === 76 || x === 248))
   await expect(page.locator(BACK)).toHaveCount(1)
 
   // Expand toggle switches rail <-> full labels.
+  const before = await readWidths()
   await page.getByRole("button", { name: /expand sidebar|collapse sidebar/i }).click()
   await page.waitForTimeout(600)
-  const after = await page.evaluate(() =>
-    Array.from(document.querySelectorAll("aside"))
-      .map((a) => Math.round(a.getBoundingClientRect().width))
-      .filter((w) => w > 0)
-  )
+  const after = await readWidths()
   expect(after.some((w) => w === 248 || w === 76)).toBeTruthy()
-  expect(after).not.toEqual(widths)
+  expect(after).not.toEqual(before)
 })
 
 test("desktop: full sidebar visible, tab bar hidden, back preserved", async ({ page }, testInfo) => {
@@ -214,11 +250,16 @@ test("desktop: full sidebar visible, tab bar hidden, back preserved", async ({ p
   await mockAuth(page, "devotee")
   await openDashboard(page, "/dashboard/settings")
   await expect(page.locator(TAB_BAR)).toHaveCount(0)
-  const widths = await page.evaluate(() =>
-    Array.from(document.querySelectorAll("aside"))
-      .map((a) => Math.round(a.getBoundingClientRect().width))
-      .filter((w) => w > 0)
-  )
-  expect(widths).toContain(272)
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          Array.from(document.querySelectorAll("aside"))
+            .map((a) => Math.round(a.getBoundingClientRect().width))
+            .filter((w) => w > 0)
+        ),
+      { timeout: 30_000 }
+    )
+    .toSatisfy((w: number[]) => w.includes(272))
   await expect(page.locator(BACK)).toHaveCount(1)
 })

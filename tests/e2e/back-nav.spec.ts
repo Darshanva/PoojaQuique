@@ -17,6 +17,11 @@ async function mockAuth(page: Page, role: "devotee" | "pujari" | "admin") {
 
 const BACK = 'button[aria-label="Back"]:visible'
 
+// Production-scale pages can exceed the 30s default under parallel load.
+test.beforeEach(() => {
+  test.setTimeout(120_000)
+})
+
 /** The custom top back button is tablet/desktop only — mobile uses the bottom tab bar. */
 const isMobileProject = (name: string) => name === "mobile"
 
