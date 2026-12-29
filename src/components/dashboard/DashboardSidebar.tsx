@@ -266,7 +266,7 @@ export function DashboardSidebar({ items, drawerItems, portalLabel, footer }: Da
         </button>
       </div>
 
-      {!rail && footer ? <div className="relative border-t border-[#D4A853]/15 p-3">{footer}</div> : null}
+      {!rail && !mobile && footer ? <div className="relative border-t border-[#D4A853]/15 p-3">{footer}</div> : null}
     </div>
     )
   }
