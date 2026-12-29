@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { Search, X, LogOut, Flame } from "lucide-react"
 import { Foliage } from "@/components/ui/foliage"
+import { useTabletSidebar } from "@/components/dashboard/tablet-sidebar"
 
 export interface DashboardNavItem {
   /** Route the item links to, e.g. /dashboard/bookings */
@@ -41,6 +42,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
   const pathname = usePathname()
   const router = useRouter()
   const { logout } = useAuth()
+  const { expanded: tabletExpanded } = useTabletSidebar()
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const [lastPathname, setLastPathname] = React.useState(pathname)
@@ -65,7 +67,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
       if (e.key === "Escape") setOpen(false)
     }
     const onResize = () => {
-      if (window.innerWidth >= 1024) setOpen(false)
+      if (window.innerWidth >= 768) setOpen(false)
     }
     window.addEventListener("keydown", onKey)
     window.addEventListener("resize", onResize)
@@ -93,7 +95,12 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
     [filtered]
   )
 
-  const renderContent = (mobile: boolean) => (
+  // "mobile" = drawer overlay (<768px), "rail" = collapsed tablet rail (768–1023px),
+  // "full" = expanded tablet sidebar / desktop sidebar (icon + label).
+  const renderContent = (mode: "mobile" | "full" | "rail") => {
+    const mobile = mode === "mobile"
+    const rail = mode === "rail"
+    return (
     <div className="relative flex h-full min-h-0 flex-col">
       {/* Decorative jaali lattice + warm glows on the olive panel */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -105,9 +112,10 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
       </div>
 
       {/* Brand */}
-      <div className="relative flex items-center justify-between gap-2 px-5 pb-4 pt-6">
+      <div className={cn("relative flex items-center gap-2 px-5 pb-4 pt-6", rail ? "justify-center px-2" : "justify-between")}>
         <Link
           href="/"
+          aria-label={rail ? "PujaQuick home" : undefined}
           onClick={() => setOpen(false)}
           className="group/brand flex items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#D4A853]/60"
         >
@@ -115,7 +123,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
             <Flame className="size-5" strokeWidth={1.9} />
             <span className="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 rotate-45 rounded-[2px] bg-[#C3933F]" />
           </span>
-          <span className="leading-tight">
+          <span className={cn("leading-tight", rail && "hidden")}>
             <span className="block font-heading text-[20px] font-bold tracking-tight text-[#FFF8F0]">PujaQuick</span>
             <span className="block text-[11px] font-medium tracking-wide text-[#F5D7BA]/70">{portalLabel}</span>
           </span>
@@ -133,7 +141,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
       </div>
 
       {/* Menu search (filters the navigation in place) */}
-      <div className="relative px-4 pb-1">
+      <div className={cn("relative px-4 pb-1", rail && "hidden")}>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#F5D7BA]/50" />
           <input
@@ -157,7 +165,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
       </div>
 
       {/* Navigation */}
-      <nav aria-label="Dashboard" className="relative mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+      <nav aria-label="Dashboard" className={cn("relative mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-4", rail && "px-2")}>
         {groups.length === 0 ? (
           <p className="px-3 py-6 text-center text-xs text-[#F5D7BA]/60">
             No menu items match &ldquo;{query.trim()}&rdquo;.
@@ -165,7 +173,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
         ) : null}
         {groups.map((g) => (
           <div key={g.key}>
-            <p className="px-3 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4A853]/80">
+            <p className={cn("px-3 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4A853]/80", rail && "hidden")}>
               {g.label}
             </p>
             <div className="space-y-1">
@@ -176,9 +184,12 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
+                    aria-label={rail ? `${item.label}${item.badge !== undefined ? `, ${item.badge}` : ""}` : undefined}
+                    title={rail ? item.label : undefined}
                     onClick={() => setOpen(false)}
                     className={cn(
                       "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-all duration-200",
+                      rail && "justify-center px-0",
                       active
                         ? "bg-gradient-to-r from-[#F5D7BA] via-[#FFC894] to-[#FFB16E] font-semibold text-[#25351F] shadow-[0_16px_30px_-18px_rgba(0,0,0,0.8)]"
                         : "font-medium text-[#F3E7D8]/80 hover:bg-white/[0.07] hover:text-[#FFF8F0]"
@@ -192,16 +203,20 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
                     >
                       {item.icon}
                     </span>
-                    <span className="flex-1 truncate">{item.label}</span>
+                    <span className={rail ? "sr-only" : "flex-1 truncate"}>{item.label}</span>
                     {item.badge !== undefined ? (
-                      <span
-                        className={cn(
-                          "min-w-5 rounded-full px-2 py-0.5 text-center text-[10px] font-bold leading-4",
-                          active ? "bg-[#25351F] text-[#FFD9B8]" : "bg-white/10 text-[#F5D7BA]"
-                        )}
-                      >
-                        {item.badge}
-                      </span>
+                      rail ? (
+                        <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-2 rounded-full bg-[#C97858] ring-2 ring-[#2B3A22]" />
+                      ) : (
+                        <span
+                          className={cn(
+                            "min-w-5 rounded-full px-2 py-0.5 text-center text-[10px] font-bold leading-4",
+                            active ? "bg-[#25351F] text-[#FFD9B8]" : "bg-white/10 text-[#F5D7BA]"
+                          )}
+                        >
+                          {item.badge}
+                        </span>
+                      )
                     ) : null}
                   </Link>
                 )
@@ -219,22 +234,28 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
             logout()
             router.push("/")
           }}
-          className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium text-[#F3E7D8]/70 transition-colors hover:bg-white/[0.07] hover:text-[#FFF8F0]"
+          aria-label={rail ? "Sign out" : undefined}
+          title={rail ? "Sign out" : undefined}
+          className={cn(
+            "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium text-[#F3E7D8]/70 transition-colors hover:bg-white/[0.07] hover:text-[#FFF8F0]",
+            rail && "justify-center px-0"
+          )}
         >
           <LogOut className="size-4" />
-          <span>Sign out</span>
+          <span className={rail ? "sr-only" : undefined}>Sign out</span>
         </button>
       </div>
 
-      {footer ? <div className="relative border-t border-[#D4A853]/15 p-3">{footer}</div> : null}
+      {!rail && footer ? <div className="relative border-t border-[#D4A853]/15 p-3">{footer}</div> : null}
     </div>
-  )
+    )
+  }
 
   return (
     <>
-      {/* Mobile drawer */}
+      {/* Mobile drawer (<768px) */}
       {open ? (
-        <div className="lg:hidden fixed inset-0 z-50">
+        <div className="md:hidden fixed inset-0 z-50">
           <div
             className="absolute inset-0 bg-[#1C2615]/60 backdrop-blur-sm"
             onClick={() => setOpen(false)}
@@ -247,14 +268,25 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
             aria-modal="true"
             aria-label="Dashboard menu"
           >
-            {renderContent(true)}
+            {renderContent("mobile")}
           </aside>
         </div>
       ) : null}
 
-      {/* Desktop sidebar */}
+      {/* Tablet sidebar (768–1023px): compact icon rail, expandable to full labels */}
+      <aside
+        aria-label={`${portalLabel} navigation`}
+        className={cn(
+          "fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden border-r border-[#D4A853]/20 bg-[linear-gradient(178deg,#34452B_0%,#2B3A22_48%,#1E2A17_100%)] text-[#F3E7D8] shadow-[24px_0_60px_-38px_rgba(32,45,25,0.65)] transition-[width] duration-300 md:flex lg:hidden",
+          tabletExpanded ? "w-[248px]" : "w-[76px]"
+        )}
+      >
+        {renderContent(tabletExpanded ? "full" : "rail")}
+      </aside>
+
+      {/* Desktop sidebar (>=1024px) */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[272px] flex-col overflow-hidden border-r border-[#D4A853]/20 bg-[linear-gradient(178deg,#34452B_0%,#2B3A22_48%,#1E2A17_100%)] text-[#F3E7D8] shadow-[24px_0_60px_-38px_rgba(32,45,25,0.65)] lg:flex">
-        {renderContent(false)}
+        {renderContent("full")}
       </aside>
     </>
   )

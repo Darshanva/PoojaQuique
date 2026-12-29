@@ -6,9 +6,11 @@ import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/AuthProvider"
 import { useNotificationsStore } from "@/lib/notifications-store"
-import { Bell, ArrowLeft, LogOut, Menu, Home, ChevronRight, LifeBuoy, Search } from "lucide-react"
+import { Bell, ArrowLeft, LogOut, Menu, Home, ChevronRight, LifeBuoy, Search, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { BackButton } from "@/components/ui/BackButton"
+import { MobileTabBar } from "@/components/dashboard/MobileTabBar"
+import { TabletSidebarContext, useTabletSidebarState } from "@/components/dashboard/tablet-sidebar"
 
 interface DashboardLayoutProps {
   children: React.ReactNode
@@ -89,6 +91,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
   const unread = useNotificationsStore((s) => s.items.filter((i) => !i.read).length)
   const [query, setQuery] = React.useState("")
   const searchRef = React.useRef<HTMLInputElement>(null)
+  const tabletSidebar = useTabletSidebarState()
 
   // Universal back navigation fallback: role-appropriate dashboard home.
   const backFallback =
@@ -153,13 +156,14 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
   const leaf = currentPageLabel(pathname)
 
   return (
-    // Warm beige canvas with a translucent gold temple watermark anchored to the
-    // right side (see .pq-temple-canvas in globals.css). Card surfaces stay opaque
-    // above it so text, tables and forms keep full contrast.
+    <TabletSidebarContext.Provider value={tabletSidebar}>
+      {/* Warm beige canvas with a translucent gold temple watermark anchored to the
+          right side (see .pq-temple-canvas in globals.css). Card surfaces stay opaque
+          above it so text, tables and forms keep full contrast. */}
     <div className="pq-temple-canvas relative min-h-dvh overflow-x-clip text-foreground">
       {sidebar}
 
-      <div className={cn(sidebar && "lg:pl-[272px]", "relative z-10")}>
+      <div className={cn(sidebar && (tabletSidebar.expanded ? "md:pl-[248px] lg:pl-[272px]" : "md:pl-[76px] lg:pl-[272px]"), "relative z-10")}>
         <header
           className={cn(
             "sticky top-0 z-30 border-b border-[#D4A853]/25 bg-[#FFF8F0]/95 dark:bg-[#1c2615]/95",
@@ -172,11 +176,21 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event("pujaquick:open-sidebar"))}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition hover:bg-muted lg:hidden"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition hover:bg-muted md:hidden"
                   aria-label="Open menu"
                   aria-controls="dashboard-sidebar"
                 >
                   <Menu className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={tabletSidebar.toggle}
+                  aria-expanded={tabletSidebar.expanded}
+                  aria-label={tabletSidebar.expanded ? "Collapse sidebar" : "Expand sidebar"}
+                  title={tabletSidebar.expanded ? "Collapse sidebar" : "Expand sidebar"}
+                  className="hidden size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition hover:bg-muted md:inline-flex lg:hidden"
+                >
+                  {tabletSidebar.expanded ? <PanelLeftClose className="size-5" /> : <PanelLeftOpen className="size-5" />}
                 </button>
                 {back}
                 <nav
@@ -287,10 +301,13 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
           <div className="gold-rule opacity-60" />
         </header>
 
-        <main className="relative z-10 mx-auto w-full min-w-0 max-w-[1400px] px-3 pb-[max(2.5rem,env(safe-area-inset-bottom,0px))] pt-4 sm:px-6 sm:pt-7 lg:px-8">
+        <main className="relative z-10 mx-auto w-full min-w-0 max-w-[1400px] px-3 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-4 sm:px-6 sm:pt-7 md:pb-[max(2.5rem,env(safe-area-inset-bottom,0px))] lg:px-8">
           {children}
         </main>
       </div>
+
+      {sidebar ? <MobileTabBar /> : null}
     </div>
+    </TabletSidebarContext.Provider>
   )
 }
