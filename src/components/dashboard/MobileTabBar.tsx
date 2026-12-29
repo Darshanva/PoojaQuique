@@ -344,11 +344,11 @@ export function MobileTabBar() {
       icon: <ShieldAlert className="size-5" strokeWidth={1.9} />,
       badge: unreadNotifications,
       sheetTitle: "Alerts",
-      matches: ["/dashboard/admin/disputes", "/dashboard/admin/fraud"],
+      matches: ["/dashboard/admin/disputes", "/dashboard/admin/fraud", "/dashboard/admin/notifications"],
       sheet: [
         { href: "/dashboard/admin/disputes", label: "Disputes", icon: <ShieldAlert className="size-[18px]" strokeWidth={1.9} /> },
         { href: "/dashboard/admin/fraud", label: "Fraud Monitoring", icon: <Fingerprint className="size-[18px]" strokeWidth={1.9} /> },
-        { href: "/dashboard/admin", label: "Notifications", icon: <Bell className="size-[18px]" strokeWidth={1.9} />, badge: unreadNotifications },
+        { href: "/dashboard/admin/notifications", label: "Notifications", icon: <Bell className="size-[18px]" strokeWidth={1.9} />, badge: unreadNotifications },
       ],
     },
     {

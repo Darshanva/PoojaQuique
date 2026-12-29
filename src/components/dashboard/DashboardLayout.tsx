@@ -132,7 +132,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
       ? "/dashboard/notifications"
       : user?.role === "pujari"
         ? "/dashboard/pujari/bookings-earnings#booking-requests"
-        : "/dashboard/admin"
+        : "/dashboard/admin/notifications"
 
   const profileHref =
     user?.role === "pujari"
