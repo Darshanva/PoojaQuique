@@ -103,7 +103,9 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
     pathSegments.length <= 1 ||
     (pathSegments.length === 2 && (pathSegments[1] === "pujari" || pathSegments[1] === "admin"))
   const back = isOverviewPage ? null : (
-    <BackButton fallback={backFallback} label="Back" className="shrink-0" />
+    // Custom back button is tablet/desktop only — mobile uses the bottom tab
+    // bar + in-flow controls (native browser back still works).
+    <BackButton fallback={backFallback} label="Back" className="hidden shrink-0 md:inline-flex" />
   )
 
   // "/" focuses the top-bar search (unless the user is already typing in a field)
@@ -166,7 +168,7 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
       <div className={cn(sidebar && (tabletSidebar.expanded ? "md:pl-[248px] lg:pl-[272px]" : "md:pl-[76px] lg:pl-[272px]"), "relative z-10")}>
         <header
           className={cn(
-            "sticky top-0 z-30 border-b border-[#D4A853]/25 bg-[#FFF8F0]/95 dark:bg-[#1c2615]/95",
+            "sticky top-0 z-30 border-b border-[#D4A853]/25 bg-[#FFF8F0] dark:bg-[#1c2615]",
             !sidebar && "border-border"
           )}
         >
@@ -176,11 +178,12 @@ export function DashboardLayout({ children, sidebar }: DashboardLayoutProps) {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event("pujaquick:open-sidebar"))}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition hover:bg-muted md:hidden"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-foreground transition hover:bg-muted md:hidden"
                   aria-label="Open menu"
                   aria-controls="dashboard-sidebar"
                 >
                   <Menu className="size-5" />
+                  <span className="hidden text-[12px] font-semibold min-[400px]:inline">Menu</span>
                 </button>
                 <button
                   type="button"

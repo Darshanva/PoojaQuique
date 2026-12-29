@@ -37,7 +37,7 @@ import { useAuth } from "@/components/auth/AuthProvider"
 import { useBookingsStore } from "@/lib/bookings-store"
 import { useChatStore } from "@/lib/chat-store"
 import { useNotificationsStore } from "@/lib/notifications-store"
-import { refreshMyAvailability, setMyAvailability } from "@/lib/availability"
+import { getMyAvailability, refreshMyAvailability, setMyAvailability } from "@/lib/availability"
 
 interface SheetEntry {
   href: string
@@ -86,18 +86,27 @@ function AvailabilitySwitch({ userId }: { userId?: string }) {
 
   React.useEffect(() => {
     let cancelled = false
+    let timer: number | undefined
     const fetchNow = () => {
+      let settled = false
+      // Never hang on "Checking availability…" — fall back to the cached value.
+      timer = window.setTimeout(() => {
+        if (!cancelled && !settled) setOnline(getMyAvailability())
+      }, 8000)
       refreshMyAvailability(userId)
         .then((v) => {
+          settled = true
+          window.clearTimeout(timer)
           if (!cancelled) setOnline(v)
         })
-        .catch(() => null)
+        .catch(() => window.clearTimeout(timer))
     }
     fetchNow()
     const onLocal = () => fetchNow()
     window.addEventListener("pujaquick:availability", onLocal as EventListener)
     return () => {
       cancelled = true
+      window.clearTimeout(timer)
       window.removeEventListener("pujaquick:availability", onLocal as EventListener)
     }
   }, [userId])
@@ -361,10 +370,9 @@ export function MobileTabBar() {
 
   const tabs = isDevotee ? customerTabs : isPujari ? pujariTabs : isAdmin ? adminTabs : null
   const activeSheetTab = tabs?.find((t) => t.key === openSheet) ?? null
-  // In conversation views the chat composer owns the bottom edge — hide the bar there.
-  const onChatRoute = pathname.endsWith("/chat")
-
-  if (!tabs || onChatRoute) return null
+  // The bar is persistent on every dashboard page (including chat, whose
+  // composer is laid out above it) — it only yields to the on-screen keyboard.
+  if (!tabs) return null
 
   const bottomOffset = "max(12px, env(safe-area-inset-bottom, 0px))"
 

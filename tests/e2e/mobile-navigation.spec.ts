@@ -1,0 +1,224 @@
+import { expect, test, type Page } from "@playwright/test"
+
+/**
+ * Mobile / tablet / desktop navigation architecture regression suite.
+ *
+ * Auth is mocked at /api/auth/me (same pattern as back-nav.spec.ts) so the
+ * suite runs without seeded accounts: dashboard shells render from the
+ * mocked role while data calls degrade to empty states.
+ *
+ * Device contract:
+ * - mobile (<768px): ONE persistent bottom tab bar, no sidebar, no custom
+ *   top back button, secondary drawer contains only non-primary features.
+ * - tablet (768–1023px): collapsible sidebar, no tab bar, back preserved.
+ * - desktop (>=1024px): full sidebar, no tab bar, back preserved.
+ */
+
+type Role = "devotee" | "pujari" | "admin"
+
+async function mockAuth(page: Page, role: Role) {
+  await page.route("**/api/auth/me", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        success: true,
+        user: { id: `e2e-${role}`, name: "E2E User", email: "e2e@example.com", role },
+      }),
+    })
+  )
+}
+
+const TAB_BAR = '[data-testid="mobile-tab-bar"]'
+const DRAWER = '[data-testid="mobile-secondary-drawer"]'
+const BACK = 'button[aria-label="Back"]:visible'
+
+async function openDashboard(page: Page, route: string) {
+  await page.goto(route, { waitUntil: "domcontentloaded" })
+  await page
+    .waitForFunction(() => !document.body.innerText.includes("Loading your dashboard"), { timeout: 20_000 })
+    .catch(() => null)
+  await page.waitForTimeout(900)
+}
+
+async function clickTab(page: Page, key: string) {
+  const loc = page.locator(`[data-tab="${key}"]`)
+  await loc.first().waitFor({ state: "visible", timeout: 20_000 })
+  // Soft-nav transitions can briefly retain the previous page's bar; wait for one copy.
+  await page
+    .waitForFunction((k) => document.querySelectorAll(`[data-tab="${k}"]`).length === 1, key, { timeout: 8_000 })
+    .catch(() => null)
+  await loc.first().click()
+}
+
+test("customer bottom navigation: tabs navigate, profile sheet reaches secondary pages", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "mobile only")
+  test.setTimeout(120_000)
+  await mockAuth(page, "devotee")
+  await openDashboard(page, "/dashboard")
+  await expect(page.locator(TAB_BAR)).toBeVisible()
+  await expect(page.locator("aside:visible")).toHaveCount(0)
+
+  await clickTab(page, "hub")
+  await expect(page).toHaveURL(/\/dashboard\/my-puja-hub/)
+  await expect(page.locator(TAB_BAR)).toBeVisible()
+
+  await clickTab(page, "explore")
+  await expect(page).toHaveURL(/\/search/)
+
+  await page.goBack()
+  await page.waitForTimeout(1200)
+  await clickTab(page, "profile")
+  await expect(page.locator('[data-testid="mobile-tab-sheet"]')).toBeVisible()
+  await page.locator('[data-testid="mobile-tab-sheet"] a[href="/dashboard/family"]').click()
+  await expect(page).toHaveURL(/\/dashboard\/family/)
+})
+
+test("pujari bottom navigation: bookings tab + schedule availability switch", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "mobile only")
+  test.setTimeout(120_000)
+  await mockAuth(page, "pujari")
+  await openDashboard(page, "/dashboard/pujari")
+  await expect(page.locator(TAB_BAR)).toBeVisible()
+
+  await clickTab(page, "bookings")
+  await expect(page).toHaveURL(/\/dashboard\/pujari\/bookings-earnings/)
+
+  await clickTab(page, "schedule")
+  await expect(page.locator('[data-testid="mobile-tab-sheet"]')).toBeVisible()
+  const sw = page.locator('[role="switch"][aria-label="Toggle availability"]')
+  await expect(sw).toBeVisible()
+  await expect(sw).toHaveAttribute("aria-checked", /true|false/)
+})
+
+test("admin bottom navigation: alerts and more sheets expose secondary features", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "mobile only")
+  test.setTimeout(120_000)
+  await mockAuth(page, "admin")
+  await openDashboard(page, "/dashboard/admin")
+  await expect(page.locator(TAB_BAR)).toBeVisible()
+
+  await clickTab(page, "alerts")
+  const sheet = page.locator('[data-testid="mobile-tab-sheet"]')
+  await expect(sheet).toBeVisible()
+  await expect(sheet.locator('a[href="/dashboard/admin/disputes"]')).toBeVisible()
+  await expect(sheet.locator('a[href="/dashboard/admin/fraud"]')).toBeVisible()
+
+  await clickTab(page, "more")
+  await expect(sheet.locator('a[href="/dashboard/admin/users"]')).toBeVisible()
+  await expect(sheet.locator('a[href="/dashboard/admin/payments"]')).toBeVisible()
+  await expect(sheet.locator('a[href="/dashboard/admin/settings"]')).toBeVisible()
+})
+
+test("secondary drawer contains only non-primary features and closes on Escape/selection", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "mobile only")
+  test.setTimeout(120_000)
+  await mockAuth(page, "devotee")
+  await openDashboard(page, "/dashboard")
+
+  await page.getByRole("button", { name: /open menu/i }).click()
+  const drawer = page.locator(DRAWER)
+  await expect(drawer).toBeVisible()
+  // Primary tab destinations must NOT be duplicated in the drawer.
+  await expect(drawer.locator('a[href="/dashboard/my-puja-hub"]')).toHaveCount(0)
+  await expect(drawer.locator('a[href="/dashboard/chat"]')).toHaveCount(0)
+  // Secondary features ARE present.
+  await expect(drawer.locator('a[href="/dashboard/rewards-reviews"]')).toBeVisible()
+  await expect(drawer.locator('a[href="/dashboard/family"]')).toBeVisible()
+  await expect(drawer.locator('a[href="/dashboard/notifications"]')).toBeVisible()
+
+  await page.keyboard.press("Escape")
+  await expect(drawer).toHaveCount(0)
+
+  // Reopen and navigate via a secondary item; drawer closes on selection.
+  await page.getByRole("button", { name: /open menu/i }).click()
+  await page.locator(`${DRAWER} a[href="/dashboard/rewards-reviews"]`).click()
+  await expect(page).toHaveURL(/\/dashboard\/rewards-reviews/)
+  await expect(page.locator(DRAWER)).toHaveCount(0)
+})
+
+test("tab bar stays fixed and visible after scrolling; no custom back button on mobile", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "mobile only")
+  test.setTimeout(120_000)
+  await mockAuth(page, "devotee")
+  await openDashboard(page, "/dashboard/my-puja-hub")
+  await expect(page.locator(BACK)).toHaveCount(0)
+
+  const bar = page.locator(TAB_BAR)
+  await expect(bar).toBeVisible()
+  await expect(bar).toHaveCSS("position", "fixed")
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.waitForTimeout(700)
+  await expect(bar).toBeVisible()
+  const box = await bar.boundingBox()
+  const vp = page.viewportSize()
+  expect(box).not.toBeNull()
+  expect(vp).not.toBeNull()
+  if (box && vp) expect(box.y + box.height).toBeLessThanOrEqual(vp.height + 1)
+})
+
+test("mobile booking form renders in-flow step controls without overflow", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "mobile only")
+  test.setTimeout(120_000)
+  await page.goto("/booking?service=Ganesh%20Puja", { waitUntil: "domcontentloaded" })
+  await page.waitForTimeout(2000)
+  await expect(page.locator("body")).toContainText(/book/i)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(1)
+  // In-flow navigation exists (Continue/Next), independent of any top back button.
+  await expect(page.getByRole("button", { name: /continue|next/i }).first()).toBeVisible({ timeout: 15_000 })
+})
+
+test("pujari calendar renders and day cells are tappable", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "mobile only")
+  test.setTimeout(120_000)
+  await mockAuth(page, "pujari")
+  await openDashboard(page, "/dashboard/pujari/schedule-availability")
+  const day = page.locator(".cal-day").first()
+  await expect(day).toBeVisible({ timeout: 20_000 })
+  await day.click()
+  // Page remains functional after the tap (no crash / blank screen).
+  await expect(page.locator("body")).toContainText(/schedule|availability/i)
+})
+
+test("tablet: collapsible sidebar visible, tab bar hidden, back preserved", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "tablet", "tablet only")
+  test.setTimeout(120_000)
+  await mockAuth(page, "devotee")
+  await openDashboard(page, "/dashboard/settings")
+  await expect(page.locator(TAB_BAR)).toHaveCount(0)
+  const widths = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("aside"))
+      .map((a) => Math.round(a.getBoundingClientRect().width))
+      .filter((w) => w > 0)
+  )
+  expect(widths.some((w) => w === 76 || w === 248)).toBeTruthy()
+  await expect(page.locator(BACK)).toHaveCount(1)
+
+  // Expand toggle switches rail <-> full labels.
+  await page.getByRole("button", { name: /expand sidebar|collapse sidebar/i }).click()
+  await page.waitForTimeout(600)
+  const after = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("aside"))
+      .map((a) => Math.round(a.getBoundingClientRect().width))
+      .filter((w) => w > 0)
+  )
+  expect(after.some((w) => w === 248 || w === 76)).toBeTruthy()
+  expect(after).not.toEqual(widths)
+})
+
+test("desktop: full sidebar visible, tab bar hidden, back preserved", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "desktop only")
+  test.setTimeout(120_000)
+  await mockAuth(page, "devotee")
+  await openDashboard(page, "/dashboard/settings")
+  await expect(page.locator(TAB_BAR)).toHaveCount(0)
+  const widths = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("aside"))
+      .map((a) => Math.round(a.getBoundingClientRect().width))
+      .filter((w) => w > 0)
+  )
+  expect(widths).toContain(272)
+  await expect(page.locator(BACK)).toHaveCount(1)
+})

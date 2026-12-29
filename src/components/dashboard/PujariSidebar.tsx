@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import { DashboardSidebar, type DashboardNavItem } from "@/components/dashboard/DashboardSidebar"
+import { pujariSecondary } from "@/components/dashboard/nav-config"
 import { useBookingsStore } from "@/lib/bookings-store"
 import { useChatStore } from "@/lib/chat-store"
 import { useAuth } from "@/components/auth/AuthProvider"
@@ -66,6 +67,7 @@ export function PujariSidebar() {
     <DashboardSidebar
       portalLabel="Pujari portal"
       items={items}
+      drawerItems={pujariSecondary({ messages: unreadMessages })}
       footer={
         <div className="relative overflow-hidden rounded-2xl border border-[#D4A853]/30 bg-[#1D2916]/70 p-4 text-[#FFF8F0]">
           <div aria-hidden="true" className="absolute -right-6 -top-6 size-20 rounded-full bg-[#FFB16E]/15 blur-xl" />

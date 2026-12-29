@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react"
 import { DashboardSidebar, type DashboardNavItem } from "@/components/dashboard/DashboardSidebar"
+import { adminSecondary } from "@/components/dashboard/nav-config"
 
 const items: DashboardNavItem[] = [
   { href: "/dashboard/admin", label: "Overview", icon: <ClipboardList className="size-4" /> },
@@ -34,6 +35,7 @@ export function AdminSidebar() {
     <DashboardSidebar
       portalLabel="Admin console"
       items={items}
+      drawerItems={adminSecondary()}
       footer={
         <div className="relative overflow-hidden rounded-2xl border border-[#D4A853]/30 bg-[#1D2916]/70 p-4 text-[#FFF8F0]">
           <div aria-hidden="true" className="absolute -right-6 -top-6 size-20 rounded-full bg-[#FFB16E]/15 blur-xl" />

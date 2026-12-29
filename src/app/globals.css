@@ -594,10 +594,13 @@
     background-color: rgba(201, 120, 88, 0.055);
   }
   /* Table cells: long emails/ids/descriptions wrap inside the cell instead of
-     stretching the column; cap description columns so tables stay compact */
+     stretching the column; cap description columns so tables stay compact.
+     NOTE: overflow-wrap must be break-word (not anywhere) — "anywhere" makes
+     every column's min-content ~1 char, so mobile tables squeeze into
+     unreadable per-character columns instead of scrolling at min-width. */
   .data-table td {
-    overflow-wrap: anywhere;
-    max-width: 300px;
+    overflow-wrap: break-word;
+    max-width: 320px;
   }
 }
 
@@ -716,10 +719,12 @@
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
   }
-  /* Keep data columns readable instead of crushing them on small screens */
+  /* Keep data columns readable instead of crushing them on small screens:
+     tables hold a readable min-width and scroll horizontally inside
+     .table-scroll regions rather than squeezing into per-char columns. */
   @media (max-width: 1023px) {
     .data-table {
-      min-width: 620px;
+      min-width: 640px;
     }
     .data-table thead th {
       padding: 0.625rem 0.75rem;

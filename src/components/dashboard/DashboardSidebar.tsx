@@ -24,6 +24,11 @@ export interface DashboardNavItem {
 
 interface DashboardSidebarProps {
   items: DashboardNavItem[]
+  /**
+   * Mobile secondary-drawer items (features NOT already in the bottom tab bar).
+   * When provided, the <768px drawer renders these instead of the full list.
+   */
+  drawerItems?: DashboardNavItem[]
   /** Portal name shown under the brand, e.g. "Devotee portal" */
   portalLabel: string
   /** Optional footer content (e.g. loyalty card) */
@@ -38,7 +43,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-export function DashboardSidebar({ items, portalLabel, footer }: DashboardSidebarProps) {
+export function DashboardSidebar({ items, drawerItems, portalLabel, footer }: DashboardSidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const { logout } = useAuth()
@@ -60,11 +65,32 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
     return () => window.removeEventListener("pujaquick:open-sidebar", onOpen)
   }, [])
 
-  // Escape closes the drawer; lock body scroll; auto-close at desktop width
+  // Escape closes the drawer; lock body scroll; auto-close at >=768px; focus management
+  const closeBtnRef = React.useRef<HTMLButtonElement>(null)
   React.useEffect(() => {
     if (!open) return
+    closeBtnRef.current?.focus()
+    const focusableSel = 'a[href], button:not([disabled]), input:not([disabled])'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false)
+      if (e.key === "Escape") {
+        setOpen(false)
+        return
+      }
+      if (e.key === "Tab") {
+        const aside = document.getElementById("dashboard-sidebar")
+        if (!aside) return
+        const nodes = Array.from(aside.querySelectorAll<HTMLElement>(focusableSel)).filter((el) => el.offsetParent !== null)
+        if (nodes.length === 0) return
+        const first = nodes[0]
+        const last = nodes[nodes.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     const onResize = () => {
       if (window.innerWidth >= 768) setOpen(false)
@@ -80,26 +106,19 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
     }
   }, [open])
 
-  const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return items
-    return items.filter((i) => i.label.toLowerCase().includes(q))
-  }, [items, query])
-
-  const groups = React.useMemo(
-    () =>
-      [
-        { key: "menu", label: "Menu", items: filtered.filter((i) => (i.group ?? "menu") === "menu") },
-        { key: "account", label: "Account", items: filtered.filter((i) => i.group === "account") },
-      ].filter((g) => g.items.length > 0),
-    [filtered]
-  )
-
   // "mobile" = drawer overlay (<768px), "rail" = collapsed tablet rail (768–1023px),
   // "full" = expanded tablet sidebar / desktop sidebar (icon + label).
   const renderContent = (mode: "mobile" | "full" | "rail") => {
     const mobile = mode === "mobile"
     const rail = mode === "rail"
+    // The mobile drawer shows ONLY secondary features (never primary tab destinations).
+    const sourceItems = mobile && drawerItems ? drawerItems : items
+    const q = query.trim().toLowerCase()
+    const filtered = q ? sourceItems.filter((i) => i.label.toLowerCase().includes(q)) : sourceItems
+    const groups = [
+      { key: "menu", label: mobile ? "More" : "Menu", items: filtered.filter((i) => (i.group ?? "menu") === "menu") },
+      { key: "account", label: "Account", items: filtered.filter((i) => i.group === "account") },
+    ].filter((g) => g.items.length > 0)
     return (
     <div className="relative flex h-full min-h-0 flex-col">
       {/* Decorative jaali lattice + warm glows on the olive panel */}
@@ -130,6 +149,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
         </Link>
         {mobile ? (
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={() => setOpen(false)}
             className="inline-flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#F5D7BA] transition hover:bg-white/10"
@@ -181,7 +201,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
                 const active = isActive(pathname, item.href)
                 return (
                   <Link
-                    key={item.href}
+                    key={`${item.href}-${item.label}`}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     aria-label={rail ? `${item.label}${item.badge !== undefined ? `, ${item.badge}` : ""}` : undefined}
@@ -263,6 +283,7 @@ export function DashboardSidebar({ items, portalLabel, footer }: DashboardSideba
           />
           <aside
             id="dashboard-sidebar"
+            data-testid="mobile-secondary-drawer"
             className="absolute inset-y-0 left-0 flex w-[min(86vw,19rem)] max-w-[86vw] flex-col overflow-hidden border-r border-[#D4A853]/25 bg-[linear-gradient(178deg,#34452B_0%,#2B3A22_48%,#1E2A17_100%)] pb-safe text-[#F3E7D8] shadow-2xl"
             role="dialog"
             aria-modal="true"

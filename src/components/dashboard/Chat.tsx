@@ -338,7 +338,7 @@ export function Chat() {
             />
           </div>
         </div>
-        <div className="max-h-[calc(100dvh-15rem)] flex-1 overflow-y-auto overscroll-contain p-2 lg:max-h-none">
+        <div className="max-h-[calc(100dvh-15rem-max(84px,env(safe-area-inset-bottom,0px)+72px))] flex-1 overflow-y-auto overscroll-contain p-2 lg:max-h-none lg:pb-2">
           {filteredInbox.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <span className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-primary/10 text-primary"><MessageSquare className="size-7" /></span>
@@ -393,7 +393,7 @@ export function Chat() {
       </div>
 
       {/* Thread pane */}
-      <div className={cn("flex h-[calc(100dvh-9rem)] min-h-[420px] min-w-0 flex-col bg-card lg:h-auto lg:min-h-0", !mobileThread && "hidden lg:flex")}>
+      <div className={cn("flex h-[calc(100dvh-9rem-max(84px,env(safe-area-inset-bottom,0px)+72px))] min-h-[420px] min-w-0 flex-col bg-card lg:h-auto lg:min-h-0", !mobileThread && "hidden lg:flex")}>
         {hasThread ? (
           <>
             <div className="flex items-center gap-2 border-b border-line px-3 py-2.5 sm:px-4">

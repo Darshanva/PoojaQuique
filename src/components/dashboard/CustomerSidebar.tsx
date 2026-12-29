@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react"
 import { DashboardSidebar, type DashboardNavItem } from "@/components/dashboard/DashboardSidebar"
+import { customerSecondary } from "@/components/dashboard/nav-config"
 import { useBookingsStore } from "@/lib/bookings-store"
 import { useNotificationsStore } from "@/lib/notifications-store"
 import { useWishlistStore } from "@/lib/wishlist-store"
@@ -81,6 +82,7 @@ export function CustomerSidebar() {
     <DashboardSidebar
       portalLabel="Devotee portal"
       items={items}
+      drawerItems={customerSecondary({ notifications: unreadNotifications, family: familyCount })}
       footer={
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#FFC48A] via-[#F3A877] to-[#C97858] p-4 text-[#25351F] shadow-[0_18px_34px_-18px_rgba(0,0,0,0.65)]">
           <div aria-hidden="true" className="absolute -right-7 -top-8 size-24 rounded-full border border-white/35 bg-white/15" />
