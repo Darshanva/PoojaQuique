@@ -75,7 +75,9 @@ test("back button is keyboard accessible", async ({ page }, testInfo) => {
 test("no-history fallback on public page is landing", async ({ page }, testInfo) => {
   test.skip(isMobileProject(testInfo.project.name), "mobile has no custom back button")
   await page.goto("/muhurtham")
-  await page.evaluate(() => history.replaceState({ ...history.state, idx: 0 }, ""))
+  await page.evaluate(() =>
+    history.replaceState({ ...(history.state ?? {}), idx: 0, __pujaquickNavDepth: 0 }, "")
+  )
   await page.locator(BACK).first().click()
   await expect(page).toHaveURL(/\/$/)
 })
@@ -93,9 +95,11 @@ for (const role of ["devotee", "pujari", "admin"] as const) {
     }
     const back = page.locator(BACK)
     await expect(back).toHaveCount(1, { timeout: 30_000 })
-    await page.evaluate(() => history.replaceState({ ...history.state, idx: 0 }, ""))
+    await page.evaluate(() =>
+      history.replaceState({ ...(history.state ?? {}), idx: 0, __pujaquickNavDepth: 0 }, "")
+    )
     await back.first().click()
-    await expect(page).toHaveURL(new RegExp(`${home}/?$`))
+    await expect(page).toHaveURL(new RegExp(`${home}/?$`), { timeout: 20_000 })
   })
 }
 

@@ -40,7 +40,14 @@ export function BackButton({ label = "Back", fallback, variant = "light", classN
 
   const handleBack = () => {
     if (hasInAppHistory()) {
+      const here = window.location.pathname + window.location.search
       router.back()
+      // Loop guard: legacy URLs server-redirect forward, so router.back() can
+      // bounce straight back to this page. If we haven't left within a moment,
+      // fall back to the role home instead of trapping the user.
+      window.setTimeout(() => {
+        if (window.location.pathname + window.location.search === here) router.push(target)
+      }, 1500)
     } else {
       router.push(target)
     }
