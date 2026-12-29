@@ -87,7 +87,7 @@ for (const role of ["devotee", "pujari", "admin"] as const) {
     await mockAuth(page, role)
     const sub = role === "devotee" ? "/dashboard/settings" : role === "pujari" ? "/dashboard/pujari/services" : "/dashboard/admin/bookings"
     const home = role === "devotee" ? "/dashboard" : role === "pujari" ? "/dashboard/pujari" : "/dashboard/admin"
-    await page.goto(sub)
+    await gotoRetry(page, sub)
     if (isMobileProject(testInfo.project.name)) {
       // Mobile: no custom top back button anywhere in the dashboard shell.
       await expect(page.locator(BACK)).toHaveCount(0)
@@ -105,7 +105,7 @@ for (const role of ["devotee", "pujari", "admin"] as const) {
 
 test("dashboard overview has no duplicate back button", async ({ page }, testInfo) => {
   await mockAuth(page, "devotee")
-  await page.goto("/dashboard/bookings")
+  await gotoRetry(page, "/dashboard/bookings")
   if (isMobileProject(testInfo.project.name)) {
     await expect(page.locator(BACK)).toHaveCount(0)
     await gotoRetry(page, "/dashboard")
