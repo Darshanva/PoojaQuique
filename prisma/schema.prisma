@@ -215,6 +215,8 @@ model Payment {
   updatedAt         DateTime      @updatedAt
 
   @@index([status])
+  @@index([razorpayOrderId])
+  @@index([razorpayPaymentId])
 }
 
 model Review {
@@ -230,6 +232,7 @@ model Review {
   createdAt DateTime @default(now())
 
   @@index([pujariId])
+  @@index([pujariId, createdAt])
   @@index([rating])
 }
 

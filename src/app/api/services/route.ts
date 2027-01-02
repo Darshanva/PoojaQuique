@@ -22,7 +22,7 @@ export async function GET() {
     if (cached) return NextResponse.json({ success: true, services: JSON.parse(cached), cached: true })
     const services = await prisma.service.findMany({ orderBy: { popular: "desc" } })
     await redisSet("cache:services:all", JSON.stringify(services), 120)
-    return NextResponse.json({ success: true, services })
+    return NextResponse.json({ success: true, services }, { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=60" } })
   } catch (err) {
     console.error("[api/services GET]", err)
     return NextResponse.json({ success: false, error: "Could not fetch services" }, { status: 500 })

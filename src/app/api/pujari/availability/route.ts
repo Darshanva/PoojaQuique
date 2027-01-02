@@ -3,6 +3,7 @@ import { assertSameOrigin, limitOr429 } from "@/lib/api-guard"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { getSessionUser } from "@/lib/auth-session"
+import { redisGet, redisSet, redisDel } from "@/lib/redis"
 
 const schema = z.object({
   isOnline: z.boolean().optional(),
@@ -12,6 +13,14 @@ const schema = z.object({
 
 export async function GET() {
   try {
+    // Public availability directory: short Redis cache with in-memory
+    // stampede protection. PATCH invalidates the key (30s TTL).
+    const cached = await redisGet("cache:pujari-availability").catch(() => null)
+    if (cached) {
+      try {
+        return NextResponse.json({ success: true, availability: JSON.parse(cached), cached: true })
+      } catch { /* fall through to DB */ }
+    }
     const rows = await prisma.pujari.findMany({
       select: {
         id: true, userId: true, isOnline: true, acceptingBookings: true,
@@ -30,6 +39,7 @@ export async function GET() {
       services: r.services.map((s) => s.name || s.service?.name).filter(Boolean) as string[],
       serviceRows: r.services,
     }))
+    await redisSet("cache:pujari-availability", JSON.stringify(availability), 30).catch(() => null)
     return NextResponse.json({ success: true, availability })
   } catch (err) {
     console.error("[api/pujari/availability GET]", err)
@@ -59,6 +69,7 @@ export async function PATCH(req: NextRequest) {
       emergencyAvailable ?? null,
       pujari.id
     )
+    await redisDel("cache:pujari-availability").catch(() => null)
     return NextResponse.json({ success: true, availability: { id: pujari.id, isOnline, acceptingBookings, emergencyAvailable } })
   } catch (err) {
     console.error("[api/pujari/availability PATCH]", err)
