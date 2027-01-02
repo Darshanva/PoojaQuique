@@ -604,6 +604,13 @@
   }
 }
 
+/* Chat message text: long links/words wrap inside their bubble (scoped to
+   chat only — never applied globally to tables or general text). */
+.msg-text {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 /* Soft elevation utilities (used in place of the old neon glows) */
 @utility shadow-soft {
   box-shadow:
@@ -658,6 +665,9 @@
   p,
   li {
     text-wrap: pretty;
+  }
+  p {
+    max-width: 75ch;
   }
   /* Long unbreakable tokens (emails, ids, codes, amounts, URLs) break only
      when they would otherwise overflow their container */

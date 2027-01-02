@@ -175,6 +175,29 @@ test("secondary drawer contains only non-primary features and closes on Escape/s
   await expect(page.locator(DRAWER)).toHaveCount(0)
 })
 
+test("pujari search keeps the bottom tab bar (public pages reached mid-flow)", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "mobile only")
+  test.setTimeout(180_000)
+  await mockAuth(page, "pujari")
+  // Enter search the way users do: from the dashboard chrome.
+  await openDashboard(page, "/dashboard/pujari/profile")
+  await clickTab(page, "services")
+  await page.waitForTimeout(1500)
+  await page.goto("/search", { waitUntil: "domcontentloaded" })
+  await page.waitForTimeout(2500)
+  await expect(page.locator(TAB_BAR)).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator("aside:visible")).toHaveCount(0)
+  // Same for service detail + booking reached from public flows.
+  await page.goto("/services/ganesh-puja", { waitUntil: "domcontentloaded" })
+  await page.waitForTimeout(2000)
+  await expect(page.locator(TAB_BAR)).toBeVisible({ timeout: 30_000 })
+  // Guests never see the bar.
+  await page.context().clearCookies()
+  await page.goto("/search", { waitUntil: "domcontentloaded" })
+  await page.waitForTimeout(2000)
+  await expect(page.locator(TAB_BAR)).toHaveCount(0)
+})
+
 test("tab bar stays fixed and visible after scrolling; no custom back button on mobile", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "mobile only")
   test.setTimeout(180_000)

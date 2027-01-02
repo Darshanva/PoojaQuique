@@ -465,11 +465,11 @@ export function Chat() {
                     return (
                       <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                         <div className={cn(
-                          "max-w-[85%] break-words rounded-2xl px-3.5 py-2 text-sm shadow-sm sm:max-w-[75%]",
+                          "max-w-[82%] min-w-0 break-words rounded-2xl px-3.5 py-2 text-sm shadow-sm sm:max-w-[72%]",
                           mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-line bg-surface text-foreground"
                         )}>
                           {m.image && <img src={m.image} alt="attachment" className="mb-1.5 max-h-60 w-auto max-w-full rounded-xl" />}
-                          {m.text && <p className="whitespace-pre-wrap leading-snug">{m.text}</p>}
+                          {m.text && <p className="msg-text whitespace-pre-wrap leading-snug">{m.text}</p>}
                           {m.failed && mine && (
                             <button
                               type="button"

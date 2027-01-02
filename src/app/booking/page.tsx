@@ -1,6 +1,7 @@
 import { BookingClient } from "@/components/booking/BookingClient"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
+import { MobileTabBar } from "@/components/dashboard/MobileTabBar"
 
 export const metadata = {
   title: "Book Ceremony",
@@ -51,10 +52,11 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
   return (
     <div className="pq-temple-canvas flex flex-col min-h-dvh text-foreground">
       <Header />
-      <main className="flex-1 pt-16 lg:pt-18">
+      <main className="flex-1 pt-16 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0 lg:pt-18">
         <BookingClient initialData={initialData} />
       </main>
       <Footer />
+      <MobileTabBar />
     </div>
   )
 }

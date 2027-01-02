@@ -370,9 +370,11 @@ export function MobileTabBar() {
 
   const tabs = isDevotee ? customerTabs : isPujari ? pujariTabs : isAdmin ? adminTabs : null
   const activeSheetTab = tabs?.find((t) => t.key === openSheet) ?? null
-  // The bar is persistent on every dashboard page (including chat, whose
-  // composer is laid out above it) — it only yields to the on-screen keyboard.
-  if (!tabs) return null
+  // The bar is persistent on every authenticated mobile page — including
+  // public pages reached from a dashboard (e.g. /search from a pujari
+  // profile) — and only yields to the on-screen keyboard. It never mounts
+  // for guests (tabs is null) or on auth pages.
+  if (!tabs || pathname.startsWith("/auth/")) return null
 
   const bottomOffset = "max(12px, env(safe-area-inset-bottom, 0px))"
 
