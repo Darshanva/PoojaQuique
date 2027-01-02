@@ -15,9 +15,10 @@ export const prisma =
   })
 
 // Slow-query signal (warn only above 1s so logs stay useful, not noisy).
-prisma.$on("query" as never, (e: { query: string; duration: number }) => {
-  if (e.duration > 1000) {
-    console.warn(`[prisma slow-query ${e.duration}ms] ${String(e.query).slice(0, 200)}`)
+prisma.$on("query" as never, (e: unknown) => {
+  const q = e as { query?: string; duration?: number }
+  if (typeof q?.duration === "number" && q.duration > 1000) {
+    console.warn(`[prisma slow-query ${q.duration}ms] ${String(q.query ?? "").slice(0, 200)}`)
   }
 })
 
