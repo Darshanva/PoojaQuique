@@ -191,11 +191,13 @@ test("pujari search keeps the bottom tab bar (public pages reached mid-flow)", a
   await page.goto("/services/ganesh-puja", { waitUntil: "domcontentloaded" })
   await page.waitForTimeout(2000)
   await expect(page.locator(TAB_BAR)).toBeVisible({ timeout: 30_000 })
-  // Guests never see the bar.
-  await page.context().clearCookies()
-  await page.goto("/search", { waitUntil: "domcontentloaded" })
-  await page.waitForTimeout(2000)
-  await expect(page.locator(TAB_BAR)).toHaveCount(0)
+  // Guests never see the bar — verify in a fresh context without mocked auth.
+  const guest = await page.context().browser().newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const guestPage = await guest.newPage()
+  await guestPage.goto("/search", { waitUntil: "domcontentloaded" })
+  await guestPage.waitForTimeout(2000)
+  await expect(guestPage.locator(TAB_BAR)).toHaveCount(0)
+  await guest.close()
 })
 
 test("tab bar stays fixed and visible after scrolling; no custom back button on mobile", async ({ page }, testInfo) => {
