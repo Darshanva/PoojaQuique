@@ -95,6 +95,16 @@ export async function setSessionCookie(user: SessionUser) {
     path: "/",
     maxAge: SESSION_TTL_MS / 1000,
   })
+  // Non-sensitive role hint (UI only — authorization always re-verifies the
+  // signed session server-side). Lets the mobile tab bar render instantly
+  // on public pages without waiting for AuthProvider's /api/auth/me.
+  store.set("pq_role", user.role, {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_TTL_MS / 1000,
+  })
   if (isRedisConfigured()) {
     const sid = getSessionIdFromToken(token)
     if (sid) await redisSet(`session:${sid}`, JSON.stringify(user), SESSION_TTL_MS / 1000)
@@ -109,6 +119,7 @@ export async function clearSessionCookie() {
     if (sid) await redisDel(`session:${sid}`)
   }
   store.set(COOKIE, "", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0 })
+  store.set("pq_role", "", { httpOnly: false, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0 })
 }
 
 export function roleDashboard(role: SessionRole) {

@@ -173,7 +173,6 @@ export function MobileTabBar() {
 
   const role = user?.role
   const isDevotee = role === "devotee"
-  const isPujari = role === "pujari"
   const isAdmin = role === "admin"
 
   // Real family-member count for the Profile sheet badge (same API the sidebar uses).
@@ -368,12 +367,19 @@ export function MobileTabBar() {
     },
   ]
 
-  const tabs = isDevotee ? customerTabs : isPujari ? pujariTabs : isAdmin ? adminTabs : null
-  const activeSheetTab = tabs?.find((t) => t.key === openSheet) ?? null
+  // Role from the session hook; if the provider hasn't resolved yet but a
+  // role cookie exists, fall back to it so the bar never flashes out.
+  const fallbackRole = React.useMemo(() => {
+    if (typeof document === "undefined") return null
+    const m = document.cookie.match(/(?:^|;\s*)pq_role=([^;]+)/)
+    return m ? decodeURIComponent(m[1]) : null
+  }, [])
+  const effectiveRole = role ?? (fallbackRole === "devotee" || fallbackRole === "pujari" || fallbackRole === "admin" ? fallbackRole : null)
   // The bar is persistent on every authenticated mobile page — including
   // public pages reached from a dashboard (e.g. /search from a pujari
-  // profile) — and only yields to the on-screen keyboard. It never mounts
-  // for guests (tabs is null) or on auth pages.
+  // profile) — and only yields to the on-screen keyboard.
+  const tabs = effectiveRole === "devotee" ? customerTabs : effectiveRole === "pujari" ? pujariTabs : effectiveRole === "admin" ? adminTabs : null
+  const activeSheetTab = tabs?.find((t) => t.key === openSheet) ?? null
   if (!tabs || pathname.startsWith("/auth/")) return null
 
   const bottomOffset = "max(12px, env(safe-area-inset-bottom, 0px))"
