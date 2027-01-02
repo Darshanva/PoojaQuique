@@ -1,0 +1,24 @@
+name: Trigger Vercel production deploy
+
+# Fallback deploy path while Vercel's GitHub push trigger is unreliable for
+# this project. Requires repository secret VERCEL_DEPLOY_HOOK_URL
+# (Vercel Dashboard > Project Settings > Git > Deploy Hooks, branch: master).
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy hook
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK_URL secret not set - skipping"
+            exit 0
+          fi
+          curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"
